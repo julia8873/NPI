@@ -99,6 +99,33 @@ export interface TranslationDictionary {
     originSelectorLabel: string;
     youAreHere: string;
   };
+  /** Textos del Tablón de actividades (Miguel). */
+  activitiesUi: {
+    filters: {
+      todas: string;
+      charlas: string;
+      talleres: string;
+      cursos: string;
+      deportes: string;
+    };
+    viewing: string;
+    today: string;
+    tomorrow: string;
+    placesLeft: string;
+    full: string;
+    noLimit: string;
+    credits: string;
+    pinchQr: string;
+    qrTitle: string;
+    qrHow: string;
+    qrClose: string;
+    empty: string;
+    previous: string;
+    next: string;
+    barArrows: string;
+    barSwipeV: string;
+    barPinch: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
@@ -244,6 +271,32 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       originSelectorLabel: "Tu ubicación:",
       youAreHere: "Estás aquí",
     },
+    activitiesUi: {
+      filters: {
+        todas: "Todas",
+        charlas: "Charlas",
+        talleres: "Talleres",
+        cursos: "Cursos",
+        deportes: "Deportes",
+      },
+      viewing: "Estás viendo:",
+      today: "Hoy",
+      tomorrow: "Mañana",
+      placesLeft: "Quedan {n} plazas",
+      full: "Completo",
+      noLimit: "Entrada libre",
+      credits: "créditos AbiertaUGR",
+      pinchQr: "Haz la pinza para ver el QR y apuntarte desde el móvil",
+      qrTitle: "Escanéalo con tu móvil",
+      qrHow: "ETSIIT Go → Actividades → Escanear",
+      qrClose: "Pinza otra vez para cerrar",
+      empty: "No hay actividades en este filtro",
+      previous: "Actividad anterior",
+      next: "Actividad siguiente",
+      barArrows: "Puño en ‹ ›: cartel",
+      barSwipeV: "Palma ↕: filtro",
+      barPinch: "Pinza: QR",
+    },
   },
   en: {
     brandSubtitle: "INTERACTIVE KIOSK",
@@ -386,6 +439,32 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       photoArrived: "You have arrived!",
       originSelectorLabel: "Your location:",
       youAreHere: "You are here",
+    },
+    activitiesUi: {
+      filters: {
+        todas: "All",
+        charlas: "Talks",
+        talleres: "Workshops",
+        cursos: "Courses",
+        deportes: "Sports",
+      },
+      viewing: "You are viewing:",
+      today: "Today",
+      tomorrow: "Tomorrow",
+      placesLeft: "{n} places left",
+      full: "Full",
+      noLimit: "Free entry",
+      credits: "AbiertaUGR credits",
+      pinchQr: "Pinch to see the QR and sign up from your phone",
+      qrTitle: "Scan it with your phone",
+      qrHow: "ETSIIT Go → Activities → Scan",
+      qrClose: "Pinch again to close",
+      empty: "No activities in this filter",
+      previous: "Previous activity",
+      next: "Next activity",
+      barArrows: "Fist on ‹ ›: poster",
+      barSwipeV: "Palm ↕: filter",
+      barPinch: "Pinch: QR",
     },
   },
 };

@@ -1,0 +1,343 @@
+/* ---------------- TABLÓN DE ACTIVIDADES (Miguel) ---------------- */
+
+.tablon {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vh, 16px);
+}
+
+/* Filtros */
+.tablon-filtros-barra {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tablon-viendo {
+  font-size: calc(0.95rem * var(--font-scale));
+  color: #475569;
+}
+
+.tablon-viendo strong {
+  color: var(--accent-color);
+}
+
+.tablon-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tablon-filtro {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  font-size: calc(0.88rem * min(var(--font-scale), 1.18));
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease,
+    border-color 0.18s ease, color 0.18s ease;
+}
+
+.tablon-filtro.is-active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+}
+
+.tablon-filtro.is-hovered,
+.tablon-filtro:hover {
+  transform: scale(1.07);
+  border-color: var(--border-color);
+}
+
+/* Cartel con flechas a los lados */
+.tablon-escenario {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.tablon-flecha {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--accent-color);
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tablon-flecha.is-hovered,
+.tablon-flecha:hover:not(:disabled) {
+  transform: scale(1.12);
+  box-shadow: 0 10px 24px var(--glow-color);
+}
+
+.tablon-flecha:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tablon-cartel {
+  position: relative;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.9vh, 20px);
+  padding: clamp(20px, 3vh, 34px);
+  border-radius: 26px;
+  background: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-top: 8px solid var(--color-tipo, var(--accent-color));
+  box-shadow: 0 14px 34px var(--glow-color);
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+/* Color de cada tipo de actividad */
+.tablon-cartel.tipo-charlas { --color-tipo: #7c3aed; }
+.tablon-cartel.tipo-talleres { --color-tipo: #ea580c; }
+.tablon-cartel.tipo-cursos { --color-tipo: #0891b2; }
+.tablon-cartel.tipo-deportes { --color-tipo: #16a34a; }
+
+/* Animaciones de entrada según el gesto */
+.tablon-cartel.desde-derecha { animation-name: tablon-desde-derecha; }
+.tablon-cartel.desde-izquierda { animation-name: tablon-desde-izquierda; }
+.tablon-cartel.desde-abajo { animation-name: tablon-desde-abajo; }
+.tablon-cartel.desde-arriba { animation-name: tablon-desde-arriba; }
+
+@keyframes tablon-desde-derecha {
+  from { opacity: 0; transform: translateX(60px) rotate(2deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tablon-desde-izquierda {
+  from { opacity: 0; transform: translateX(-60px) rotate(-2deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tablon-desde-abajo {
+  from { opacity: 0; transform: translateY(50px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tablon-desde-arriba {
+  from { opacity: 0; transform: translateY(-50px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.cartel-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cartel-tipo,
+.cartel-pronto {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: calc(0.78rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cartel-tipo {
+  background: color-mix(in srgb, var(--color-tipo) 14%, white);
+  color: var(--color-tipo);
+}
+
+.cartel-pronto {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.cartel-titulo {
+  margin: 0;
+  font-size: calc(clamp(1.6rem, 3.4vh, 2.4rem) * var(--font-scale));
+  line-height: 1.12;
+  font-weight: 800;
+  color: #181826;
+}
+
+.cartel-descripcion {
+  margin: 0;
+  font-size: calc(clamp(1rem, 1.9vh, 1.22rem) * var(--font-scale));
+  line-height: 1.45;
+  color: #475569;
+}
+
+.cartel-datos {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cartel-datos > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.cartel-datos dt {
+  width: 1.4em;
+  flex-shrink: 0;
+}
+
+.cartel-datos dd {
+  margin: 0;
+  font-size: calc(clamp(1.02rem, 1.95vh, 1.25rem) * var(--font-scale));
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.cartel-cuando::first-letter {
+  text-transform: uppercase;
+}
+
+.cartel-plazas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: calc(0.9rem * var(--font-scale));
+  font-weight: 700;
+  color: #15803d;
+}
+
+.cartel-plazas.completo {
+  color: #b91c1c;
+}
+
+.cartel-barra {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.cartel-barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-tipo, var(--accent-color));
+}
+
+.cartel-pinza {
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed #e2e8f0;
+  font-size: calc(0.88rem * var(--font-scale));
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+}
+
+/* QR desplegado con la pinza (encima del cartel) */
+.tablon-qr {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.97);
+  text-align: center;
+  animation: tablon-qr-abrir 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes tablon-qr-abrir {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+
+.tablon-qr-svg {
+  width: min(62%, 300px);
+  aspect-ratio: 1;
+  padding: 12px;
+  border-radius: 18px;
+  background: #fff;
+  border: 3px solid var(--color-tipo, var(--accent-color));
+}
+
+.tablon-qr-titulo {
+  margin: 6px 0 0;
+  font-size: calc(1.2rem * var(--font-scale));
+  font-weight: 800;
+  color: #181826;
+}
+
+.tablon-qr-como {
+  margin: 0;
+  font-size: calc(0.95rem * var(--font-scale));
+  color: #475569;
+}
+
+.tablon-qr-cerrar {
+  margin: 6px 0 0;
+  font-size: calc(0.82rem * var(--font-scale));
+  color: #94a3b8;
+}
+
+.tablon-vacio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px dashed rgba(148, 163, 184, 0.45);
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+/* Puntos de posición */
+.tablon-puntos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tablon-puntos > span:not(.tablon-contador) {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(100, 116, 139, 0.3);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.tablon-puntos > span.activo {
+  width: 22px;
+  border-radius: 999px;
+  background: var(--accent-color);
+}
+
+.tablon-contador {
+  margin-left: 8px;
+  font-size: calc(0.82rem * var(--font-scale));
+  font-weight: 700;
+  color: #64748b;
+}
+
+/* Icono de barrido girado 90° para indicar el swipe vertical en la barra de gestos */
+.gesture-icon-vertical {
+  transform: rotate(90deg);
+}

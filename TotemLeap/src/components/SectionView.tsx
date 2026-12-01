@@ -5,6 +5,7 @@ import { useGestureTarget, useWaveGoodbye } from "../gestures/hooks";
 import type { SectionId } from "../i18n/translations";
 import { SectionIcon, WaveGlyph } from "./SectionIcons";
 import { MapSection } from "./MapSection";
+import { ActivitiesSection } from "./ActivitiesSection";
 
 interface SectionViewProps {
   sectionId: SectionId;
@@ -83,6 +84,8 @@ export function SectionView({
       {/* Contenido real de la sección o placeholder para el resto */}
       {sectionId === "mapa" ? (
         <MapSection onNavigateSection={onNavigateSection} />
+      ) : sectionId === "actividades" ? (
+        <ActivitiesSection />
       ) : (
         <div className="section-placeholder">
           <div className="placeholder-icon" aria-hidden="true">🚧</div>

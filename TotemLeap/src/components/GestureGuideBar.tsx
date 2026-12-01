@@ -28,6 +28,7 @@ export function GestureGuideBar({
   const { waveProgress, lastGestureFeedback } = useLeap();
 
   const isMap = sectionId === "mapa";
+  const isActivities = sectionId === "actividades";
 
   return (
     <footer className="gesture-guide-bar" aria-live="polite">
@@ -75,6 +76,42 @@ export function GestureGuideBar({
               <SwipeGlyph className="gesture-svg" />
             </span>
             <span>{t.mapUi.barSwipeVertical}</span>
+          </div>
+        </>
+      ) : isActivities ? (
+        /* Ayuda gestual del Tablón de Actividades (Miguel) */
+        <>
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "fist" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <FistGlyph className="gesture-svg" />
+            </span>
+            <span>{t.activitiesUi.barArrows}</span>
+          </div>
+
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "swipe" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap gesture-icon-vertical">
+              <SwipeGlyph className="gesture-svg" />
+            </span>
+            <span>{t.activitiesUi.barSwipeV}</span>
+          </div>
+
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "pinch" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <PinchGlyph className="gesture-svg" />
+            </span>
+            <span>{t.activitiesUi.barPinch}</span>
           </div>
         </>
       ) : (
