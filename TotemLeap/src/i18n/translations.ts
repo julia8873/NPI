@@ -62,6 +62,43 @@ export interface TranslationDictionary {
   };
   newsSlides: NewsSlide[];
   sections: Record<SectionId, SectionTranslation>;
+  mapUi: {
+    totemHere: string;
+    stairsHere: string;
+    quickDestinations: string;
+    noMarkersFloor: string;
+    originLabel: string;
+    originValue: string;
+    destinationLabel: string;
+    cancelRoute: string;
+    qrTitle: string;
+    qrSubtitle: string;
+    zoomIn: string;
+    zoomOut: string;
+    zoomReset: string;
+    pinchOpenSchedule: string;
+    pinchOpenOffice: string;
+    pinchGoSection: string;
+    closeDetail: string;
+    classroomScheduleTitle: string;
+    officeProfessorLabel: string;
+    officeDeptLabel: string;
+    officeTutoringLabel: string;
+    officeInNow: string;
+    officeOutNow: string;
+    barFist: string;
+    barPinch: string;
+    barZoom: string;
+    barSwipeVertical: string;
+    photoStepLabel: string;
+    photoPrev: string;
+    photoNext: string;
+    photoWalkSteps: string;
+    photoTurn: string;
+    photoArrived: string;
+    originSelectorLabel: string;
+    youAreHere: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
@@ -170,6 +207,43 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
         placeholderText: "Contenido en desarrollo por el equipo.",
       },
     },
+    mapUi: {
+      totemHere: "Tótem (Hall)",
+      stairsHere: "Escaleras / Ascensor",
+      quickDestinations: "Puntos de interés",
+      noMarkersFloor: "Sin puntos destacados en esta planta",
+      originLabel: "Estás en",
+      originValue: "Hall de entrada (Tótem · Planta Baja)",
+      destinationLabel: "Destino",
+      cancelRoute: "Quitar guía",
+      qrTitle: "Llévate la ruta",
+      qrSubtitle: "Escanea el QR",
+      zoomIn: "Acercar",
+      zoomOut: "Alejar",
+      zoomReset: "Encajar",
+      pinchOpenSchedule: "Pinza: ver horario",
+      pinchOpenOffice: "Pinza: ver tutorías",
+      pinchGoSection: "Abrir sección →",
+      closeDetail: "Cerrar ficha",
+      classroomScheduleTitle: "Clases de hoy en el aula",
+      officeProfessorLabel: "Profesor/a",
+      officeDeptLabel: "Departamento",
+      officeTutoringLabel: "Horario de tutorías",
+      officeInNow: "En despacho ahora",
+      officeOutNow: "Fuera de tutorías ahora",
+      barFist: "Puño: iniciar guía",
+      barPinch: "Pinza: ver ficha",
+      barZoom: "2 manos ↔: zoom",
+      barSwipeVertical: "Palma ↕: planta",
+      photoStepLabel: "Paso",
+      photoPrev: "← Anterior",
+      photoNext: "Siguiente →",
+      photoWalkSteps: "Avanza",
+      photoTurn: "Gira rumbo",
+      photoArrived: "¡Has llegado al destino!",
+      originSelectorLabel: "Tu ubicación:",
+      youAreHere: "Estás aquí",
+    },
   },
   en: {
     brandSubtitle: "INTERACTIVE KIOSK",
@@ -275,6 +349,43 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
         subtitle: "Quick answers to common questions",
         placeholderText: "Content under development by the team.",
       },
+    },
+    mapUi: {
+      totemHere: "Kiosk (Hall)",
+      stairsHere: "Stairs / Lift",
+      quickDestinations: "Points of interest",
+      noMarkersFloor: "No highlighted points on this floor",
+      originLabel: "You are at",
+      originValue: "Main Hall (Kiosk · Ground Floor)",
+      destinationLabel: "Destination",
+      cancelRoute: "Clear guide",
+      qrTitle: "Take route",
+      qrSubtitle: "Scan QR",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+      zoomReset: "Fit",
+      pinchOpenSchedule: "Pinch: view classes",
+      pinchOpenOffice: "Pinch: view tutoring",
+      pinchGoSection: "Open section →",
+      closeDetail: "Close card",
+      classroomScheduleTitle: "Today's classes in this room",
+      officeProfessorLabel: "Professor",
+      officeDeptLabel: "Department",
+      officeTutoringLabel: "Office hours",
+      officeInNow: "In office now",
+      officeOutNow: "Outside office hours",
+      barFist: "Fist: start guide",
+      barPinch: "Pinch: view details",
+      barZoom: "2 hands ↔: zoom",
+      barSwipeVertical: "Palm ↕: floor",
+      photoStepLabel: "Step",
+      photoPrev: "← Prev",
+      photoNext: "Next →",
+      photoWalkSteps: "Walk",
+      photoTurn: "Turn",
+      photoArrived: "You have arrived!",
+      originSelectorLabel: "Your location:",
+      youAreHere: "You are here",
     },
   },
 };

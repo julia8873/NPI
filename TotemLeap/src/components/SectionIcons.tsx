@@ -249,3 +249,35 @@ export function GlobeGlyph({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+/** Icono vectorial de pellizco (índice + pulgar) para el gesto de zoom. */
+export function PinchGlyph({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="M14.5 5.5c.8 0 1.4.6 1.4 1.4v5.1l2.1.7c.7.2 1.2.9 1.2 1.6v2.6c0 2.5-2 4.5-4.5 4.5h-2.5c-1.8 0-3.4-1-4.2-2.6l-1.8-3.4a1.2 1.2 0 0 1 2.1-1.1l1.2 1.8V9.2c0-.8.6-1.4 1.4-1.4s1.4.6 1.4 1.4v2.3h.8V6.9c0-.8.6-1.4 1.4-1.4z"
+        fill="#fbbf24"
+        stroke="#b45309"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      <circle cx="9.2" cy="5.8" r="2.1" fill="none" stroke="#f97316" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+/** Icono vectorial de barrido lateral con flechas para cambio de planta/destino. */
+export function SwipeGlyph({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="M6 9l-3 3 3 3M18 9l3 3-3 3M4 12h16"
+        fill="none"
+        stroke="#2563eb"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

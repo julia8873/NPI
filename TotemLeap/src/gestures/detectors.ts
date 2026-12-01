@@ -135,7 +135,13 @@ export class PinchDetector {
   update(
     pinchStrength: number,
     now: number,
+    grabStrength = 0,
   ): { triggered: boolean; progress: number; isPinching: boolean } {
+    // Si la mano está cerrándose en puño, no interpretarlo como pinza
+    if (grabStrength > 0.65) {
+      return { triggered: false, progress: 0, isPinching: false };
+    }
+
     const progress = Math.min(
       1,
       Math.max(
@@ -173,7 +179,12 @@ export class PinchDetector {
 // DETECTOR DE BARRIDO CON DOS MANOS  ("Deslizar" = retroceder / avanzar página)
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { LeapHand, SwipeDirection } from "./types";
+import type {
+  LeapHand,
+  SwipeDirection,
+  VerticalSwipeDirection,
+  ZoomDirection,
+} from "./types";
 
 /**
  * Detector con estado para el gesto de navegación "Barrido con dos manos".
@@ -370,5 +381,147 @@ export class WaveGoodbyeDetector {
     this.anchorX = null;
     this.lastSwingTime = 0;
     this.reversals = 0;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DETECTOR DE ZOOM CON DOS MANOS  ("Separar / juntar 2 manos" = zoom)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Detector con estado para zoom con dos manos abiertas moviéndose en sentidos opuestos.
+ * Al exigir ambas manos abiertas y velocidades opuestas, no se confunde ni con
+ * el puño (1 mano cerrada) ni con el barrido lateral (ambas en el mismo sentido).
+ */
+export class TwoHandZoomDetector {
+  private cooldownUntil = 0;
+  private startTime: number | null = null;
+  private direction: ZoomDirection | null = null;
+
+  private readonly minVelocityX = 120;
+  private readonly maxGrabStrength = 0.5;
+  private readonly minDurationMs = 70;
+  private readonly maxDurationMs = 650;
+  private readonly cooldownMs = 700;
+
+  update(
+    hand1: LeapHand,
+    hand2: LeapHand,
+    now: number,
+  ): { triggered: boolean; direction: ZoomDirection | null } {
+    if (now < this.cooldownUntil) {
+      return { triggered: false, direction: null };
+    }
+
+    const vx1 = hand1.palmVelocity[0];
+    const vx2 = hand2.palmVelocity[0];
+    const opposite = vx1 * vx2 < 0;
+    const fastEnough =
+      Math.abs(vx1) >= this.minVelocityX && Math.abs(vx2) >= this.minVelocityX;
+    const openHands =
+      hand1.grabStrength <= this.maxGrabStrength &&
+      hand2.grabStrength <= this.maxGrabStrength;
+
+    if (!opposite || !fastEnough || !openHands) {
+      this.reset();
+      return { triggered: false, direction: null };
+    }
+
+    // Si (x1 - x2) y (vx1 - vx2) tienen el mismo signo, la distancia horizontal crece (separar = in)
+    const separating =
+      (hand1.palmPosition[0] - hand2.palmPosition[0]) * (vx1 - vx2) > 0;
+    const currentDir: ZoomDirection = separating ? "in" : "out";
+
+    if (this.startTime === null || this.direction !== currentDir) {
+      this.startTime = now;
+      this.direction = currentDir;
+      return { triggered: false, direction: null };
+    }
+
+    const elapsed = now - this.startTime;
+    if (elapsed > this.maxDurationMs) {
+      this.reset();
+      return { triggered: false, direction: null };
+    }
+
+    if (elapsed >= this.minDurationMs) {
+      this.cooldownUntil = now + this.cooldownMs;
+      this.reset();
+      return { triggered: true, direction: currentDir };
+    }
+
+    return { triggered: false, direction: null };
+  }
+
+  reset(): void {
+    this.startTime = null;
+    this.direction = null;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DETECTOR DE SWIPE VERTICAL  ("Palma arriba / abajo" = cambiar de planta)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Detector con estado para swipe vertical con la palma abierta (eje Y).
+ * Exige mano abierta y velocidad vertical claramente dominante frente a la horizontal.
+ */
+export class VerticalSwipeDetector {
+  private cooldownUntil = 0;
+  private startTime: number | null = null;
+  private direction: VerticalSwipeDirection | null = null;
+
+  private readonly minVelocityY = 220;
+  private readonly maxGrabStrength = 0.55;
+  private readonly minDurationMs = 60;
+  private readonly maxDurationMs = 550;
+  private readonly cooldownMs = 950;
+
+  update(
+    palmVelocity: [number, number, number],
+    grabStrength: number,
+    now: number,
+  ): { triggered: boolean; direction: VerticalSwipeDirection | null } {
+    if (now < this.cooldownUntil) {
+      return { triggered: false, direction: null };
+    }
+
+    const [vx, vy] = palmVelocity;
+    const verticalDominant =
+      Math.abs(vy) >= this.minVelocityY && Math.abs(vy) > Math.abs(vx) * 1.25;
+    const openHand = grabStrength <= this.maxGrabStrength;
+
+    if (!verticalDominant || !openHand) {
+      this.reset();
+      return { triggered: false, direction: null };
+    }
+
+    const currentDir: VerticalSwipeDirection = vy > 0 ? "up" : "down";
+
+    if (this.startTime === null || this.direction !== currentDir) {
+      this.startTime = now;
+      this.direction = currentDir;
+      return { triggered: false, direction: null };
+    }
+
+    const elapsed = now - this.startTime;
+    if (elapsed > this.maxDurationMs) {
+      this.reset();
+      return { triggered: false, direction: null };
+    }
+
+    if (elapsed >= this.minDurationMs) {
+      this.cooldownUntil = now + this.cooldownMs;
+      this.reset();
+      return { triggered: true, direction: currentDir };
+    }
+
+    return { triggered: false, direction: null };
+  }
+
+  reset(): void {
+    this.startTime = null;
+    this.direction = null;
   }
 }

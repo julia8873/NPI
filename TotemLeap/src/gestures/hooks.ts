@@ -1,6 +1,15 @@
 import { useContext, useEffect, useRef } from "react";
 import { LeapContext } from "./LeapContext";
-import type { FistListener, PinchListener, SwipeDirection, TwoHandSwipeListener } from "./types";
+import type {
+  FistListener,
+  PinchListener,
+  SwipeDirection,
+  TwoHandSwipeListener,
+  TwoHandZoomListener,
+  VerticalSwipeDirection,
+  VerticalSwipeListener,
+  ZoomDirection,
+} from "./types";
 
 /**
  * Hook de acceso directo al contexto de Leap Motion y al estado del simulador.
@@ -132,4 +141,42 @@ export function useTwoHandSwipe(
       onSwipeRef.current(direction),
     );
   }, [enabled, subscribeSwipe]);
+}
+
+/**
+ * Hook reutilizable para el gesto "Zoom con dos manos" (separar = acercar, juntar = alejar).
+ */
+export function useTwoHandZoom(
+  onZoom: TwoHandZoomListener,
+  enabled = true,
+) {
+  const { subscribeZoom } = useLeap();
+  const onZoomRef = useRef(onZoom);
+  useEffect(() => { onZoomRef.current = onZoom; }, [onZoom]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeZoom((direction: ZoomDirection) =>
+      onZoomRef.current(direction),
+    );
+  }, [enabled, subscribeZoom]);
+}
+
+/**
+ * Hook reutilizable para el gesto "Swipe vertical con la palma" (subir/bajar planta).
+ */
+export function useVerticalSwipe(
+  onVerticalSwipe: VerticalSwipeListener,
+  enabled = true,
+) {
+  const { subscribeVerticalSwipe } = useLeap();
+  const onSwipeRef = useRef(onVerticalSwipe);
+  useEffect(() => { onSwipeRef.current = onVerticalSwipe; }, [onVerticalSwipe]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeVerticalSwipe((direction: VerticalSwipeDirection) =>
+      onSwipeRef.current(direction),
+    );
+  }, [enabled, subscribeVerticalSwipe]);
 }

@@ -6,6 +6,8 @@ import type {
   PinchListener,
   SwipeDirection,
   TwoHandSwipeListener,
+  TwoHandZoomListener,
+  VerticalSwipeListener,
   WaveListener,
 } from "./types";
 
@@ -22,7 +24,7 @@ export interface LeapContextValue {
   waveProgress: number;
 
   /** Último gesto discreto reconocido (para efectos de retroalimentación visual). */
-  lastGestureFeedback: "fist" | "pinch" | "wave" | "swipe" | null;
+  lastGestureFeedback: "fist" | "pinch" | "wave" | "swipe" | "zoom" | null;
 
   telemetry: LeapTelemetry;
   cursorRef: RefObject<HTMLDivElement | null>;
@@ -38,6 +40,8 @@ export interface LeapContextValue {
   subscribeFist: (listener: FistListener) => () => void;
   subscribePinch: (listener: PinchListener) => () => void;
   subscribeSwipe: (listener: TwoHandSwipeListener) => () => void;
+  subscribeZoom: (listener: TwoHandZoomListener) => () => void;
+  subscribeVerticalSwipe: (listener: VerticalSwipeListener) => () => void;
 
   // Disparadores del simulador de gestos
   triggerSimulatedFist: () => void;

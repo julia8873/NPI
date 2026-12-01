@@ -40,10 +40,14 @@ function TotemShell() {
           <SectionView
             sectionId={activeSection}
             onBack={() => setActiveSection(null)}
+            onNavigateSection={setActiveSection}
           />
         )}
 
-        <GestureGuideBar inSection={activeSection !== null} />
+        <GestureGuideBar
+          inSection={activeSection !== null}
+          sectionId={activeSection}
+        />
       </div>
 
       <GestureCursor />

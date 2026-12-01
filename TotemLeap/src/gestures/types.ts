@@ -61,3 +61,19 @@ export type SwipeDirection = "left" | "right";
  * Recibe la dirección del barrido.
  */
 export type TwoHandSwipeListener = (direction: SwipeDirection) => void;
+
+/**
+ * Dirección del zoom detectado separando o juntando las dos manos abiertas.
+ * - `"in"`:  separar ambas manos → acercar zoom.
+ * - `"out"`: juntar ambas manos  → alejar zoom.
+ */
+export type ZoomDirection = "in" | "out";
+
+/** Callback disparado al detectar zoom con dos manos. */
+export type TwoHandZoomListener = (direction: ZoomDirection) => void;
+
+/** Dirección del swipe vertical con la palma ("up" = subir planta, "down" = bajar planta). */
+export type VerticalSwipeDirection = "up" | "down";
+
+/** Callback disparado al detectar un swipe vertical con la palma. */
+export type VerticalSwipeListener = (direction: VerticalSwipeDirection) => void;

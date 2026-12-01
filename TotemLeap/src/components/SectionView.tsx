@@ -4,18 +4,23 @@ import { SECTION_THEME_MAP } from "../data/sections";
 import { useGestureTarget, useWaveGoodbye } from "../gestures/hooks";
 import type { SectionId } from "../i18n/translations";
 import { SectionIcon, WaveGlyph } from "./SectionIcons";
+import { MapSection } from "./MapSection";
 
 interface SectionViewProps {
   sectionId: SectionId;
   onBack: () => void;
+  onNavigateSection: (id: SectionId) => void;
 }
 
 /**
- * Vista de placeholder para cada sección.
- * Los compañeros de equipo añadirán aquí el contenido real.
- * Ya incluye el gesto "Adiós ×3" para volver al menú y el botón de regreso.
+ * Vista de cada sección del tótem.
+ * Incluye el gesto "Adiós ×3" para volver al menú y el botón de regreso.
  */
-export function SectionView({ sectionId, onBack }: SectionViewProps) {
+export function SectionView({
+  sectionId,
+  onBack,
+  onNavigateSection,
+}: SectionViewProps) {
   const { t } = useAccessibility();
   const theme = SECTION_THEME_MAP[sectionId];
   const copy = t.sections[sectionId];
@@ -75,11 +80,15 @@ export function SectionView({ sectionId, onBack }: SectionViewProps) {
         </div>
       </div>
 
-      {/* Área vacía reservada para el contenido que añadirá el equipo */}
-      <div className="section-placeholder">
-        <div className="placeholder-icon" aria-hidden="true">🚧</div>
-        <p className="placeholder-text">{t.sections[sectionId].placeholderText}</p>
-      </div>
+      {/* Contenido real de la sección o placeholder para el resto */}
+      {sectionId === "mapa" ? (
+        <MapSection onNavigateSection={onNavigateSection} />
+      ) : (
+        <div className="section-placeholder">
+          <div className="placeholder-icon" aria-hidden="true">🚧</div>
+          <p className="placeholder-text">{t.sections[sectionId].placeholderText}</p>
+        </div>
+      )}
     </main>
   );
 }

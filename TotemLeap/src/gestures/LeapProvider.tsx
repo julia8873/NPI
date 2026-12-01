@@ -10,6 +10,8 @@ import {
   FistDetector,
   PinchDetector,
   TwoHandSwipeDetector,
+  TwoHandZoomDetector,
+  VerticalSwipeDetector,
   WaveGoodbyeDetector,
   mapLeapToScreen,
   type ScreenPoint,
@@ -23,7 +25,11 @@ import type {
   PinchListener,
   SwipeDirection,
   TwoHandSwipeListener,
+  TwoHandZoomListener,
+  VerticalSwipeDirection,
+  VerticalSwipeListener,
   WaveListener,
+  ZoomDirection,
 } from "./types";
 
 const LEAP_WS_URL = "ws://127.0.0.1:6437/v6.json";
@@ -54,7 +60,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const [pinchProgress, setPinchProgress] = useState(0);
   const [waveProgress, setWaveProgress] = useState(0);
   const [lastGestureFeedback, setLastGestureFeedback] = useState<
-    "fist" | "pinch" | "wave" | "swipe" | null
+    "fist" | "pinch" | "wave" | "swipe" | "zoom" | null
   >(null);
   const [telemetry, setTelemetry] = useState<LeapTelemetry>(INITIAL_TELEMETRY);
   const [simulatorEnabled, setSimulatorEnabled] = useState(false);
@@ -65,6 +71,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const fistListenersRef = useRef<Set<FistListener>>(new Set());
   const pinchListenersRef = useRef<Set<PinchListener>>(new Set());
   const swipeListenersRef = useRef<Set<TwoHandSwipeListener>>(new Set());
+  const zoomListenersRef = useRef<Set<TwoHandZoomListener>>(new Set());
+  const verticalSwipeListenersRef = useRef<Set<VerticalSwipeListener>>(new Set());
 
   const smoothedPosRef = useRef<ScreenPoint>({
     x: typeof window !== "undefined" ? window.innerWidth / 2 : 500,
@@ -77,15 +85,17 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const lastTelemetryUpdateRef = useRef(0);
   const feedbackTimerRef = useRef<number | undefined>(undefined);
 
-  // Instancias de los cuatro detectores (viven durante todo el ciclo de vida del proveedor)
+  // Instancias de los detectores (viven durante todo el ciclo de vida del proveedor)
   const fistDetectorRef = useRef(new FistDetector());
   const pinchDetectorRef = useRef(new PinchDetector());
   const waveDetectorRef = useRef(new WaveGoodbyeDetector());
   const swipeDetectorRef = useRef(new TwoHandSwipeDetector());
+  const zoomDetectorRef = useRef(new TwoHandZoomDetector());
+  const verticalSwipeDetectorRef = useRef(new VerticalSwipeDetector());
 
   // Muestra un destello visual breve cuando se reconoce un gesto discreto
   const flashGesture = useCallback(
-    (kind: "fist" | "pinch" | "wave" | "swipe") => {
+    (kind: "fist" | "pinch" | "wave" | "swipe" | "zoom") => {
       setLastGestureFeedback(kind);
       if (feedbackTimerRef.current) {
         window.clearTimeout(feedbackTimerRef.current);
@@ -158,6 +168,24 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     (direction: SwipeDirection) => {
       flashGesture("swipe");
       for (const listener of swipeListenersRef.current) listener(direction);
+    },
+    [flashGesture],
+  );
+
+  // Notifica a los listeners suscritos que se ha detectado zoom con dos manos
+  const fireTwoHandZoom = useCallback(
+    (direction: ZoomDirection) => {
+      flashGesture("zoom");
+      for (const listener of zoomListenersRef.current) listener(direction);
+    },
+    [flashGesture],
+  );
+
+  // Notifica a los listeners suscritos que se ha detectado swipe vertical con la palma
+  const fireVerticalSwipe = useCallback(
+    (direction: VerticalSwipeDirection) => {
+      flashGesture("swipe");
+      for (const listener of verticalSwipeListenersRef.current) listener(direction);
     },
     [flashGesture],
   );
@@ -241,8 +269,12 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         }
         if (fist.triggered) fireFistSelection();
 
-        // 4. Detección del gesto "Pellizco" (mano principal)
-        const pinch = pinchDetectorRef.current.update(hand.pinchStrength, now);
+        // 4. Detección del gesto "Pellizco / Pinza" (excluyendo puño cerrado)
+        const pinch = pinchDetectorRef.current.update(
+          hand.pinchStrength,
+          now,
+          hand.grabStrength,
+        );
         const pinchBucket = Math.round(pinch.progress * 20) / 20;
         if (pinchBucket !== lastPinchBucketRef.current) {
           lastPinchBucketRef.current = pinchBucket;
@@ -264,14 +296,29 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           setWaveProgress(wave.progress);
         }
 
-        // 6. Detección del gesto "Barrido con dos manos" (requiere exactamente 2 manos)
+        // 5b. Swipe vertical con la palma (subir / bajar planta)
+        const vSwipe = verticalSwipeDetectorRef.current.update(
+          hand.palmVelocity,
+          hand.grabStrength,
+          now,
+        );
+        if (vSwipe.triggered && vSwipe.direction) {
+          fireVerticalSwipe(vSwipe.direction);
+        }
+
+        // 6. Detección de gestos con dos manos (barrido lateral y zoom abrir/cerrar)
         if (count === 2) {
           const swipe = swipeDetectorRef.current.update(hands[0], hands[1], now);
           if (swipe.triggered && swipe.direction) {
             fireTwoHandSwipe(swipe.direction);
           }
+          const zoom = zoomDetectorRef.current.update(hands[0], hands[1], now);
+          if (zoom.triggered && zoom.direction) {
+            fireTwoHandZoom(zoom.direction);
+          }
         } else {
           swipeDetectorRef.current.reset();
+          zoomDetectorRef.current.reset();
         }
 
         // 7. Actualización periódica de telemetría (cada 120 ms para no saturar renders)
@@ -299,13 +346,15 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     fireFistSelection,
     firePinch,
     fireTwoHandSwipe,
+    fireTwoHandZoom,
+    fireVerticalSwipe,
     fireWaveGoodbye,
     hitTestTargets,
     simulatorEnabled,
     updateHoveredTarget,
   ]);
 
-  // ─── Modo simulación: ratón para mover cursor, teclado F/W/P/←/→ ─────────
+  // ─── Modo simulación: ratón para mover cursor, teclado F/W/P/←/→/↑/↓ ────
   useEffect(() => {
     if (!simulatorEnabled) {
       if (handsCount === 0) updateHoveredTarget(null);
@@ -328,6 +377,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         case "p": firePinch(); break;
         case "arrowleft": fireTwoHandSwipe("left"); break;
         case "arrowright": fireTwoHandSwipe("right"); break;
+        case "arrowup": fireVerticalSwipe("up"); break;
+        case "arrowdown": fireVerticalSwipe("down"); break;
       }
     };
 
@@ -341,6 +392,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     fireFistSelection,
     firePinch,
     fireTwoHandSwipe,
+    fireVerticalSwipe,
     fireWaveGoodbye,
     handsCount,
     hitTestTargets,
@@ -381,6 +433,16 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     return () => { swipeListenersRef.current.delete(listener); };
   }, []);
 
+  const subscribeZoom = useCallback((listener: TwoHandZoomListener) => {
+    zoomListenersRef.current.add(listener);
+    return () => { zoomListenersRef.current.delete(listener); };
+  }, []);
+
+  const subscribeVerticalSwipe = useCallback((listener: VerticalSwipeListener) => {
+    verticalSwipeListenersRef.current.add(listener);
+    return () => { verticalSwipeListenersRef.current.delete(listener); };
+  }, []);
+
   // Disparadores del simulador de gestos
   const triggerSimulatedFist = useCallback(() => fireFistSelection(), [fireFistSelection]);
   const triggerSimulatedWave = useCallback(() => {
@@ -414,6 +476,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       subscribeFist,
       subscribePinch,
       subscribeSwipe,
+      subscribeZoom,
+      subscribeVerticalSwipe,
       triggerSimulatedFist,
       triggerSimulatedWave,
       triggerSimulatedPinch,
@@ -434,6 +498,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       subscribeFist,
       subscribePinch,
       subscribeSwipe,
+      subscribeZoom,
+      subscribeVerticalSwipe,
       triggerSimulatedFist,
       triggerSimulatedWave,
       triggerSimulatedPinch,
