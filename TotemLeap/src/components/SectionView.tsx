@@ -6,6 +6,8 @@ import type { SectionId } from "../i18n/translations";
 import { SectionIcon, WaveGlyph } from "./SectionIcons";
 import { MapSection } from "./MapSection";
 import { ActivitiesSection } from "./ActivitiesSection";
+import { AsignaturasSection } from "./AsignaturasSection";
+import { ProfesoradoSection } from "./ProfesoradoSection";
 
 interface SectionViewProps {
   sectionId: SectionId;
@@ -90,6 +92,10 @@ export function SectionView({
         <MapSection onNavigateSection={onNavigateSection} />
       ) : sectionId === "actividades" ? (
         <ActivitiesSection />
+      ) : sectionId === "profesorado" ? (
+        <ProfesoradoSection onNavigateSection={onNavigateSection} />
+      ) : sectionId === "asignaturas" ? (
+        <AsignaturasSection />
       ) : (
         <div className="section-placeholder">
           <div className="placeholder-icon" aria-hidden="true">🚧</div>

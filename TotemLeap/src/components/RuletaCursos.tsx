@@ -43,16 +43,23 @@ export function RuletaCursos({
     return Array.from({ length: gradoSeleccionado.cursos }, (_, i) => i + 1);
   }, [gradoSeleccionado]);
 
-  // Reinicia la ruleta al cambiar de grado
+  // Reinicia las referencias de la ruleta al cambiar de grado
   useEffect(() => {
     rotationRef.current = 0;
     prevAngleRef.current = null;
     cursoActivoRef.current = 1;
-    setCursoActivo(1);
     if (dialRef.current) {
       dialRef.current.style.setProperty("--wheel-rot", "0deg");
     }
   }, [gradoSeleccionado]);
+
+  const handleCambiarGrado = useCallback(
+    (grado: Grado | null) => {
+      setCursoActivo(1);
+      onCambiarGrado(grado);
+    },
+    [onCambiarGrado],
+  );
 
   // Sincroniza el ángulo visual y calcula el curso que queda bajo el puntero superior
   const applyWheelRotation = useCallback(
@@ -126,7 +133,7 @@ export function RuletaCursos({
   useTwoHandSwipe(
     (direction) => {
       if (direction === "left") {
-        onCambiarGrado(null);
+        handleCambiarGrado(null);
       }
     },
     gradoSeleccionado !== null,
@@ -147,7 +154,7 @@ export function RuletaCursos({
               key={grado.id}
               id={`grado-${grado.id}`}
               className="grado-card"
-              onSelect={() => onCambiarGrado(grado)}
+              onSelect={() => handleCambiarGrado(grado)}
             >
               <span className="grado-icono" aria-hidden="true">
                 {grado.icono}
@@ -178,7 +185,7 @@ export function RuletaCursos({
         <BotonGesto
           id="ruleta-back-grado"
           className="ruleta-back-btn"
-          onSelect={() => onCambiarGrado(null)}
+          onSelect={() => handleCambiarGrado(null)}
         >
           ← {ui.changeDegree}
         </BotonGesto>

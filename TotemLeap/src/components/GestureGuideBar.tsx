@@ -30,6 +30,8 @@ export function GestureGuideBar({
 
   const isMap = sectionId === "mapa";
   const isActivities = sectionId === "actividades";
+  const isProfesorado = sectionId === "profesorado";
+  const isAsignaturas = sectionId === "asignaturas";
 
   return (
     <footer className="gesture-guide-bar" aria-live="polite">
@@ -113,6 +115,36 @@ export function GestureGuideBar({
               <PinchGlyph className="gesture-svg" />
             </span>
             <span>{t.activitiesUi.barPinch}</span>
+          </div>
+        </>
+      ) : isProfesorado ? (
+        <>
+          <div className={`gesture-hint ${lastGestureFeedback === "swipe" ? "hint-active" : ""}`}>
+            <span className="gesture-icon-wrap"><SwipeGlyph className="gesture-svg" /></span>
+            <span>{t.profesoradoUi.barSwipeH}</span>
+          </div>
+          <div className={`gesture-hint ${lastGestureFeedback === "fist" ? "hint-active" : ""}`}>
+            <span className="gesture-icon-wrap"><FistGlyph className="gesture-svg" /></span>
+            <span>{t.profesoradoUi.barFist}</span>
+          </div>
+          <div className="gesture-hint">
+            <span className="gesture-icon-wrap"><HandGlyph className="gesture-svg" /></span>
+            <span>{t.profesoradoUi.barBack}</span>
+          </div>
+        </>
+      ) : isAsignaturas ? (
+        <>
+          <div className={`gesture-hint ${lastGestureFeedback === "swipe" ? "hint-active" : ""}`}>
+            <span className="gesture-icon-wrap"><SwipeGlyph className="gesture-svg" /></span>
+            <span>{t.asignaturasUi.barSwipeH}</span>
+          </div>
+          <div className={`gesture-hint ${lastGestureFeedback === "pinch" ? "hint-active" : ""}`}>
+            <span className="gesture-icon-wrap"><PinchGlyph className="gesture-svg" /></span>
+            <span>{t.asignaturasUi.barPinch}</span>
+          </div>
+          <div className="gesture-hint">
+            <span className="gesture-icon-wrap"><HandGlyph className="gesture-svg" /></span>
+            <span>{t.asignaturasUi.barBack}</span>
           </div>
         </>
       ) : (

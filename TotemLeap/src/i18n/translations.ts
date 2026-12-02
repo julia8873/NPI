@@ -125,6 +125,43 @@ export interface TranslationDictionary {
     enterCourse: string;
     fistToEnter: string;
   };
+  /** Textos de Asignaturas (Ramón). */
+  asignaturasUi: {
+    changeCourse: string;
+    empty: string;
+    semester: string;
+    ects: string;
+    obligatoria: string;
+    optativa: string;
+    pinchQr: string;
+    qrTitle: string;
+    qrClose: string;
+    barSwipeH: string;
+    barPinch: string;
+    barBack: string;
+  };
+  /** Textos de Profesorado (Ramón). */
+  profesoradoUi: {
+    changeCourse: string;
+    empty: string;
+    office: string;
+    tutoringHours: string;
+    availableNow: string;
+    unavailableNow: string;
+    bookTutoring: string;
+    takeMeToOffice: string;
+    selectSlotTitle: string;
+    occupied: string;
+    nfcTitle: string;
+    nfcSubtitle: string;
+    nfcSimulate: string;
+    nfcCancel: string;
+    bookedTitle: string;
+    bookedBack: string;
+    barSwipeH: string;
+    barFist: string;
+    barBack: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
@@ -294,6 +331,41 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       enterCourse: "Entrar",
       fistToEnter: "Puño para entrar",
     },
+    asignaturasUi: {
+      changeCourse: "Cambiar curso",
+      empty: "No hay asignaturas registradas para este curso",
+      semester: "Cuatrimestre {n}",
+      ects: "{n} ECTS",
+      obligatoria: "Obligatoria",
+      optativa: "Optativa",
+      pinchQr: "Haz la pinza para ver el QR de la guía docente",
+      qrTitle: "Guía docente",
+      qrClose: "Pinza otra vez para cerrar",
+      barSwipeH: "Palma ↔: asignatura",
+      barPinch: "Pinza: guía QR",
+      barBack: "2 manos ←: atrás",
+    },
+    profesoradoUi: {
+      changeCourse: "Cambiar curso",
+      empty: "No hay profesorado registrado para este curso",
+      office: "Despacho",
+      tutoringHours: "Horario de tutorías",
+      availableNow: "Disponible en despacho ahora",
+      unavailableNow: "No disponible ahora",
+      bookTutoring: "Reservar tutoría",
+      takeMeToOffice: "Llévame al despacho",
+      selectSlotTitle: "Elige un tramo horario esta semana",
+      occupied: "Ocupado",
+      nfcTitle: "Confirma con tu TUI",
+      nfcSubtitle: "Acerca tu tarjeta universitaria al lector NFC junto a la pantalla",
+      nfcSimulate: "Simular lectura TUI",
+      nfcCancel: "Cancelar",
+      bookedTitle: "¡Tutoría reservada!",
+      bookedBack: "Volver a la ficha",
+      barSwipeH: "Palma ↔: profesor",
+      barFist: "Puño: seleccionar",
+      barBack: "2 manos ←: atrás",
+    },
   },
   en: {
     brandSubtitle: "INTERACTIVE KIOSK",
@@ -460,6 +532,41 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       courseLabel: "Year {n}",
       enterCourse: "Enter",
       fistToEnter: "Fist to enter",
+    },
+    asignaturasUi: {
+      changeCourse: "Change year",
+      empty: "No courses registered for this year",
+      semester: "Semester {n}",
+      ects: "{n} ECTS",
+      obligatoria: "Mandatory",
+      optativa: "Elective",
+      pinchQr: "Pinch to view the syllabus QR code",
+      qrTitle: "Course syllabus",
+      qrClose: "Pinch again to close",
+      barSwipeH: "Palm ↔: subject",
+      barPinch: "Pinch: syllabus QR",
+      barBack: "2 hands ←: back",
+    },
+    profesoradoUi: {
+      changeCourse: "Change year",
+      empty: "No faculty registered for this year",
+      office: "Office",
+      tutoringHours: "Office hours",
+      availableNow: "Available in office now",
+      unavailableNow: "Unavailable now",
+      bookTutoring: "Book tutoring",
+      takeMeToOffice: "Take me to office",
+      selectSlotTitle: "Choose an available slot this week",
+      occupied: "Booked",
+      nfcTitle: "Confirm with your TUI",
+      nfcSubtitle: "Hold your university card near the NFC reader next to the screen",
+      nfcSimulate: "Simulate TUI scan",
+      nfcCancel: "Cancel",
+      bookedTitle: "Tutoring booked!",
+      bookedBack: "Back to profile",
+      barSwipeH: "Palm ↔: professor",
+      barFist: "Fist: select",
+      barBack: "2 hands ←: back",
     },
   },
 };

@@ -1,0 +1,223 @@
+/* ---------------- PROFESORADO (Ramón - Esqueleto funcional) ---------------- */
+
+.prof-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.prof-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.prof-back-btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.9);
+  color: #1e293b;
+  font-size: calc(0.9rem * min(var(--font-scale), 1.15));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.prof-back-btn.is-hovered,
+.prof-back-btn:hover {
+  transform: scale(1.05);
+  border-color: var(--border-color);
+}
+
+.prof-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  font-size: calc(0.95rem * min(var(--font-scale), 1.15));
+  color: #181826;
+}
+
+.prof-carousel {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.prof-arrow {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--accent-color);
+  font-size: 2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.prof-arrow.is-hovered,
+.prof-arrow:hover:not(:disabled) {
+  transform: scale(1.08);
+  border-color: var(--border-color);
+}
+
+.prof-arrow:disabled {
+  opacity: 0.35;
+}
+
+.prof-card,
+.prof-subpanel {
+  flex: 1;
+  padding: 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.prof-subpanel {
+  align-items: center;
+  text-align: center;
+}
+
+.prof-status-badge {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: calc(0.86rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+}
+
+.prof-status-badge.online {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.prof-status-badge.offline {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.prof-name {
+  margin: 0;
+  font-size: calc(clamp(1.35rem, 2.5vh, 1.85rem) * var(--font-scale));
+  font-weight: 800;
+  color: #181826;
+}
+
+.prof-dept {
+  margin: 0;
+  font-size: calc(1rem * var(--font-scale));
+  color: #475569;
+  font-weight: 600;
+}
+
+.prof-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: calc(0.95rem * var(--font-scale));
+  color: #334155;
+}
+
+.prof-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.prof-action-primary,
+.prof-action-secondary {
+  padding: 12px 20px;
+  border-radius: 16px;
+  font-size: calc(0.95rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.prof-action-primary {
+  background: var(--accent-color);
+  color: #ffffff;
+}
+
+.prof-action-secondary {
+  background: var(--card-bg);
+  color: #181826;
+  border-color: var(--border-color);
+}
+
+.prof-action-primary.is-hovered,
+.prof-action-secondary.is-hovered {
+  transform: scale(1.05);
+}
+
+.prof-slots-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prof-slot-btn {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #181826;
+  font-size: calc(0.95rem * min(var(--font-scale), 1.15));
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+.prof-slot-btn.is-hovered {
+  transform: scale(1.02);
+  border-color: var(--border-color);
+  background: var(--card-bg);
+}
+
+.prof-slot-btn:disabled {
+  opacity: 0.45;
+}
+
+.prof-nfc-icon {
+  font-size: 3rem;
+}
+
+.prof-nfc-summary {
+  font-weight: 700;
+  color: var(--accent-color);
+}
+
+.prof-empty {
+  padding: 32px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 24px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.prof-counter {
+  text-align: center;
+  font-weight: 700;
+  color: #475569;
+}
