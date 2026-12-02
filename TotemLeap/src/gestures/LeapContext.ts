@@ -1,7 +1,9 @@
 import { createContext, type RefObject } from "react";
 import type {
+  CursorPositionListener,
   FistListener,
   GestureTargetEntry,
+  HorizontalSwipeListener,
   LeapTelemetry,
   PinchListener,
   SwipeDirection,
@@ -49,12 +51,15 @@ export interface LeapContextValue {
   subscribeSwipe: (listener: TwoHandSwipeListener) => () => void;
   subscribeZoom: (listener: TwoHandZoomListener) => () => void;
   subscribeVerticalSwipe: (listener: VerticalSwipeListener) => () => void;
+  subscribeHorizontalSwipe: (listener: HorizontalSwipeListener) => () => void;
+  subscribeCursor: (listener: CursorPositionListener) => () => void;
 
   // Disparadores del simulador de gestos
   triggerSimulatedFist: () => void;
   triggerSimulatedWave: () => void;
   triggerSimulatedPinch: () => void;
   triggerSimulatedSwipe: (direction: SwipeDirection) => void;
+  triggerSimulatedHorizontalSwipe: (direction: SwipeDirection) => void;
 }
 
 /** Contexto React que distribuye el estado del sensor y el registro de objetivos gestuales. */

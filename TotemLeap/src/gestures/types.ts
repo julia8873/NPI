@@ -90,3 +90,9 @@ export type VerticalSwipeDirection = "up" | "down";
 
 /** Callback disparado al detectar un swipe vertical con la palma. */
 export type VerticalSwipeListener = (direction: VerticalSwipeDirection) => void;
+
+/** Callback disparado al detectar un swipe horizontal con una sola palma ("left" | "right"). */
+export type HorizontalSwipeListener = (direction: SwipeDirection) => void;
+
+/** Callback que recibe la posición suavizada (px) del cursor en tiempo real (60+ FPS). */
+export type CursorPositionListener = (pos: { x: number; y: number }) => void;

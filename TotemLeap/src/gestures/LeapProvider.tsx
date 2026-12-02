@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   FistDetector,
+  HorizontalSwipeDetector,
   PinchDetector,
   TwoHandSwipeDetector,
   TwoHandZoomDetector,
@@ -18,8 +19,10 @@ import {
 } from "./detectors";
 import { LeapContext, type LeapContextValue } from "./LeapContext";
 import type {
+  CursorPositionListener,
   FistListener,
   GestureTargetEntry,
+  HorizontalSwipeListener,
   LeapFrame,
   LeapTelemetry,
   PinchListener,
@@ -75,6 +78,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const swipeListenersRef = useRef<Set<TwoHandSwipeListener>>(new Set());
   const zoomListenersRef = useRef<Set<TwoHandZoomListener>>(new Set());
   const verticalSwipeListenersRef = useRef<Set<VerticalSwipeListener>>(new Set());
+  const horizontalSwipeListenersRef = useRef<Set<HorizontalSwipeListener>>(new Set());
+  const cursorListenersRef = useRef<Set<CursorPositionListener>>(new Set());
 
   const smoothedPosRef = useRef<ScreenPoint>({
     x: typeof window !== "undefined" ? window.innerWidth / 2 : 500,
@@ -95,6 +100,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const swipeDetectorRef = useRef(new TwoHandSwipeDetector());
   const zoomDetectorRef = useRef(new TwoHandZoomDetector());
   const verticalSwipeDetectorRef = useRef(new VerticalSwipeDetector());
+  const horizontalSwipeDetectorRef = useRef(new HorizontalSwipeDetector());
 
   // Muestra un destello visual breve cuando se reconoce un gesto discreto
   const flashGesture = useCallback(
@@ -193,6 +199,15 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     [flashGesture],
   );
 
+  // Notifica a los listeners suscritos que se ha detectado swipe horizontal con una palma
+  const fireHorizontalSwipe = useCallback(
+    (direction: SwipeDirection) => {
+      flashGesture("swipe");
+      for (const listener of horizontalSwipeListenersRef.current) listener(direction);
+    },
+    [flashGesture],
+  );
+
   // ─── Conexión WebSocket con reconexión automática ─────────────────────────
   useEffect(() => {
     let ws: WebSocket | null = null;
@@ -237,6 +252,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           pinchDetectorRef.current.reset();
           waveDetectorRef.current.resetSequence();
           swipeDetectorRef.current.reset();
+          horizontalSwipeDetectorRef.current.reset();
           if (!simulatorEnabled) updateHoveredTarget(null);
           if (lastFistBucketRef.current !== 0) { lastFistBucketRef.current = 0; setFistProgress(0); }
           if (lastPinchBucketRef.current !== 0) { lastPinchBucketRef.current = 0; setPinchProgress(0); }
@@ -286,6 +302,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         if (cursorRef.current) {
           cursorRef.current.style.transform = `translate3d(${nextPos.x}px, ${nextPos.y}px, 0)`;
         }
+        for (const listener of cursorListenersRef.current) listener(nextPos);
 
         // 2. Comprueba colisión (hover) con los elementos interactivos registrados
         const hitId = indexHorizontal ? null : hitTestTargets(nextPos.x, nextPos.y);
@@ -297,6 +314,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           pinchDetectorRef.current.reset();
           waveDetectorRef.current.resetSequence();
           verticalSwipeDetectorRef.current.reset();
+          horizontalSwipeDetectorRef.current.reset();
           if (lastFistBucketRef.current !== 0) {
             lastFistBucketRef.current = 0;
             setFistProgress(0);
@@ -376,7 +394,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             setWaveProgress(wave.progress);
           }
 
-          // 5b. Swipe vertical con la palma (subir / bajar planta)
+          // 5b. Swipe vertical con la palma (subir / bajar planta o filtro)
           const vSwipe = verticalSwipeDetectorRef.current.update(
             hand.palmVelocity,
             hand.grabStrength,
@@ -384,6 +402,20 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           );
           if (vSwipe.triggered && vSwipe.direction) {
             fireVerticalSwipe(vSwipe.direction);
+          }
+
+          // 5c. Swipe horizontal con una palma (deshabilitado en el mapa)
+          if (!mapGesturesOnlyRef.current) {
+            const hSwipe = horizontalSwipeDetectorRef.current.update(
+              hand.palmVelocity,
+              hand.grabStrength,
+              now,
+            );
+            if (hSwipe.triggered && hSwipe.direction) {
+              fireHorizontalSwipe(hSwipe.direction);
+            }
+          } else {
+            horizontalSwipeDetectorRef.current.reset();
           }
         }
 
@@ -415,6 +447,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     };
   }, [
     fireFistSelection,
+    fireHorizontalSwipe,
     firePinch,
     fireTwoHandSwipe,
     fireTwoHandZoom,
@@ -433,10 +466,12 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     }
 
     const handleMouseMove = (e: MouseEvent) => {
-      smoothedPosRef.current = { x: e.clientX, y: e.clientY };
+      const nextPos = { x: e.clientX, y: e.clientY };
+      smoothedPosRef.current = nextPos;
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       }
+      for (const listener of cursorListenersRef.current) listener(nextPos);
       updateHoveredTarget(hitTestTargets(e.clientX, e.clientY));
     };
 
@@ -447,6 +482,12 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         case "w": fireWaveGoodbye(); break;
         case "p":
           if (!mapGesturesOnlyRef.current) firePinch();
+          break;
+        case "a":
+          if (!mapGesturesOnlyRef.current) fireHorizontalSwipe("left");
+          break;
+        case "d":
+          if (!mapGesturesOnlyRef.current) fireHorizontalSwipe("right");
           break;
         case "arrowleft":
           if (!mapGesturesOnlyRef.current) fireTwoHandSwipe("left");
@@ -467,6 +508,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     };
   }, [
     fireFistSelection,
+    fireHorizontalSwipe,
     firePinch,
     fireTwoHandSwipe,
     fireVerticalSwipe,
@@ -530,6 +572,16 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     return () => { verticalSwipeListenersRef.current.delete(listener); };
   }, []);
 
+  const subscribeHorizontalSwipe = useCallback((listener: HorizontalSwipeListener) => {
+    horizontalSwipeListenersRef.current.add(listener);
+    return () => { horizontalSwipeListenersRef.current.delete(listener); };
+  }, []);
+
+  const subscribeCursor = useCallback((listener: CursorPositionListener) => {
+    cursorListenersRef.current.add(listener);
+    return () => { cursorListenersRef.current.delete(listener); };
+  }, []);
+
   // Disparadores del simulador de gestos
   const triggerSimulatedFist = useCallback(() => fireFistSelection(), [fireFistSelection]);
   const triggerSimulatedWave = useCallback(() => {
@@ -542,6 +594,10 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const triggerSimulatedSwipe = useCallback(
     (direction: SwipeDirection) => fireTwoHandSwipe(direction),
     [fireTwoHandSwipe],
+  );
+  const triggerSimulatedHorizontalSwipe = useCallback(
+    (direction: SwipeDirection) => fireHorizontalSwipe(direction),
+    [fireHorizontalSwipe],
   );
 
   const value = useMemo<LeapContextValue>(
@@ -566,10 +622,13 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       subscribeSwipe,
       subscribeZoom,
       subscribeVerticalSwipe,
+      subscribeHorizontalSwipe,
+      subscribeCursor,
       triggerSimulatedFist,
       triggerSimulatedWave,
       triggerSimulatedPinch,
       triggerSimulatedSwipe,
+      triggerSimulatedHorizontalSwipe,
     }),
     [
       connected,
@@ -589,10 +648,13 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       subscribeSwipe,
       subscribeZoom,
       subscribeVerticalSwipe,
+      subscribeHorizontalSwipe,
+      subscribeCursor,
       triggerSimulatedFist,
       triggerSimulatedWave,
       triggerSimulatedPinch,
       triggerSimulatedSwipe,
+      triggerSimulatedHorizontalSwipe,
     ],
   );
 

@@ -1,7 +1,9 @@
 import { useContext, useEffect, useRef } from "react";
 import { LeapContext } from "./LeapContext";
 import type {
+  CursorPositionListener,
   FistListener,
+  HorizontalSwipeListener,
   PinchListener,
   SwipeDirection,
   TwoHandSwipeListener,
@@ -179,4 +181,42 @@ export function useVerticalSwipe(
       onSwipeRef.current(direction),
     );
   }, [enabled, subscribeVerticalSwipe]);
+}
+
+/**
+ * Hook reutilizable para el gesto "Swipe horizontal con una palma"
+ * (pasar al profesor/asignatura anterior o siguiente).
+ */
+export function useHorizontalSwipe(
+  onHorizontalSwipe: HorizontalSwipeListener,
+  enabled = true,
+) {
+  const { subscribeHorizontalSwipe } = useLeap();
+  const onSwipeRef = useRef(onHorizontalSwipe);
+  useEffect(() => { onSwipeRef.current = onHorizontalSwipe; }, [onHorizontalSwipe]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeHorizontalSwipe((direction: SwipeDirection) =>
+      onSwipeRef.current(direction),
+    );
+  }, [enabled, subscribeHorizontalSwipe]);
+}
+
+/**
+ * Hook reutilizable para suscribirse a la posición suavizada (px) del cursor
+ * a 60+ FPS sin provocar re-renders en el proveedor (ideal para la ruleta de cursos).
+ */
+export function useCursorPosition(
+  onMove: CursorPositionListener,
+  enabled = true,
+) {
+  const { subscribeCursor } = useLeap();
+  const onMoveRef = useRef(onMove);
+  useEffect(() => { onMoveRef.current = onMove; }, [onMove]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeCursor((pos) => onMoveRef.current(pos));
+  }, [enabled, subscribeCursor]);
 }

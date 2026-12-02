@@ -525,3 +525,70 @@ export class VerticalSwipeDetector {
     this.direction = null;
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DETECTOR DE SWIPE HORIZONTAL (1 MANO) ("Palma izq/dcha" = pasar ficha)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Detector con estado para swipe horizontal con una palma abierta (eje X).
+ * Exige mano abierta y velocidad horizontal claramente dominante frente a la vertical.
+ */
+export class HorizontalSwipeDetector {
+  private cooldownUntil = 0;
+  private startTime: number | null = null;
+  private direction: SwipeDirection | null = null;
+
+  private readonly minVelocityX = 260;
+  private readonly maxGrabStrength = 0.55;
+  private readonly minDurationMs = 60;
+  private readonly maxDurationMs = 550;
+  private readonly cooldownMs = 850;
+
+  update(
+    palmVelocity: [number, number, number],
+    grabStrength: number,
+    now: number,
+  ): { triggered: boolean; direction: SwipeDirection | null } {
+    if (now < this.cooldownUntil) {
+      return { triggered: false, direction: null };
+    }
+
+    const [vx, vy] = palmVelocity;
+    const horizontalDominant =
+      Math.abs(vx) >= this.minVelocityX && Math.abs(vx) > Math.abs(vy) * 1.25;
+    const openHand = grabStrength <= this.maxGrabStrength;
+
+    if (!horizontalDominant || !openHand) {
+      this.reset();
+      return { triggered: false, direction: null };
+    }
+
+    const currentDir: SwipeDirection = vx > 0 ? "right" : "left";
+
+    if (this.startTime === null || this.direction !== currentDir) {
+      this.startTime = now;
+      this.direction = currentDir;
+      return { triggered: false, direction: null };
+    }
+
+    const elapsed = now - this.startTime;
+    if (elapsed > this.maxDurationMs) {
+      this.reset();
+      return { triggered: false, direction: null };
+    }
+
+    if (elapsed >= this.minDurationMs) {
+      this.cooldownUntil = now + this.cooldownMs;
+      this.reset();
+      return { triggered: true, direction: currentDir };
+    }
+
+    return { triggered: false, direction: null };
+  }
+
+  reset(): void {
+    this.startTime = null;
+    this.direction = null;
+  }
+}
