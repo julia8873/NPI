@@ -136,69 +136,12 @@ export const FLOORS: FloorDef[] = [
   },
 ];
 
-/** Posición fija del tótem en el hall de entrada (Planta Baja) y núcleo de escaleras. */
+/** Posición fija del tótem en el hall de entrada (p0_hall de RegistroPuntosQR.java). */
 export const TOTEM_ORIGIN = {
   floor: "planta0" as FloorId,
-  xPct: 56.5,
-  yPct: 48.0,
+  xPct: 49.0,
+  yPct: 50.0,
 };
-
-export interface OriginPreset {
-  id: string;
-  floor: FloorId;
-  xPct: number;
-  yPct: number;
-  shortEs: string;
-  shortEn: string;
-  labelEs: string;
-  labelEn: string;
-}
-
-/**
- * Ubicaciones de origen seleccionables manualmente (por defecto el Tótem en el Hall).
- */
-export const ORIGIN_PRESETS: OriginPreset[] = [
-  {
-    id: "totem-hall",
-    floor: "planta0",
-    xPct: 56.5,
-    yPct: 48.0,
-    shortEs: "📍 Tótem Hall",
-    shortEn: "📍 Hall Kiosk",
-    labelEs: "Hall de entrada (Tótem · Planta Baja)",
-    labelEn: "Main Hall (Kiosk · Ground Floor)",
-  },
-  {
-    id: "aula-05",
-    floor: "planta0",
-    xPct: 94.5,
-    yPct: 68.4,
-    shortEs: "💻 Aula 0.5",
-    shortEn: "💻 Room 0.5",
-    labelEs: "Aula 0.5 (Planta Baja)",
-    labelEn: "Room 0.5 (Ground Floor)",
-  },
-  {
-    id: "aula-04",
-    floor: "planta0",
-    xPct: 91.5,
-    yPct: 62.8,
-    shortEs: "💻 Aula 0.4",
-    shortEn: "💻 Room 0.4",
-    labelEs: "Aula 0.4 (Planta Baja)",
-    labelEn: "Room 0.4 (Ground Floor)",
-  },
-  {
-    id: "biblioteca",
-    floor: "planta1",
-    xPct: 62.8,
-    yPct: 53.4,
-    shortEs: "📚 Biblioteca",
-    shortEn: "📚 Library",
-    labelEs: "Biblioteca (Planta 1)",
-    labelEn: "Library (1st Floor)",
-  },
-];
 
 /**
  * Todos los puntos de interés interiores: servicios con redirección,
@@ -212,13 +155,11 @@ export const MAP_MARKERS: MapMarkerDef[] = [
     titleEs: "Comedor / Cafetería",
     titleEn: "Dining Hall / Café",
     floor: "sotano",
-    xPct: 65.6,
-    yPct: 78.1,
+    xPct: 50.0,
+    yPct: 59.5,
     routePoints: [
-      [56.5, 48.0],
-      [56.5, 68.0],
-      [65.6, 68.0],
-      [65.6, 78.1],
+      [49.0, 50.0],
+      [50.0, 59.5],
     ],
     stepsEs: [
       "Salida desde el Aula 0.5 (Planta Baja) hacia el pasillo central.",
@@ -257,12 +198,11 @@ export const MAP_MARKERS: MapMarkerDef[] = [
     titleEs: "Secretaría",
     titleEn: "Registrar Office",
     floor: "planta0",
-    xPct: 62.7,
-    yPct: 57.2,
+    xPct: 47.8,
+    yPct: 43.6,
     routePoints: [
-      [56.5, 48.0],
-      [56.5, 57.2],
-      [62.7, 57.2],
+      [49.0, 50.0],
+      [47.8, 43.6],
     ],
     stepsEs: [
       "Permanece en la Planta Baja desde el Hall de entrada.",
@@ -282,13 +222,11 @@ export const MAP_MARKERS: MapMarkerDef[] = [
     titleEs: "Aula 0.4",
     titleEn: "Room 0.4",
     floor: "planta0",
-    xPct: 91.5,
-    yPct: 62.8,
+    xPct: 70.9,
+    yPct: 47.8,
     routePoints: [
-      [56.5, 48.0],
-      [76.0, 48.0],
-      [76.0, 62.8],
-      [91.5, 62.8],
+      [49.0, 50.0],
+      [70.9, 47.8],
     ],
     stepsEs: [
       "Permanece en la Planta Baja y dirígete hacia el ala este (pasillo 0.x).",
@@ -327,13 +265,11 @@ export const MAP_MARKERS: MapMarkerDef[] = [
     titleEs: "Aula 0.5",
     titleEn: "Room 0.5",
     floor: "planta0",
-    xPct: 94.5,
-    yPct: 68.4,
+    xPct: 74.1,
+    yPct: 52.1,
     routePoints: [
-      [56.5, 48.0],
-      [76.0, 48.0],
-      [76.0, 68.4],
-      [94.5, 68.4],
+      [49.0, 50.0],
+      [74.1, 52.1],
     ],
     stepsEs: [
       "Permanece en la Planta Baja y sigue el pasillo hacia el ala este.",
@@ -366,12 +302,11 @@ export const MAP_MARKERS: MapMarkerDef[] = [
     titleEs: "Biblioteca",
     titleEn: "Library",
     floor: "planta1",
-    xPct: 62.8,
-    yPct: 53.4,
+    xPct: 47.8,
+    yPct: 40.7,
     routePoints: [
-      [56.5, 48.0],
-      [62.8, 48.0],
-      [62.8, 53.4],
+      [49.0, 50.0],
+      [47.8, 40.7],
     ],
     stepsEs: [
       "Sube a la Planta 1 por las escaleras principales o el ascensor del Hall.",
@@ -391,13 +326,11 @@ export const MAP_MARKERS: MapMarkerDef[] = [
     titleEs: "Aula 1.4",
     titleEn: "Room 1.4",
     floor: "planta1",
-    xPct: 92.0,
-    yPct: 55.3,
+    xPct: 71.8,
+    yPct: 42.1,
     routePoints: [
-      [56.5, 48.0],
-      [76.0, 48.0],
-      [76.0, 55.3],
-      [92.0, 55.3],
+      [49.0, 50.0],
+      [71.8, 42.1],
     ],
     stepsEs: [
       "Sube a la Planta 1 desde el Hall de entrada.",
@@ -430,13 +363,11 @@ export const MAP_MARKERS: MapMarkerDef[] = [
     titleEs: "Aula 2.1",
     titleEn: "Room 2.1",
     floor: "planta2",
-    xPct: 81.3,
-    yPct: 36.2,
+    xPct: 62.0,
+    yPct: 27.6,
     routePoints: [
-      [56.5, 48.0],
-      [72.0, 48.0],
-      [72.0, 36.2],
-      [81.3, 36.2],
+      [49.0, 50.0],
+      [62.0, 27.6],
     ],
     stepsEs: [
       "Sube dos plantas hasta la Planta 2 por las escaleras o ascensor.",

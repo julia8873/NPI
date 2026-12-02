@@ -41,6 +41,7 @@ const INITIAL_TELEMETRY: LeapTelemetry = {
   pinch: 0,
   grab: 0,
   vx: 0,
+  indexHorizontal: false,
 };
 
 /**
@@ -65,6 +66,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const [telemetry, setTelemetry] = useState<LeapTelemetry>(INITIAL_TELEMETRY);
   const [simulatorEnabled, setSimulatorEnabled] = useState(false);
 
+  const mapGesturesOnlyRef = useRef(false);
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const targetsRef = useRef<Map<string, GestureTargetEntry>>(new Map());
   const waveListenersRef = useRef<Set<WaveListener>>(new Set());
@@ -83,6 +85,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const lastPinchBucketRef = useRef(0);
   const lastWaveProgressRef = useRef(0);
   const lastTelemetryUpdateRef = useRef(0);
+  const lastIndexHorizontalRef = useRef(false);
   const feedbackTimerRef = useRef<number | undefined>(undefined);
 
   // Instancias de los detectores (viven durante todo el ciclo de vida del proveedor)
@@ -244,85 +247,152 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         const hand = hands[0];
         const now = performance.now();
 
-        // 1. Mueve el cursor virtual suavizado directamente sobre el DOM
-        const nextPos = mapLeapToScreen(
-          hand.palmPosition,
-          smoothedPosRef.current,
-          window.innerWidth,
-          window.innerHeight,
+        // Comprueba si en el mapa el usuario tiene SOLO el dedo índice extendido (sin importar ángulo)
+        const handPointables = (frame.pointables ?? []).filter(
+          (p) => p.handId === hand.id,
         );
+        const extendedNonThumb = handPointables.filter(
+          (p) =>
+            (p.type === 1 || p.type === 2 || p.type === 3 || p.type === 4) &&
+            p.extended,
+        );
+        const onlyIndexExtended =
+          count === 1 &&
+          extendedNonThumb.length === 1 &&
+          extendedNonThumb[0].type === 1;
+
+        const cursorOverMap = Boolean(
+          document
+            .elementFromPoint(smoothedPosRef.current.x, smoothedPosRef.current.y)
+            ?.closest(".map-plan-card"),
+        );
+
+        const indexHorizontal = Boolean(
+          mapGesturesOnlyRef.current &&
+            onlyIndexExtended &&
+            (lastIndexHorizontalRef.current || cursorOverMap),
+        );
+
+        // 1. Mueve el cursor virtual (en modo dedo índice se centra siempre en medio)
+        const nextPos = indexHorizontal
+          ? { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+          : mapLeapToScreen(
+              hand.palmPosition,
+              smoothedPosRef.current,
+              window.innerWidth,
+              window.innerHeight,
+            );
         smoothedPosRef.current = nextPos;
         if (cursorRef.current) {
           cursorRef.current.style.transform = `translate3d(${nextPos.x}px, ${nextPos.y}px, 0)`;
         }
 
         // 2. Comprueba colisión (hover) con los elementos interactivos registrados
-        const hitId = hitTestTargets(nextPos.x, nextPos.y);
+        const hitId = indexHorizontal ? null : hitTestTargets(nextPos.x, nextPos.y);
         updateHoveredTarget(hitId);
 
-        // 3. Detección del gesto "Cerrar puño" (mano principal)
-        const fist = fistDetectorRef.current.update(hand.grabStrength, now);
-        const fistBucket = Math.round(fist.progress * 20) / 20;
-        if (fistBucket !== lastFistBucketRef.current) {
-          lastFistBucketRef.current = fistBucket;
-          setFistProgress(fistBucket);
-        }
-        if (fist.triggered) fireFistSelection();
-
-        // 4. Detección del gesto "Pellizco / Pinza" (excluyendo puño cerrado)
-        const pinch = pinchDetectorRef.current.update(
-          hand.pinchStrength,
-          now,
-          hand.grabStrength,
-        );
-        const pinchBucket = Math.round(pinch.progress * 20) / 20;
-        if (pinchBucket !== lastPinchBucketRef.current) {
-          lastPinchBucketRef.current = pinchBucket;
-          setPinchProgress(pinchBucket);
-        }
-        if (pinch.triggered) firePinch();
-
-        // 5. Detección del gesto "Adiós ×3" (mano principal)
-        const wave = waveDetectorRef.current.update(
-          hand.palmPosition,
-          hand.palmVelocity,
-          hand.grabStrength,
-          now,
-        );
-        if (wave.triggered) {
-          fireWaveGoodbye();
-        } else if (wave.progress !== lastWaveProgressRef.current) {
-          lastWaveProgressRef.current = wave.progress;
-          setWaveProgress(wave.progress);
-        }
-
-        // 5b. Swipe vertical con la palma (subir / bajar planta)
-        const vSwipe = verticalSwipeDetectorRef.current.update(
-          hand.palmVelocity,
-          hand.grabStrength,
-          now,
-        );
-        if (vSwipe.triggered && vSwipe.direction) {
-          fireVerticalSwipe(vSwipe.direction);
-        }
-
-        // 6. Detección de gestos con dos manos (barrido lateral y zoom abrir/cerrar)
-        if (count === 2) {
-          const swipe = swipeDetectorRef.current.update(hands[0], hands[1], now);
-          if (swipe.triggered && swipe.direction) {
-            fireTwoHandSwipe(swipe.direction);
+        // Si hay 2 o más manos, solo evaluamos gestos bimanuales para evitar falsos positivos
+        if (count >= 2) {
+          fistDetectorRef.current.reset();
+          pinchDetectorRef.current.reset();
+          waveDetectorRef.current.resetSequence();
+          verticalSwipeDetectorRef.current.reset();
+          if (lastFistBucketRef.current !== 0) {
+            lastFistBucketRef.current = 0;
+            setFistProgress(0);
           }
-          const zoom = zoomDetectorRef.current.update(hands[0], hands[1], now);
-          if (zoom.triggered && zoom.direction) {
-            fireTwoHandZoom(zoom.direction);
+          if (lastPinchBucketRef.current !== 0) {
+            lastPinchBucketRef.current = 0;
+            setPinchProgress(0);
+          }
+          if (lastWaveProgressRef.current !== 0) {
+            lastWaveProgressRef.current = 0;
+            setWaveProgress(0);
+          }
+
+          if (count === 2) {
+            if (mapGesturesOnlyRef.current) {
+              swipeDetectorRef.current.reset();
+              const zoom = zoomDetectorRef.current.update(hands[0], hands[1], now);
+              if (zoom.triggered && zoom.direction) {
+                fireTwoHandZoom(zoom.direction);
+              }
+            } else {
+              zoomDetectorRef.current.reset();
+              const swipe = swipeDetectorRef.current.update(hands[0], hands[1], now);
+              if (swipe.triggered && swipe.direction) {
+                fireTwoHandSwipe(swipe.direction);
+              }
+            }
+          } else {
+            swipeDetectorRef.current.reset();
+            zoomDetectorRef.current.reset();
           }
         } else {
           swipeDetectorRef.current.reset();
           zoomDetectorRef.current.reset();
+
+          // 3. Detección del gesto "Cerrar puño" (para seleccionar elementos en toda la app)
+          const fist = fistDetectorRef.current.update(hand.grabStrength, now);
+          const fistBucket = Math.round(fist.progress * 20) / 20;
+          if (fistBucket !== lastFistBucketRef.current) {
+            lastFistBucketRef.current = fistBucket;
+            setFistProgress(fistBucket);
+          }
+          if (fist.triggered) fireFistSelection();
+
+          // 4. Detección del gesto "Pellizco / Pinza" (deshabilitado en el mapa)
+          if (mapGesturesOnlyRef.current) {
+            pinchDetectorRef.current.reset();
+            if (lastPinchBucketRef.current !== 0) {
+              lastPinchBucketRef.current = 0;
+              setPinchProgress(0);
+            }
+          } else {
+            const pinch = pinchDetectorRef.current.update(
+              hand.pinchStrength,
+              now,
+              hand.grabStrength,
+            );
+            const pinchBucket = Math.round(pinch.progress * 20) / 20;
+            if (pinchBucket !== lastPinchBucketRef.current) {
+              lastPinchBucketRef.current = pinchBucket;
+              setPinchProgress(pinchBucket);
+            }
+            if (pinch.triggered) firePinch();
+          }
+
+          // 5. Detección del gesto "Adiós ×3" (mano principal)
+          const wave = waveDetectorRef.current.update(
+            hand.palmPosition,
+            hand.palmVelocity,
+            hand.grabStrength,
+            now,
+          );
+          if (wave.triggered) {
+            fireWaveGoodbye();
+          } else if (wave.progress !== lastWaveProgressRef.current) {
+            lastWaveProgressRef.current = wave.progress;
+            setWaveProgress(wave.progress);
+          }
+
+          // 5b. Swipe vertical con la palma (subir / bajar planta)
+          const vSwipe = verticalSwipeDetectorRef.current.update(
+            hand.palmVelocity,
+            hand.grabStrength,
+            now,
+          );
+          if (vSwipe.triggered && vSwipe.direction) {
+            fireVerticalSwipe(vSwipe.direction);
+          }
         }
 
-        // 7. Actualización periódica de telemetría (cada 120 ms para no saturar renders)
-        if (now - lastTelemetryUpdateRef.current > 120) {
+        // 7. Actualización de telemetría (inmediata si cambia indexHorizontal, si no cada 70 ms)
+        if (
+          indexHorizontal !== lastIndexHorizontalRef.current ||
+          now - lastTelemetryUpdateRef.current > 70
+        ) {
+          lastIndexHorizontalRef.current = indexHorizontal;
           lastTelemetryUpdateRef.current = now;
           setTelemetry({
             x: Math.round(hand.palmPosition[0]),
@@ -331,6 +401,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             pinch: Number(hand.pinchStrength.toFixed(2)),
             grab: Number(hand.grabStrength.toFixed(2)),
             vx: Math.round(hand.palmVelocity[0]),
+            indexHorizontal,
           });
         }
       };
@@ -374,9 +445,15 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       switch (e.key.toLowerCase()) {
         case "f": fireFistSelection(); break;
         case "w": fireWaveGoodbye(); break;
-        case "p": firePinch(); break;
-        case "arrowleft": fireTwoHandSwipe("left"); break;
-        case "arrowright": fireTwoHandSwipe("right"); break;
+        case "p":
+          if (!mapGesturesOnlyRef.current) firePinch();
+          break;
+        case "arrowleft":
+          if (!mapGesturesOnlyRef.current) fireTwoHandSwipe("left");
+          break;
+        case "arrowright":
+          if (!mapGesturesOnlyRef.current) fireTwoHandSwipe("right");
+          break;
         case "arrowup": fireVerticalSwipe("up"); break;
         case "arrowdown": fireVerticalSwipe("down"); break;
       }
@@ -438,6 +515,16 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     return () => { zoomListenersRef.current.delete(listener); };
   }, []);
 
+  const setMapGesturesOnly = useCallback((enabled: boolean) => {
+    mapGesturesOnlyRef.current = enabled;
+    fistDetectorRef.current.reset();
+    swipeDetectorRef.current.reset();
+    if (enabled) {
+      lastFistBucketRef.current = 0;
+      setFistProgress(0);
+    }
+  }, []);
+
   const subscribeVerticalSwipe = useCallback((listener: VerticalSwipeListener) => {
     verticalSwipeListenersRef.current.add(listener);
     return () => { verticalSwipeListenersRef.current.delete(listener); };
@@ -471,6 +558,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       cursorRef,
       simulatorEnabled,
       setSimulatorEnabled,
+      setMapGesturesOnly,
       registerTarget,
       subscribeWave,
       subscribeFist,
@@ -487,6 +575,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       connected,
       handsCount,
       simulatorEnabled,
+      setMapGesturesOnly,
       hoveredTargetId,
       fistProgress,
       pinchProgress,

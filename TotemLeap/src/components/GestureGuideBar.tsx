@@ -6,6 +6,7 @@ import {
   HandGlyph,
   PinchGlyph,
   SwipeGlyph,
+  VerticalSwipeGlyph,
   WaveGlyph,
 } from "./SectionIcons";
 
@@ -25,7 +26,7 @@ export function GestureGuideBar({
   sectionId = null,
 }: GestureGuideBarProps) {
   const { t } = useAccessibility();
-  const { waveProgress, lastGestureFeedback } = useLeap();
+  const { waveProgress, lastGestureFeedback, telemetry } = useLeap();
 
   const isMap = sectionId === "mapa";
 
@@ -41,18 +42,18 @@ export function GestureGuideBar({
             <span className="gesture-icon-wrap">
               <FistGlyph className="gesture-svg" />
             </span>
-            <span>{t.mapUi.barFist}</span>
+            <span>{t.mapUi.barSelectFist}</span>
           </div>
 
           <div
             className={`gesture-hint ${
-              lastGestureFeedback === "pinch" ? "hint-active" : ""
+              telemetry.indexHorizontal ? "hint-active" : ""
             }`}
           >
             <span className="gesture-icon-wrap">
               <PinchGlyph className="gesture-svg" />
             </span>
-            <span>{t.mapUi.barPinch}</span>
+            <span>{t.mapUi.barIndexPan}</span>
           </div>
 
           <div
@@ -72,7 +73,7 @@ export function GestureGuideBar({
             }`}
           >
             <span className="gesture-icon-wrap">
-              <SwipeGlyph className="gesture-svg" />
+              <VerticalSwipeGlyph className="gesture-svg" />
             </span>
             <span>{t.mapUi.barSwipeVertical}</span>
           </div>

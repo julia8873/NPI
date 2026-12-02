@@ -48,7 +48,7 @@ export class FistDetector {
   private readonly cooldownMs: number;
 
   constructor(
-    triggerThreshold = 0.78,
+    triggerThreshold = 0.90,
     releaseThreshold = 0.45,
     cooldownMs = 700,
   ) {
@@ -118,9 +118,9 @@ export class PinchDetector {
   private readonly cooldownMs: number;
 
   constructor(
-    triggerThreshold = 0.82,
-    releaseThreshold = 0.50,
-    cooldownMs = 600,
+    triggerThreshold = 0.70,
+    releaseThreshold = 0.42,
+    cooldownMs = 550,
   ) {
     this.triggerThreshold = triggerThreshold;
     this.releaseThreshold = releaseThreshold;
@@ -137,8 +137,8 @@ export class PinchDetector {
     now: number,
     grabStrength = 0,
   ): { triggered: boolean; progress: number; isPinching: boolean } {
-    // Si la mano está cerrándose en puño, no interpretarlo como pinza
-    if (grabStrength > 0.65) {
+    // Solo bloquea si es un puño completamente cerrado
+    if (grabStrength > 0.94) {
       return { triggered: false, progress: 0, isPinching: false };
     }
 

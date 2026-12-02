@@ -12,9 +12,21 @@ export interface LeapHand {
   grabStrength: number;
 }
 
+/** Dedo o herramienta detectada por Leap Motion (v6.json). */
+export interface LeapPointable {
+  id: number;
+  handId: number;
+  /** 0 = pulgar, 1 = índice, 2 = medio, 3 = anular, 4 = meñique. */
+  type?: number;
+  extended: boolean;
+  /** Vector dirección unitario [dx, dy, dz]. */
+  direction?: [number, number, number];
+}
+
 /** Frame enviado por Leap Motion en cada muestreo. */
 export interface LeapFrame {
   hands?: LeapHand[];
+  pointables?: LeapPointable[];
 }
 
 /** Resumen de telemetría de la mano principal para depuración o diagnóstico. */
@@ -25,6 +37,7 @@ export interface LeapTelemetry {
   pinch: number;
   grab: number;
   vx: number;
+  indexHorizontal: boolean;
 }
 
 /** Elemento interactivo registrado para responder a hover de mano y selección por puño. */

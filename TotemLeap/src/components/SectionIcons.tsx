@@ -281,3 +281,19 @@ export function SwipeGlyph({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+/** Icono vectorial de flecha vertical para subir o bajar de planta. */
+export function VerticalSwipeGlyph({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="M9 6l3-3 3 3M9 18l3 3 3-3M12 4v16"
+        fill="none"
+        stroke="#2563eb"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

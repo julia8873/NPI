@@ -1,13 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useAccessibility } from "../context/AccessibilityContext";
+import { SECTION_THEME_MAP } from "../data/sections";
 import { useGestureTarget, useLeap } from "../gestures/hooks";
-import { GlobeGlyph } from "./SectionIcons";
+import type { SectionId } from "../i18n/translations";
+import { GlobeGlyph, SectionIcon } from "./SectionIcons";
 
 /**
- * Cabecera del tótem con marca "ETSIIT Go", reloj/fecha en directo,
+ * Cabecera del tótem con marca "ETSIIT Go", título de sección (en mapa), reloj/fecha en directo,
  * botones de accesibilidad (idioma y tamaño de letra) e indicador de sensor Leap Motion.
  */
-export function TotemHeader() {
+export function TotemHeader({ sectionId = null }: { sectionId?: SectionId | null }) {
   const { language, toggleLanguage, fontScale, cycleFontScale, t } =
     useAccessibility();
   const {
@@ -69,6 +71,13 @@ export function TotemHeader() {
       ? t.accessibility.sensorSimulated
       : t.accessibility.sensorWaiting;
 
+  const mapTheme = SECTION_THEME_MAP.mapa;
+  const mapPillStyle = {
+    "--card-bg": mapTheme.cardBg,
+    "--icon-bg": mapTheme.iconBg,
+    "--glow-color": mapTheme.glowColor,
+  } as CSSProperties;
+
   return (
     <header className="totem-header">
       <div className="brand-block">
@@ -78,6 +87,15 @@ export function TotemHeader() {
         </div>
         <div className="brand-subtitle">{t.brandSubtitle}</div>
       </div>
+
+      {sectionId === "mapa" && (
+        <div className="header-section-pill" style={mapPillStyle}>
+          <span className="section-compact-icon">
+            <SectionIcon id="mapa" />
+          </span>
+          <span>{t.sections.mapa.title}</span>
+        </div>
+      )}
 
       <div className="clock-block" aria-live="off">
         <div className="clock-time">{timeText}</div>

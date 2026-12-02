@@ -24,13 +24,20 @@ export interface LeapContextValue {
   waveProgress: number;
 
   /** Último gesto discreto reconocido (para efectos de retroalimentación visual). */
-  lastGestureFeedback: "fist" | "pinch" | "wave" | "swipe" | "zoom" | null;
+  lastGestureFeedback:
+    | "fist"
+    | "pinch"
+    | "wave"
+    | "swipe"
+    | "zoom"
+    | null;
 
   telemetry: LeapTelemetry;
   cursorRef: RefObject<HTMLDivElement | null>;
 
   simulatorEnabled: boolean;
   setSimulatorEnabled: (enabled: boolean) => void;
+  setMapGesturesOnly: (enabled: boolean) => void;
 
   // Registro de objetivos gestuales
   registerTarget: (entry: GestureTargetEntry) => () => void;

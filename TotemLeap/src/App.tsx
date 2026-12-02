@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./App.css";
 import { GestureCursor } from "./components/GestureCursor";
 import { GestureGuideBar } from "./components/GestureGuideBar";
+import { GestureToast } from "./components/GestureToast";
 import { NewsBanner } from "./components/NewsBanner";
 import { SectionCard } from "./components/SectionCard";
 import { SectionView } from "./components/SectionView";
@@ -21,7 +22,7 @@ function TotemShell() {
   return (
     <div className="totem-viewport">
       <div className="totem-frame">
-        <TotemHeader />
+        <TotemHeader sectionId={activeSection} />
 
         {activeSection === null ? (
           <div className="main-menu-content">
@@ -51,6 +52,7 @@ function TotemShell() {
       </div>
 
       <GestureCursor />
+      <GestureToast />
     </div>
   );
 }
