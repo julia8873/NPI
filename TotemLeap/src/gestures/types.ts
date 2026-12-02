@@ -47,6 +47,8 @@ export interface GestureTargetEntry {
   onSelect: () => void;
   disabled: boolean;
   priority: number;
+  /** Capa de gestos del objetivo (ver `GestureLayer`); 0 si no está en un modal. */
+  layer?: number;
 }
 
 /** Callback disparado al completar el gesto "Adiós (3 veces)". */

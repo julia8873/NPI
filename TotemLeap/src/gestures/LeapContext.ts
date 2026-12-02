@@ -43,6 +43,10 @@ export interface LeapContextValue {
 
   // Registro de objetivos gestuales
   registerTarget: (entry: GestureTargetEntry) => () => void;
+  /** Abre una capa de gestos (la usa `GestureLayer`); devuelve la función que la cierra. */
+  openGestureLayer: (layer: number) => () => void;
+  /** Si los gestos de esa capa deben atenderse ahora (no hay un modal más arriba). */
+  isGestureLayerActive: (layer: number) => boolean;
 
   // Suscripciones a gestos globales
   subscribeWave: (listener: WaveListener) => () => void;

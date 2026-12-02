@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef } from "react";
+import { GestureLayerContext } from "./GestureLayerContext";
 import { LeapContext } from "./LeapContext";
 import type {
   CursorPositionListener,
@@ -43,6 +44,7 @@ export function useGestureTarget<T extends HTMLElement>({
 }: UseGestureTargetOptions) {
   const ref = useRef<T | null>(null);
   const { registerTarget, hoveredTargetId, fistProgress } = useLeap();
+  const layer = useContext(GestureLayerContext);
 
   const onSelectRef = useRef(onSelect);
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
@@ -56,8 +58,9 @@ export function useGestureTarget<T extends HTMLElement>({
       onSelect: () => onSelectRef.current(),
       disabled,
       priority,
+      layer,
     });
-  }, [id, disabled, priority, registerTarget]);
+  }, [id, disabled, priority, layer, registerTarget]);
 
   const isHovered = hoveredTargetId === id && !disabled;
   return { ref, isHovered, fistProgress: isHovered ? fistProgress : 0 };
@@ -68,14 +71,17 @@ export function useGestureTarget<T extends HTMLElement>({
  * (por ejemplo, para volver al menú principal desde dentro de una sección).
  */
 export function useWaveGoodbye(onWave: () => void, enabled = true) {
-  const { subscribeWave, waveProgress } = useLeap();
+  const { subscribeWave, waveProgress, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
   const onWaveRef = useRef(onWave);
   useEffect(() => { onWaveRef.current = onWave; }, [onWave]);
 
   useEffect(() => {
     if (!enabled) return;
-    return subscribeWave(() => onWaveRef.current());
-  }, [enabled, subscribeWave]);
+    return subscribeWave(() => {
+      if (isGestureLayerActive(layer)) onWaveRef.current();
+    });
+  }, [enabled, subscribeWave, isGestureLayerActive, layer]);
 
   return { waveProgress };
 }
@@ -85,14 +91,17 @@ export function useWaveGoodbye(onWave: () => void, enabled = true) {
  * incluso cuando no hay un objetivo concreto bajo el cursor.
  */
 export function useFistListener(onFist: FistListener, enabled = true) {
-  const { subscribeFist } = useLeap();
+  const { subscribeFist, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
   const onFistRef = useRef(onFist);
   useEffect(() => { onFistRef.current = onFist; }, [onFist]);
 
   useEffect(() => {
     if (!enabled) return;
-    return subscribeFist((targetId) => onFistRef.current(targetId));
-  }, [enabled, subscribeFist]);
+    return subscribeFist((targetId) => {
+      if (isGestureLayerActive(layer)) onFistRef.current(targetId);
+    });
+  }, [enabled, subscribeFist, isGestureLayerActive, layer]);
 }
 
 /**
@@ -106,14 +115,17 @@ export function useFistListener(onFist: FistListener, enabled = true) {
  * });
  */
 export function usePinch(onPinch: PinchListener, enabled = true) {
-  const { subscribePinch, pinchProgress } = useLeap();
+  const { subscribePinch, pinchProgress, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
   const onPinchRef = useRef(onPinch);
   useEffect(() => { onPinchRef.current = onPinch; }, [onPinch]);
 
   useEffect(() => {
     if (!enabled) return;
-    return subscribePinch((targetId) => onPinchRef.current(targetId));
-  }, [enabled, subscribePinch]);
+    return subscribePinch((targetId) => {
+      if (isGestureLayerActive(layer)) onPinchRef.current(targetId);
+    });
+  }, [enabled, subscribePinch, isGestureLayerActive, layer]);
 
   return { pinchProgress };
 }
@@ -133,16 +145,17 @@ export function useTwoHandSwipe(
   onSwipe: TwoHandSwipeListener,
   enabled = true,
 ) {
-  const { subscribeSwipe } = useLeap();
+  const { subscribeSwipe, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
   const onSwipeRef = useRef(onSwipe);
   useEffect(() => { onSwipeRef.current = onSwipe; }, [onSwipe]);
 
   useEffect(() => {
     if (!enabled) return;
-    return subscribeSwipe((direction: SwipeDirection) =>
-      onSwipeRef.current(direction),
-    );
-  }, [enabled, subscribeSwipe]);
+    return subscribeSwipe((direction: SwipeDirection) => {
+      if (isGestureLayerActive(layer)) onSwipeRef.current(direction);
+    });
+  }, [enabled, subscribeSwipe, isGestureLayerActive, layer]);
 }
 
 /**
@@ -152,16 +165,17 @@ export function useTwoHandZoom(
   onZoom: TwoHandZoomListener,
   enabled = true,
 ) {
-  const { subscribeZoom } = useLeap();
+  const { subscribeZoom, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
   const onZoomRef = useRef(onZoom);
   useEffect(() => { onZoomRef.current = onZoom; }, [onZoom]);
 
   useEffect(() => {
     if (!enabled) return;
-    return subscribeZoom((direction: ZoomDirection) =>
-      onZoomRef.current(direction),
-    );
-  }, [enabled, subscribeZoom]);
+    return subscribeZoom((direction: ZoomDirection) => {
+      if (isGestureLayerActive(layer)) onZoomRef.current(direction);
+    });
+  }, [enabled, subscribeZoom, isGestureLayerActive, layer]);
 }
 
 /**
@@ -171,16 +185,17 @@ export function useVerticalSwipe(
   onVerticalSwipe: VerticalSwipeListener,
   enabled = true,
 ) {
-  const { subscribeVerticalSwipe } = useLeap();
+  const { subscribeVerticalSwipe, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
   const onSwipeRef = useRef(onVerticalSwipe);
   useEffect(() => { onSwipeRef.current = onVerticalSwipe; }, [onVerticalSwipe]);
 
   useEffect(() => {
     if (!enabled) return;
-    return subscribeVerticalSwipe((direction: VerticalSwipeDirection) =>
-      onSwipeRef.current(direction),
-    );
-  }, [enabled, subscribeVerticalSwipe]);
+    return subscribeVerticalSwipe((direction: VerticalSwipeDirection) => {
+      if (isGestureLayerActive(layer)) onSwipeRef.current(direction);
+    });
+  }, [enabled, subscribeVerticalSwipe, isGestureLayerActive, layer]);
 }
 
 /**
@@ -191,16 +206,17 @@ export function useHorizontalSwipe(
   onHorizontalSwipe: HorizontalSwipeListener,
   enabled = true,
 ) {
-  const { subscribeHorizontalSwipe } = useLeap();
+  const { subscribeHorizontalSwipe, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
   const onSwipeRef = useRef(onHorizontalSwipe);
   useEffect(() => { onSwipeRef.current = onHorizontalSwipe; }, [onHorizontalSwipe]);
 
   useEffect(() => {
     if (!enabled) return;
-    return subscribeHorizontalSwipe((direction: SwipeDirection) =>
-      onSwipeRef.current(direction),
-    );
-  }, [enabled, subscribeHorizontalSwipe]);
+    return subscribeHorizontalSwipe((direction: SwipeDirection) => {
+      if (isGestureLayerActive(layer)) onSwipeRef.current(direction);
+    });
+  }, [enabled, subscribeHorizontalSwipe, isGestureLayerActive, layer]);
 }
 
 /**

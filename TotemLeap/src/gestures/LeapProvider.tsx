@@ -80,6 +80,12 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const verticalSwipeListenersRef = useRef<Set<VerticalSwipeListener>>(new Set());
   const horizontalSwipeListenersRef = useRef<Set<HorizontalSwipeListener>>(new Set());
   const cursorListenersRef = useRef<Set<CursorPositionListener>>(new Set());
+  // Capas de gestos abiertas (modales); solo la más alta recibe gestos
+  const openLayersRef = useRef<number[]>([]);
+  const isGestureLayerActive = useCallback(
+    (layer: number) => layer >= Math.max(0, ...openLayersRef.current),
+    [],
+  );
 
   const smoothedPosRef = useRef<ScreenPoint>({
     x: typeof window !== "undefined" ? window.innerWidth / 2 : 500,
@@ -121,7 +127,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     (cx: number, cy: number): string | null => {
       let matched: GestureTargetEntry | null = null;
       for (const entry of targetsRef.current.values()) {
-        if (entry.disabled) continue;
+        if (entry.disabled || !isGestureLayerActive(entry.layer ?? 0)) continue;
         const rect = entry.element.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) continue;
         const inside =
@@ -135,7 +141,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       }
       return matched ? matched.id : null;
     },
-    [],
+    [isGestureLayerActive],
   );
 
   // Solo actualiza el estado de React cuando cambia el elemento bajo el cursor
@@ -152,10 +158,10 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     flashGesture("fist");
     if (currentId) {
       const target = targetsRef.current.get(currentId);
-      if (target && !target.disabled) target.onSelect();
+      if (target && !target.disabled && isGestureLayerActive(target.layer ?? 0)) target.onSelect();
     }
     for (const listener of fistListenersRef.current) listener(currentId);
-  }, [flashGesture]);
+  }, [flashGesture, isGestureLayerActive]);
 
   // Notifica a los listeners suscritos que se ha detectado un pellizco
   const firePinch = useCallback(() => {
@@ -532,6 +538,16 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const openGestureLayer = useCallback((layer: number) => {
+    openLayersRef.current.push(layer);
+    // El objetivo que estaba bajo el cursor queda detrás del modal
+    updateHoveredTarget(null);
+    return () => {
+      const index = openLayersRef.current.indexOf(layer);
+      if (index >= 0) openLayersRef.current.splice(index, 1);
+    };
+  }, [updateHoveredTarget]);
+
   const subscribeWave = useCallback((listener: WaveListener) => {
     waveListenersRef.current.add(listener);
     return () => { waveListenersRef.current.delete(listener); };
@@ -616,6 +632,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       setSimulatorEnabled,
       setMapGesturesOnly,
       registerTarget,
+      openGestureLayer,
+      isGestureLayerActive,
       subscribeWave,
       subscribeFist,
       subscribePinch,
@@ -642,6 +660,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       lastGestureFeedback,
       telemetry,
       registerTarget,
+      openGestureLayer,
+      isGestureLayerActive,
       subscribeWave,
       subscribeFist,
       subscribePinch,
