@@ -1,0 +1,283 @@
+/* ---------------- RULETA COMPARTIDA DE GRADOS Y CURSOS (Ramón) ---------------- */
+
+.ruleta-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.8vh, 22px);
+}
+
+.ruleta-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ruleta-back-btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.9);
+  color: #1e293b;
+  font-size: calc(0.9rem * min(var(--font-scale), 1.18));
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ruleta-back-btn.is-hovered,
+.ruleta-back-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--border-color);
+  box-shadow: 0 10px 22px var(--glow-color);
+}
+
+.ruleta-grado-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  font-size: calc(0.95rem * min(var(--font-scale), 1.15));
+  color: #181826;
+}
+
+.ruleta-header-block {
+  text-align: center;
+}
+
+.ruleta-title {
+  margin: 0;
+  font-size: calc(clamp(1.25rem, 2.3vh, 1.7rem) * var(--font-scale));
+  font-weight: 800;
+  color: #181826;
+}
+
+.ruleta-subtitle {
+  margin: 6px 0 0;
+  font-size: calc(clamp(0.85rem, 1.45vh, 1rem) * var(--font-scale));
+  color: #475569;
+}
+
+/* Rejilla 2x2 de Grados */
+.grados-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(12px, 1.8vh, 20px);
+}
+
+.grado-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: clamp(16px, 2.4vh, 28px);
+  border-radius: 26px;
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.grado-card.is-hovered,
+.grado-card:hover {
+  transform: scale(1.04);
+  border-color: var(--border-color);
+  background: #ffffff;
+  box-shadow: 0 16px 34px var(--glow-color);
+}
+
+.grado-icono {
+  font-size: clamp(2.1rem, 4vh, 3rem);
+  line-height: 1;
+}
+
+.grado-siglas {
+  font-size: calc(clamp(1.35rem, 2.6vh, 1.85rem) * var(--font-scale));
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.grado-nombre {
+  font-size: calc(clamp(0.84rem, 1.45vh, 1.02rem) * var(--font-scale));
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.25;
+}
+
+.grado-cursos-pill {
+  margin-top: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--accent-color);
+  font-size: calc(0.8rem * min(var(--font-scale), 1.15));
+  font-weight: 700;
+}
+
+/* Ruleta circular */
+.ruleta-wheel-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.ruleta-pointer {
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--accent-color);
+  margin-bottom: -8px;
+  z-index: 3;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+}
+
+.ruleta-wheel {
+  --wheel-size: clamp(280px, 38vh, 410px);
+  --wheel-radius: calc(var(--wheel-size) * 0.39);
+  width: var(--wheel-size);
+  height: var(--wheel-size);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ruleta-dial {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(248, 250, 252, 0.9) 68%,
+    rgba(226, 232, 240, 0.7) 100%
+  );
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.12), inset 0 0 0 2px var(--glow-color);
+}
+
+.ruleta-ring-track {
+  position: absolute;
+  inset: 11%;
+  border-radius: 50%;
+  border: 3px dashed var(--border-color);
+  opacity: 0.45;
+  transform: rotate(var(--wheel-rot, 0deg));
+}
+
+.ruleta-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(56px, 7.2vh, 76px);
+  height: clamp(56px, 7.2vh, 76px);
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #cbd5e1;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(clamp(1.05rem, 2vh, 1.35rem) * min(var(--font-scale), 1.15));
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+  transform: translate(-50%, -50%)
+    rotate(calc(var(--node-angle) + var(--wheel-rot, 0deg)))
+    translateY(calc(-1 * var(--wheel-radius)))
+    rotate(calc(-1 * (var(--node-angle) + var(--wheel-rot, 0deg))));
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.ruleta-node.is-selected {
+  background: var(--accent-color);
+  border-color: #ffffff;
+  color: #ffffff;
+  box-shadow: 0 0 0 6px var(--glow-color), 0 10px 24px rgba(15, 23, 42, 0.2);
+}
+
+.ruleta-center-hub {
+  position: relative;
+  z-index: 2;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  border: 3px solid var(--border-color);
+  background: var(--card-bg);
+  color: #181826;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 12px 28px var(--glow-color);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ruleta-center-hub.is-hovered,
+.ruleta-center-hub:hover {
+  transform: scale(1.07);
+  box-shadow: 0 16px 36px var(--glow-color);
+}
+
+.ruleta-center-curso {
+  font-size: calc(clamp(1.1rem, 2.2vh, 1.5rem) * min(var(--font-scale), 1.15));
+  font-weight: 900;
+  color: #181826;
+}
+
+.ruleta-center-cta {
+  font-size: calc(0.76rem * min(var(--font-scale), 1.12));
+  font-weight: 700;
+  color: var(--accent-color);
+}
+
+.ruleta-quick-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ruleta-quick-chip {
+  min-width: 58px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.88);
+  color: #334155;
+  font-size: calc(0.95rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.ruleta-quick-chip.is-active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #ffffff;
+}
+
+.ruleta-quick-chip.is-hovered,
+.ruleta-quick-chip:hover {
+  transform: scale(1.08);
+  border-color: var(--border-color);
+}

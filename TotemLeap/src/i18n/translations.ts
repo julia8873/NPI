@@ -113,6 +113,18 @@ export interface TranslationDictionary {
     barSwipeV: string;
     barPinch: string;
   };
+  /** Textos de la ruleta compartida de grados y cursos (Ramón). */
+  ruletaUi: {
+    selectDegreeTitle: string;
+    selectDegreeHint: string;
+    coursesCount: string;
+    changeDegree: string;
+    wheelTitle: string;
+    wheelHint: string;
+    courseLabel: string;
+    enterCourse: string;
+    fistToEnter: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
@@ -271,6 +283,17 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       barSwipeV: "Palma ↕: filtro",
       barPinch: "Pinza: QR",
     },
+    ruletaUi: {
+      selectDegreeTitle: "Elige una titulación",
+      selectDegreeHint: "Señala con la mano y cierra el puño para continuar",
+      coursesCount: "{n} cursos",
+      changeDegree: "Cambiar titulación",
+      wheelTitle: "Selecciona el curso",
+      wheelHint: "Gira la mano en círculo para rotar la ruleta y cierra el puño para entrar",
+      courseLabel: "{n}º Curso",
+      enterCourse: "Entrar",
+      fistToEnter: "Puño para entrar",
+    },
   },
   en: {
     brandSubtitle: "INTERACTIVE KIOSK",
@@ -426,6 +449,17 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       barArrows: "Fist on ‹ ›: poster",
       barSwipeV: "Palm ↕: filter",
       barPinch: "Pinch: QR",
+    },
+    ruletaUi: {
+      selectDegreeTitle: "Choose a degree",
+      selectDegreeHint: "Point with your hand and close your fist to continue",
+      coursesCount: "{n} years",
+      changeDegree: "Change degree",
+      wheelTitle: "Select academic year",
+      wheelHint: "Move your hand in a circle to spin the wheel and close your fist to enter",
+      courseLabel: "Year {n}",
+      enterCourse: "Enter",
+      fistToEnter: "Fist to enter",
     },
   },
 };
