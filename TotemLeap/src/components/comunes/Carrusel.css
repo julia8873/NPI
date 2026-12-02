@@ -3,29 +3,43 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: clamp(8px, 1.2vh, 12px);
 }
 
-.comun-carrusel-escenario {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+.comun-carrusel-cabecera {
+  display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.75rem;
+}
+
+.comun-carrusel-cabecera h3 {
+  margin: 0 auto 0 0;
+  color: var(--accent-color);
+  font-size: calc(clamp(1.15rem, 2.2vh, 1.4rem) * var(--font-scale));
+  font-weight: 800;
+}
+
+.comun-carrusel-contador {
+  min-width: 3em;
+  text-align: center;
+  color: #475569;
+  font-size: calc(0.9rem * var(--font-scale));
+  font-weight: 700;
 }
 
 .comun-carrusel-flecha {
-  width: 3.4rem;
-  height: 3.4rem;
+  width: clamp(2.6rem, 4.6vh, 3.25rem);
+  height: clamp(2.6rem, 4.6vh, 3.25rem);
+  padding-bottom: 0.2rem;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--accent-color);
-  font-size: 2rem;
+  font-size: 1.6rem;
   line-height: 1;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -43,8 +57,7 @@
 /* La ficha (position: relative) sirve de marco para un PanelQr encima */
 .comun-carrusel-ficha {
   position: relative;
-  height: 100%;
-  min-height: 0;
+  flex: 1;
   overflow: hidden;
   animation: 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -60,21 +73,37 @@
   from { opacity: 0; transform: translateX(-60px); }
 }
 
+.comun-carrusel-pie {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--accent-color);
+  font-size: calc(0.82rem * var(--font-scale));
+  font-weight: 700;
+}
+
+.comun-carrusel-pie > span:last-child {
+  text-align: right;
+}
+
 .comun-carrusel-puntos {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .comun-carrusel-puntos > span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
   background: var(--border-color);
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  opacity: 0.5;
+  transition: width 0.2s ease, opacity 0.2s ease;
 }
 
 .comun-carrusel-puntos > span.is-activo {
+  width: 22px;
+  opacity: 1;
   background: var(--accent-color);
-  transform: scale(1.35);
 }

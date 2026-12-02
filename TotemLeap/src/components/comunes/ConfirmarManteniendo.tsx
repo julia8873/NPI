@@ -108,8 +108,10 @@ export function ConfirmarManteniendo({
           onAnimationEnd={confirmar}
         />
       </svg>
-      <span className="comun-confirmar-texto">{texto}</span>
-      <span className="comun-confirmar-ayuda">✊ {ayuda ?? TEXTOS_COMUNES[language].mantenPuno}</span>
+      <span className="comun-confirmar-textos">
+        <span className="comun-confirmar-texto">{texto}</span>
+        <span className="comun-confirmar-ayuda">{ayuda ?? TEXTOS_COMUNES[language].mantenPuno}</span>
+      </span>
     </button>
   );
 }

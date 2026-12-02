@@ -214,8 +214,8 @@ export function buscarTramite(id: IdTramite): Tramite {
 
 /** Situación del plazo de un trámite en una fecha (para la etiqueta "⏳ Cierra en N días"). */
 export type EstadoPlazo =
-  | { tipo: "abierto"; diasParaCierre: number }
-  | { tipo: "proximo"; diasParaApertura: number }
+  | { tipo: "abierto"; diasParaCierre: number; fin: string }
+  | { tipo: "proximo"; diasParaApertura: number; inicio: string }
   | { tipo: "cerrado" }
   | { tipo: "sinPlazo" };
 
@@ -223,9 +223,9 @@ export function estadoPlazo(tramite: Tramite, hoy: Date): EstadoPlazo {
   if (!tramite.plazo) return { tipo: "sinPlazo" };
   const diasParaApertura = diasEntre(hoy, desdeIso(tramite.plazo.inicio));
   const diasParaCierre = diasEntre(hoy, desdeIso(tramite.plazo.fin));
-  if (diasParaApertura > 0) return { tipo: "proximo", diasParaApertura };
+  if (diasParaApertura > 0) return { tipo: "proximo", diasParaApertura, inicio: tramite.plazo.inicio };
   if (diasParaCierre < 0) return { tipo: "cerrado" };
-  return { tipo: "abierto", diasParaCierre };
+  return { tipo: "abierto", diasParaCierre, fin: tramite.plazo.fin };
 }
 
 const PRIORIDAD_PLAZO: Record<EstadoPlazo["tipo"], number> = {

@@ -14,13 +14,16 @@ interface CarruselProps<T> {
   navegacion: NavegacionCiclica;
   clave: (elemento: T) => string;
   pintar: (elemento: T) => ReactNode;
+  titulo: string;
+  /** Textos de gesto del pie, a los lados de los puntos (p. ej. "Desliza la mano para pasar"). */
+  pistas?: [string, string];
   /** Escucha el swipe horizontal solo mientras se ve (false con un modal encima). */
   activo?: boolean;
 }
 
 /**
- * Fichas de una en una. Se pasan con swipe horizontal de una mano o con el puño
- * sobre las flechas ‹ ›; la ficha nueva entra desde el lado hacia el que se avanza.
+ * Fichas de una en una con título, flechas ‹ › y contador en la cabecera. Se pasan con swipe horizontal
+ * de una mano o con el puño sobre las flechas; la ficha nueva entra desde el lado hacia el que se avanza.
  */
 export function Carrusel<T>({
   idBase,
@@ -28,6 +31,8 @@ export function Carrusel<T>({
   navegacion,
   clave,
   pintar,
+  titulo,
+  pistas,
   activo = true,
 }: CarruselProps<T>) {
   const { language } = useAccessibility();
@@ -42,7 +47,8 @@ export function Carrusel<T>({
 
   return (
     <div className="comun-carrusel">
-      <div className="comun-carrusel-escenario">
+      <div className="comun-carrusel-cabecera">
+        <h3>{titulo}</h3>
         <BotonGesto
           id={`${idBase}-anterior`}
           className="comun-carrusel-flecha"
@@ -52,13 +58,9 @@ export function Carrusel<T>({
         >
           ‹
         </BotonGesto>
-
-        {actual !== undefined && (
-          <div key={`${clave(actual)}-${paso}`} className={`comun-carrusel-ficha entra-${sentido}`}>
-            {pintar(actual)}
-          </div>
-        )}
-
+        <span className="comun-carrusel-contador">
+          {indice + 1}/{elementos.length}
+        </span>
         <BotonGesto
           id={`${idBase}-siguiente`}
           className="comun-carrusel-flecha"
@@ -70,13 +72,23 @@ export function Carrusel<T>({
         </BotonGesto>
       </div>
 
-      {sePuedePasar && (
-        <div className="comun-carrusel-puntos" aria-label={`${indice + 1} / ${elementos.length}`}>
-          {elementos.map((elemento, i) => (
-            <span key={clave(elemento)} className={i === indice ? "is-activo" : ""} />
-          ))}
+      {actual !== undefined && (
+        <div key={`${clave(actual)}-${paso}`} className={`comun-carrusel-ficha entra-${sentido}`}>
+          {pintar(actual)}
         </div>
       )}
+
+      <div className="comun-carrusel-pie">
+        <span>{pistas?.[0]}</span>
+        {sePuedePasar && (
+          <div className="comun-carrusel-puntos" aria-hidden="true">
+            {elementos.map((elemento, i) => (
+              <span key={clave(elemento)} className={i === indice ? "is-activo" : ""} />
+            ))}
+          </div>
+        )}
+        <span>{pistas?.[1]}</span>
+      </div>
     </div>
   );
 }

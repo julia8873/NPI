@@ -16,14 +16,14 @@ export function JustificanteCita({ cita, onHecho }: JustificanteCitaProps) {
 
   return (
     <div className="secre-justificante">
-      <h3 className="secre-selector-titulo">✅ {textos.citaConfirmada}</h3>
+      <h2 className="secre-tarjeta-titulo">{textos.citaConfirmada}</h2>
       <p className="secre-justificante-cuando">
         {formatearDia(cita.fecha, language)} · {cita.hora}
       </p>
       <QrPatternSvg seed={`cita-${cita.fecha}-${cita.hora}-${cita.tui}`} className="secre-justificante-qr" />
       <p className="secre-justificante-ayuda">{textos.justificanteAyuda}</p>
       <BotonGesto id="secre-cita-hecho" className="secre-boton" onSelect={onHecho}>
-        ✊ {textos.hecho}
+        {textos.hecho}
       </BotonGesto>
     </div>
   );

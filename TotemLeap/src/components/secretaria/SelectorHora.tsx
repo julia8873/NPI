@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAccessibility } from "../../context/AccessibilityContext";
 import type { DiaCita } from "../../data/secretaria";
-import { formatearDia, TEXTOS_SECRETARIA } from "../../i18n/secretaria";
+import { TEXTOS_SECRETARIA } from "../../i18n/secretaria";
 import { BotonGesto } from "../BotonGesto";
 import { ConfirmarManteniendo } from "../comunes/ConfirmarManteniendo";
 import { PistaGesto } from "../comunes/PistaGesto";
@@ -19,7 +19,6 @@ export function SelectorHora({ dia, onConfirmar }: SelectorHoraProps) {
 
   return (
     <div className="secre-selector">
-      <h3 className="secre-selector-titulo">{textos.eligeHora(formatearDia(dia.fecha, language))}</h3>
       <div className="secre-horas">
         {dia.franjas.map((franja) => (
           <BotonGesto
@@ -41,7 +40,7 @@ export function SelectorHora({ dia, onConfirmar }: SelectorHoraProps) {
           onConfirmar={() => onConfirmar(horaElegida)}
         />
       ) : (
-        <PistaGesto icono="✊" texto={textos.pistaHora} destacada />
+        <PistaGesto texto={textos.pistaHora} destacada />
       )}
     </div>
   );

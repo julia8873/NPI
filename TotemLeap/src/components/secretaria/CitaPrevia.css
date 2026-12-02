@@ -1,20 +1,6 @@
-.secre-cita {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: clamp(14px, 2vh, 26px);
-  border-radius: 28px;
-  border: 2px solid var(--border-color);
-  background: var(--card-bg);
-  box-shadow: 0 8px 20px var(--glow-color);
-}
-
-/* ---------- Tarjeta de portada ---------- */
+/* ---------- Portada ---------- */
 
 .secre-tarjeta,
-.secre-selector,
 .secre-justificante {
   flex: 1;
   min-height: 0;
@@ -22,45 +8,91 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 1.6vh, 18px);
+  gap: clamp(8px, 1.4vh, 16px);
   text-align: center;
 }
 
 .secre-tarjeta-titulo {
   margin: 0;
   color: var(--accent-color);
-  font-size: calc(2.2rem * var(--font-scale));
+  font-size: calc(clamp(1.6rem, 3.6vh, 2.6rem) * var(--font-scale));
   font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
 .secre-tarjeta-subtitulo {
-  margin: 0;
+  margin: -0.25rem 0 0;
   color: #475569;
-  font-size: calc(1.15rem * var(--font-scale));
+  font-size: calc(clamp(0.95rem, 1.8vh, 1.15rem) * var(--font-scale));
 }
 
-.secre-pistas {
+/* Separa el bloque de información del objetivo principal */
+.secre-tarjeta .comun-confirmar {
+  margin-top: clamp(8px, 1.8vh, 32px);
+}
+
+.secre-otros-gestos {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 0.25rem 0.75rem;
+  margin: 0.25rem 0 0;
+  color: var(--accent-color);
+  font-size: calc(0.9rem * var(--font-scale));
+  font-weight: 700;
 }
 
+.secre-otros-gestos > span + span::before {
+  content: "·";
+  margin-right: 0.75rem;
+  color: #cbd5e1;
+}
+
+/* ---------- Estado de la ventanilla: tres datos grandes ---------- */
+
 .secre-ventanilla {
-  display: inline-flex;
+  width: 100%;
+  max-width: 40rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+}
+
+.secre-dato {
+  display: flex;
+  flex-direction: column-reverse;
   align-items: center;
-  gap: 0.6em;
+  gap: 2px;
+  padding: clamp(8px, 1.2vh, 14px) 0.5rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.secre-dato dt {
+  color: #475569;
+  font-size: calc(0.82rem * var(--font-scale));
+}
+
+.secre-dato dd {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
-  padding: 0.35em 1em;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
-  color: #334155;
-  font-size: calc(0.95rem * var(--font-scale));
+  color: #0f172a;
+  font-size: calc(clamp(1.05rem, 2.2vh, 1.4rem) * var(--font-scale));
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.secre-ventanilla.is-abierta .secre-dato:first-child dd {
+  color: #166534;
 }
 
 .secre-ventanilla-punto {
-  width: 0.7em;
-  height: 0.7em;
+  width: 0.55em;
+  height: 0.55em;
   border-radius: 50%;
   background: #94a3b8;
 }
@@ -72,56 +104,163 @@
 
 /* ---------- Selectores de día y hora ---------- */
 
-.secre-selector-titulo {
-  margin: 0;
-  color: var(--accent-color);
-  font-size: calc(1.6rem * var(--font-scale));
-  font-weight: 800;
+.secre-cita-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
-.secre-dias,
-.secre-horas {
-  width: 100%;
-  display: grid;
-  gap: clamp(8px, 1.2vh, 14px);
+.secre-cita-cabecera h2 {
+  margin: 0;
+  color: var(--accent-color);
+  font-size: calc(clamp(1.3rem, 2.6vh, 1.8rem) * var(--font-scale));
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.secre-pista-volver {
+  margin: 2px 0 0;
+  color: var(--accent-color);
+  font-size: calc(0.85rem * var(--font-scale));
+  font-weight: 700;
+}
+
+.secre-volver {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.secre-cita-cabecera h2::first-letter {
+  text-transform: uppercase;
+}
+
+.secre-selector {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 2vh, 24px);
 }
 
 .secre-dias {
-  grid-template-columns: repeat(auto-fit, minmax(9em, 1fr));
-}
-
-.secre-horas {
-  grid-template-columns: repeat(5, 1fr);
-}
-
-.secre-opcion,
-.secre-boton {
   display: flex;
   flex-direction: column;
+  gap: clamp(6px, 1vh, 12px);
+}
+
+/* Cada día, una fila a todo el ancho: fecha · barra de huecos · número de huecos */
+.secre-dia {
+  min-height: clamp(3.25rem, 7vh, 5.5rem);
+  display: grid;
+  grid-template-columns: 6rem 1fr 6rem;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 0.8em 0.6em;
+  gap: 1rem;
+  padding: 0 1.25rem;
   border-radius: 18px;
   border: 2px solid var(--border-color);
   background: #fff;
   color: #0f172a;
-  font-size: calc(1.1rem * var(--font-scale));
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.secre-dia.is-hovered,
+.secre-dia:hover:not(:disabled) {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+  box-shadow: 0 10px 22px var(--glow-color);
+}
+
+.secre-dia:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.secre-dia-fecha {
+  text-align: left;
+  font-size: calc(clamp(1.1rem, 2.2vh, 1.4rem) * var(--font-scale));
+  font-weight: 800;
+}
+
+.secre-dia-fecha small {
+  margin-right: 0.4em;
+  color: #475569;
+  font-size: calc(0.85rem * var(--font-scale));
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.secre-dia-medidor {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--glow-color);
+  overflow: hidden;
+}
+
+.secre-dia-medidor > span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--border-color);
+}
+
+.secre-dia-huecos {
+  text-align: right;
+  color: var(--accent-color);
+  font-size: calc(0.9rem * var(--font-scale));
+  font-weight: 700;
+}
+
+.secre-dia:disabled .secre-dia-huecos {
+  color: #475569;
+  text-decoration: line-through;
+}
+
+.secre-dia.is-hovered small,
+.secre-dia.is-hovered .secre-dia-huecos,
+.secre-dia:hover:not(:disabled) small,
+.secre-dia:hover:not(:disabled) .secre-dia-huecos {
+  color: #fff;
+}
+
+.secre-dia.is-hovered .secre-dia-medidor,
+.secre-dia:hover:not(:disabled) .secre-dia-medidor {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.secre-dia.is-hovered .secre-dia-medidor > span,
+.secre-dia:hover:not(:disabled) .secre-dia-medidor > span {
+  background: #fff;
+}
+
+.secre-horas {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: clamp(3.25rem, 7vh, 5.5rem);
+  gap: 0.5rem;
+}
+
+.secre-opcion {
+  border-radius: 16px;
+  border: 2px solid var(--border-color);
+  background: #fff;
+  color: #0f172a;
+  font-size: calc(clamp(1rem, 2vh, 1.3rem) * var(--font-scale));
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
 .secre-opcion.is-hovered,
-.secre-opcion:hover:not(:disabled),
-.secre-boton.is-hovered,
-.secre-boton:hover {
+.secre-opcion:hover:not(:disabled) {
   transform: scale(1.05);
   box-shadow: 0 10px 22px var(--glow-color);
 }
 
 .secre-opcion.is-active {
   background: var(--accent-color);
+  border-color: var(--accent-color);
   color: #fff;
 }
 
@@ -131,28 +270,15 @@
   text-decoration: line-through;
 }
 
-.secre-dia-nombre::first-letter {
-  text-transform: uppercase;
-}
-
-.secre-dia-huecos {
-  color: var(--accent-color);
-  font-size: calc(0.9rem * var(--font-scale));
-}
-
-.secre-volver {
-  position: absolute;
-  top: clamp(10px, 1.4vh, 18px);
-  left: clamp(10px, 1.4vh, 18px);
-  flex-direction: row;
-  padding: 0.5em 1em;
+.secre-selector .comun-pista {
+  align-self: center;
 }
 
 /* ---------- Justificante ---------- */
 
 .secre-justificante-cuando {
   margin: 0;
-  font-size: calc(1.4rem * var(--font-scale));
+  font-size: calc(clamp(1.05rem, 2.2vh, 1.35rem) * var(--font-scale));
   font-weight: 700;
 }
 
@@ -161,12 +287,12 @@
 }
 
 .secre-justificante-qr {
-  width: min(32vh, 60%);
+  width: min(24vh, 50%);
   height: auto;
 }
 
 .secre-justificante-ayuda {
   margin: 0;
   color: #475569;
-  font-size: calc(1rem * var(--font-scale));
+  font-size: calc(0.92rem * var(--font-scale));
 }

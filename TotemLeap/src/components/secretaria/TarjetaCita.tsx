@@ -2,7 +2,6 @@ import { useAccessibility } from "../../context/AccessibilityContext";
 import type { EstadoVentanilla as Ventanilla } from "../../data/secretaria";
 import { TEXTOS_SECRETARIA } from "../../i18n/secretaria";
 import { ConfirmarManteniendo } from "../comunes/ConfirmarManteniendo";
-import { PistaGesto } from "../comunes/PistaGesto";
 import { EstadoVentanilla } from "./EstadoVentanilla";
 
 interface TarjetaCitaProps {
@@ -14,7 +13,7 @@ interface TarjetaCitaProps {
 }
 
 /**
- * Portada de la cita previa. Puño corto → elegir día; puño mantenido → primer hueco libre.
+ * Portada de la cita previa: un único objetivo grande. Puño corto → elegir día; puño mantenido → primer hueco libre.
  * La pinza (a CIGES) la escucha `CitaPrevia` en toda la mitad.
  */
 export function TarjetaCita({ ventanilla, hayHuecos, onElegirDia, onPrimerHueco }: TarjetaCitaProps) {
@@ -23,22 +22,22 @@ export function TarjetaCita({ ventanilla, hayHuecos, onElegirDia, onPrimerHueco 
 
   return (
     <div className="secre-tarjeta">
-      <EstadoVentanilla estado={ventanilla} />
-      <h2 className="secre-tarjeta-titulo">📅 {textos.pideCita}</h2>
+      <h2 className="secre-tarjeta-titulo">{textos.pideCita}</h2>
       <p className="secre-tarjeta-subtitulo">{hayHuecos ? textos.subtituloCita : textos.semanaLlena}</p>
+      <EstadoVentanilla estado={ventanilla} />
       {hayHuecos && (
         <ConfirmarManteniendo
           id="secre-cita-tarjeta"
-          texto={textos.pideCita}
-          ayuda={textos.mantenPrimerHueco}
+          texto={textos.cierraPuno}
+          ayuda={textos.paraElegirDia}
           onPulsacionCorta={onElegirDia}
           onConfirmar={onPrimerHueco}
         />
       )}
-      <div className="secre-pistas">
-        {hayHuecos && <PistaGesto icono="✊" texto={textos.pistaElegir} />}
-        <PistaGesto icono="🤏" texto={textos.pistaSinTui} />
-      </div>
+      <p className="secre-otros-gestos">
+        {hayHuecos && <span>{textos.mantenPrimerHueco}</span>}
+        <span>{textos.pistaSinTui}</span>
+      </p>
     </div>
   );
 }

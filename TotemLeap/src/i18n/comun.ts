@@ -13,13 +13,13 @@ export const TEXTOS_COMUNES: Record<Language, TextosComunes> = {
   es: {
     anterior: "Anterior",
     siguiente: "Siguiente",
-    pellizcaParaCerrar: "🤏 Pellizca otra vez para cerrar",
+    pellizcaParaCerrar: "Pellizca otra vez para cerrar",
     mantenPuno: "Mantén el puño cerrado",
   },
   en: {
     anterior: "Previous",
     siguiente: "Next",
-    pellizcaParaCerrar: "🤏 Pinch again to close",
+    pellizcaParaCerrar: "Pinch again to close",
     mantenPuno: "Keep your fist closed",
   },
 };

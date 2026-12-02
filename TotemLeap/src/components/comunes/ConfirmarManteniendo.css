@@ -1,38 +1,42 @@
+/* Botón principal de la pantalla: relleno con el color de la sección, anillo a la izquierda y texto a la derecha */
 .comun-confirmar {
   --confirmar-duracion: 1s;
-  display: inline-flex;
-  flex-direction: column;
+  width: 100%;
+  min-height: clamp(3.5rem, 7vh, 6rem);
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 16px 28px;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
   border-radius: 24px;
-  border: 2px solid var(--border-color);
-  background: #fff;
-  color: var(--accent-color);
+  border: none;
+  background: var(--accent-color);
+  color: #fff;
   cursor: pointer;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.9), 0 0 0 10px var(--glow-color), 0 12px 24px var(--glow-color);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .comun-confirmar.is-hovered,
 .comun-confirmar:hover {
-  transform: scale(1.05);
-  box-shadow: 0 10px 24px var(--glow-color);
+  transform: scale(1.03);
 }
 
 .comun-confirmar-anillo {
-  width: 4.5rem;
-  height: 4.5rem;
+  flex-shrink: 0;
+  width: clamp(2.25rem, 4.5vh, 3rem);
+  height: clamp(2.25rem, 4.5vh, 3rem);
   transform: rotate(-90deg);
 }
 
 .comun-confirmar-anillo circle {
   fill: none;
-  stroke: var(--border-color);
+  stroke: rgba(255, 255, 255, 0.35);
   stroke-width: 4;
 }
 
 .comun-confirmar-anillo .comun-confirmar-progreso {
-  stroke: var(--accent-color);
+  stroke: #fff;
   stroke-linecap: round;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
@@ -47,12 +51,20 @@
   to { stroke-dashoffset: 0; }
 }
 
+.comun-confirmar-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
 .comun-confirmar-texto {
-  font-size: calc(1.2rem * var(--font-scale));
+  font-size: calc(clamp(1.1rem, 2.2vh, 1.4rem) * var(--font-scale));
   font-weight: 800;
+  line-height: 1.15;
 }
 
 .comun-confirmar-ayuda {
-  font-size: calc(0.85rem * var(--font-scale));
-  color: #475569;
+  font-size: calc(0.9rem * var(--font-scale));
+  opacity: 0.9;
 }
