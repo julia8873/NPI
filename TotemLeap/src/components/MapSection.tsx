@@ -22,6 +22,7 @@ import {
   useVerticalSwipe,
 } from "../gestures/hooks";
 import type { SectionId } from "../i18n/translations";
+import { Etsiit3DViewer } from "./Etsiit3DViewer";
 import { QrPatternSvg } from "./QrCode";
 
 interface MapSectionProps {
@@ -38,9 +39,6 @@ interface GestureButtonProps {
   children: ReactNode;
 }
 
-/**
- * Botón reutilizable registrado en el sistema de gestos (hover + puño para seleccionar).
- */
 function GestureButton({
   id,
   onSelect,
@@ -81,10 +79,6 @@ interface FloorMarkerPinProps {
   onSelect: (marker: MapMarkerDef) => void;
 }
 
-/**
- * Marcador interactivo sobre el plano 2D.
- * Al señalarlo con la mano se destaca con otro color y muestra su etiqueta.
- */
 function FloorMarkerPin({
   marker,
   title,
@@ -124,22 +118,64 @@ function FloorMarkerPin({
 }
 
 /**
- * Sección de Mapa 2D interactivo por plantas para TotemLeap:
- * - Puño: seleccionar plantas, controles de zoom, puntos de interés o cerrar ficha.
- * - Dedo índice sobre el mapa: mover (desplazar) el plano.
- * - Palma 180° arriba: ver ficha (aula/despacho) o entrar en sección (Comedor/Secretaría/Biblioteca).
- * - Palma vertical (↕): cambiar de planta.
- * - Dos manos (↔): hacer zoom en el plano.
+ * Vista interactiva del visor 3D que captura el gesto de puño en toda su área
+ * para pasar directamente a los planos 2D por plantas.
  */
+function Building3DStage({
+  language,
+  onEnterPlans,
+}: {
+  language: string;
+  onEnterPlans: () => void;
+}) {
+  const { ref, isHovered } = useGestureTarget<HTMLDivElement>({
+    id: "etsiit-3d-stage-fist",
+    onSelect: onEnterPlans,
+    priority: 1,
+  });
+
+  return (
+    <div
+      ref={ref}
+      data-gesture-id="etsiit-3d-stage-fist"
+      className={`map-plan-card ${isHovered ? "is-hovered" : ""}`}
+      style={{ position: "relative", flex: 1, overflow: "hidden" }}
+    >
+      <div className="map-plan-badge" style={{ zIndex: 10 }}>
+        {language === "es"
+          ? "🏫 Vista 3D ETSIIT · Mueve la mano para girar · ✊ Puño para ver planos"
+          : "🏫 ETSIIT 3D View · Move hand to rotate · ✊ Fist to open floor plans"}
+      </div>
+
+      <div className="map-zoom-controls" style={{ zIndex: 10 }}>
+        <GestureButton
+          id="map-open-2d-btn"
+          className="map-floor-chip is-active"
+          onSelect={onEnterPlans}
+          priority={2}
+        >
+          {language === "es" ? "🗺️ Ver planos 2D" : "🗺️ Floor plans"}
+        </GestureButton>
+      </div>
+
+      <Etsiit3DViewer />
+    </div>
+  );
+}
+
 export function MapSection({ onNavigateSection }: MapSectionProps) {
   const { language, t } = useAccessibility();
   const { handsCount, telemetry, setMapGesturesOnly } = useLeap();
   const ui = t.mapUi;
 
+  // Empieza mostrando el edificio en 3D; al hacer puño pasa a "2d"
+  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
+
   useEffect(() => {
-    setMapGesturesOnly(true);
+    // Activamos los gestos específicos de mapa solo cuando ya estamos en los planos 2D
+    setMapGesturesOnly(viewMode === "2d");
     return () => setMapGesturesOnly(false);
-  }, [setMapGesturesOnly]);
+  }, [viewMode, setMapGesturesOnly]);
 
   const [floorId, setFloorId] = useState<FloorId>("planta0");
   const [zoomLevel, setZoomLevel] = useState<number>(1);
@@ -169,6 +205,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
   } | null>(null);
 
   useEffect(() => {
+    if (viewMode !== "2d") return;
     const el = viewportRef.current;
     if (!el) return;
     const updateSize = () => {
@@ -185,7 +222,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [imgRatio]);
+  }, [imgRatio, viewMode]);
 
   const currentFloorIndex = useMemo(
     () => FLOORS.findIndex((f) => f.id === floorId),
@@ -221,8 +258,9 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     setPanOffset({ x: 0, y: 0 });
   }, []);
 
-  // Swipe vertical con la palma para cambiar de planta
+  // Swipe vertical con la palma para cambiar de planta (solo en 2D)
   useVerticalSwipe((direction) => {
+    if (viewMode !== "2d") return;
     setFloorId((prev) => {
       const idx = FLOORS.findIndex((f) => f.id === prev);
       if (idx === -1) return prev;
@@ -232,20 +270,21 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
           : Math.max(0, idx - 1);
       return FLOORS[nextIdx].id;
     });
-  }, true);
+  }, viewMode === "2d");
 
-  // Zoom bimanual (separar = acercar, juntar = alejar)
+  // Zoom bimanual (solo en 2D)
   useTwoHandZoom((direction) => {
+    if (viewMode !== "2d") return;
     if (direction === "in") {
       handleZoomIn();
     } else {
       handleZoomOut();
     }
-  }, true);
+  }, viewMode === "2d");
 
-  // Mover el plano en la dirección del movimiento cuando el dedo índice está extendido sobre el mapa
+  // Mover el plano en 2D con el dedo índice
   useEffect(() => {
-    if (handsCount !== 1 || !telemetry.indexHorizontal) {
+    if (viewMode !== "2d" || handsCount !== 1 || !telemetry.indexHorizontal) {
       dragAnchorRef.current = null;
       return;
     }
@@ -273,6 +312,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
       y: Number(Math.max(-maxPan, Math.min(maxPan, prev.y + stepY)).toFixed(2)),
     }));
   }, [
+    viewMode,
     handsCount,
     telemetry.indexHorizontal,
     telemetry.x,
@@ -280,14 +320,35 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     zoomLevel,
   ]);
 
+  // MODO 1: Vista 3D exterior del edificio (se sale a los planos 2D con puño)
+  if (viewMode === "3d") {
+    return (
+      <div className="map-section">
+        <Building3DStage
+          language={language}
+          onEnterPlans={() => setViewMode("2d")}
+        />
+      </div>
+    );
+  }
+
+  // MODO 2: Planos 2D por plantas
   return (
     <div className="map-section">
-      {/* Selector de las 7 plantas */}
+      {/* Selector de las 7 plantas + botón para volver al 3D */}
       <div
         className="map-floors-bar"
         role="tablist"
         aria-label={currentFloor.nameEs}
       >
+        <GestureButton
+          id="map-back-to-3d"
+          className="map-floor-chip"
+          onSelect={() => setViewMode("3d")}
+        >
+          {language === "es" ? "🏫 Edificio 3D" : "🏫 3D Building"}
+        </GestureButton>
+
         {FLOORS.map((floor) => (
           <GestureButton
             key={floor.id}
@@ -361,7 +422,6 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
               }}
             />
 
-            {/* Punto de origen fijo: Tótem en Planta Baja o Escaleras/Ascensor en otras plantas */}
             <div
               className="map-totem-origin"
               style={{
@@ -376,7 +436,6 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
               </span>
             </div>
 
-            {/* Puntos de interés de la planta actual */}
             {floorMarkers.map((marker) => (
               <FloorMarkerPin
                 key={marker.id}
@@ -391,7 +450,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
         </div>
       </div>
 
-      {/* Zona inferior fija: Puntos de interés o Tarjeta del sitio seleccionado con su QR */}
+      {/* Zona inferior fija */}
       <div className="map-bottom-slot">
         {detailMarker ? (
           <div className="map-detail-card" role="dialog" aria-live="polite">
@@ -428,9 +487,13 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
                         <div key={idx} className="map-schedule-row">
                           <span className="map-schedule-time">{item.time}</span>
                           <span className="map-schedule-subject">
-                            {language === "es" ? item.subjectEs : item.subjectEn}
+                            {language === "es"
+                              ? item.subjectEs
+                              : item.subjectEn}
                           </span>
-                          <span className="map-schedule-group">{item.group}</span>
+                          <span className="map-schedule-group">
+                            {item.group}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -481,22 +544,28 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
                   </div>
                 )}
 
-                {detailMarker.kind === "service" && detailMarker.targetSection && (
-                  <div className="map-route-actions">
-                    <GestureButton
-                      id="map-open-section-btn"
-                      className="map-action-pill"
-                      onSelect={() => onNavigateSection(detailMarker.targetSection!)}
-                    >
-                      {ui.openSection}
-                    </GestureButton>
-                  </div>
-                )}
+                {detailMarker.kind === "service" &&
+                  detailMarker.targetSection && (
+                    <div className="map-route-actions">
+                      <GestureButton
+                        id="map-open-section-btn"
+                        className="map-action-pill"
+                        onSelect={() =>
+                          onNavigateSection(detailMarker.targetSection!)
+                        }
+                      >
+                        {ui.openSection}
+                      </GestureButton>
+                    </div>
+                  )}
               </div>
 
               <div className="map-qr-box" aria-label={ui.qrTitle}>
                 <div className="map-qr-frame">
-                  <QrPatternSvg seed={detailMarker.qrValue} className="map-qr-svg" />
+                  <QrPatternSvg
+                    seed={detailMarker.qrValue}
+                    className="map-qr-svg"
+                  />
                 </div>
                 <span className="map-qr-title">{ui.qrTitle}</span>
                 <span className="map-qr-sub">{ui.qrSubtitle}</span>
