@@ -1,0 +1,172 @@
+.secre-cita {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 2vh, 26px);
+  border-radius: 28px;
+  border: 2px solid var(--border-color);
+  background: var(--card-bg);
+  box-shadow: 0 8px 20px var(--glow-color);
+}
+
+/* ---------- Tarjeta de portada ---------- */
+
+.secre-tarjeta,
+.secre-selector,
+.secre-justificante {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.6vh, 18px);
+  text-align: center;
+}
+
+.secre-tarjeta-titulo {
+  margin: 0;
+  color: var(--accent-color);
+  font-size: calc(2.2rem * var(--font-scale));
+  font-weight: 800;
+}
+
+.secre-tarjeta-subtitulo {
+  margin: 0;
+  color: #475569;
+  font-size: calc(1.15rem * var(--font-scale));
+}
+
+.secre-pistas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.secre-ventanilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0.35em 1em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  font-size: calc(0.95rem * var(--font-scale));
+}
+
+.secre-ventanilla-punto {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.secre-ventanilla.is-abierta .secre-ventanilla-punto {
+  background: #16a34a;
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2);
+}
+
+/* ---------- Selectores de día y hora ---------- */
+
+.secre-selector-titulo {
+  margin: 0;
+  color: var(--accent-color);
+  font-size: calc(1.6rem * var(--font-scale));
+  font-weight: 800;
+}
+
+.secre-dias,
+.secre-horas {
+  width: 100%;
+  display: grid;
+  gap: clamp(8px, 1.2vh, 14px);
+}
+
+.secre-dias {
+  grid-template-columns: repeat(auto-fit, minmax(9em, 1fr));
+}
+
+.secre-horas {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.secre-opcion,
+.secre-boton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0.8em 0.6em;
+  border-radius: 18px;
+  border: 2px solid var(--border-color);
+  background: #fff;
+  color: #0f172a;
+  font-size: calc(1.1rem * var(--font-scale));
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.secre-opcion.is-hovered,
+.secre-opcion:hover:not(:disabled),
+.secre-boton.is-hovered,
+.secre-boton:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 22px var(--glow-color);
+}
+
+.secre-opcion.is-active {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.secre-opcion:disabled {
+  opacity: 0.35;
+  cursor: default;
+  text-decoration: line-through;
+}
+
+.secre-dia-nombre::first-letter {
+  text-transform: uppercase;
+}
+
+.secre-dia-huecos {
+  color: var(--accent-color);
+  font-size: calc(0.9rem * var(--font-scale));
+}
+
+.secre-volver {
+  position: absolute;
+  top: clamp(10px, 1.4vh, 18px);
+  left: clamp(10px, 1.4vh, 18px);
+  flex-direction: row;
+  padding: 0.5em 1em;
+}
+
+/* ---------- Justificante ---------- */
+
+.secre-justificante-cuando {
+  margin: 0;
+  font-size: calc(1.4rem * var(--font-scale));
+  font-weight: 700;
+}
+
+.secre-justificante-cuando::first-letter {
+  text-transform: uppercase;
+}
+
+.secre-justificante-qr {
+  width: min(32vh, 60%);
+  height: auto;
+}
+
+.secre-justificante-ayuda {
+  margin: 0;
+  color: #475569;
+  font-size: calc(1rem * var(--font-scale));
+}

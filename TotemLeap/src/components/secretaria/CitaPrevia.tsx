@@ -1,0 +1,103 @@
+import { useMemo, useState } from "react";
+import { useAccessibility } from "../../context/AccessibilityContext";
+import {
+  citasReservadas,
+  estadoVentanilla,
+  franjasDeLaSemana,
+  primerHuecoLibre,
+  reservarCita,
+  URL_CIGES,
+  type CitaReservada,
+} from "../../data/secretaria";
+import { useGestureTarget, usePinch } from "../../gestures/hooks";
+import { formatearDia, TEXTOS_SECRETARIA } from "../../i18n/secretaria";
+import { BotonGesto } from "../BotonGesto";
+import { PanelQr } from "../comunes/PanelQr";
+import { usePilaVistas } from "../comunes/usePilaVistas";
+import { ConfirmarConTui, type Tui } from "../tui/ConfirmarConTui";
+import { JustificanteCita } from "./JustificanteCita";
+import { SelectorDia } from "./SelectorDia";
+import { SelectorHora } from "./SelectorHora";
+import { TarjetaCita } from "./TarjetaCita";
+import "./CitaPrevia.css";
+
+type VistaCita = { tipo: "inicio" } | { tipo: "dia" } | { tipo: "hora"; fecha: string };
+type Hueco = Omit<CitaReservada, "tui">;
+
+const VISTA_INICIAL: VistaCita = { tipo: "inicio" };
+/** Todo lo que empiece así cuenta como "pinza en la mitad de la cita". */
+const PREFIJO_CITA = "secre-cita";
+const sinAccion = () => {};
+
+/**
+ * Mitad superior de Secretaría: tarjeta → día → hora → TUI → justificante.
+ * "Dos manos ←" o "Volver" retroceden un paso; la pinza en cualquier punto de la mitad abre/cierra el QR de CIGES.
+ */
+export function CitaPrevia() {
+  const { language } = useAccessibility();
+  const textos = TEXTOS_SECRETARIA[language];
+  const { vista, abrir, volver, reiniciar, enInicio } = usePilaVistas(VISTA_INICIAL);
+  // Hora fija mientras se usa: `ReinicioPorInactividad` la renueva al volver a montar la sección.
+  const [ahora] = useState(() => new Date());
+  const reservadas = citasReservadas.useValor();
+  const dias = useMemo(() => franjasDeLaSemana(ahora, reservadas), [ahora, reservadas]);
+  const [huecoPendiente, setHuecoPendiente] = useState<Hueco | null>(null);
+  const [citaConfirmada, setCitaConfirmada] = useState<CitaReservada | null>(null);
+  const [qrAbierto, setQrAbierto] = useState(false);
+
+  // El panel entero es objetivo de prioridad baja para que la pinza sepa que el cursor está en esta mitad.
+  const { ref } = useGestureTarget<HTMLElement>({ id: `${PREFIJO_CITA}-panel`, onSelect: sinAccion, priority: 0 });
+  usePinch((idObjetivo) => {
+    if (idObjetivo?.startsWith(PREFIJO_CITA)) setQrAbierto((abierto) => !abierto);
+  });
+
+  const confirmarCita = (tui: Tui) => {
+    if (!huecoPendiente) return;
+    const cita = { ...huecoPendiente, tui: tui.numero };
+    reservarCita(cita);
+    setHuecoPendiente(null);
+    reiniciar();
+    setCitaConfirmada(cita);
+  };
+
+  const diaAbierto = vista.tipo === "hora" ? dias.find((d) => d.fecha === vista.fecha) : undefined;
+
+  return (
+    <section ref={ref} className="secre-cita">
+      {citaConfirmada ? (
+        <JustificanteCita cita={citaConfirmada} onHecho={() => setCitaConfirmada(null)} />
+      ) : vista.tipo === "inicio" ? (
+        <TarjetaCita
+          ventanilla={estadoVentanilla(ahora)}
+          hayHuecos={primerHuecoLibre(dias) !== null}
+          onElegirDia={() => abrir({ tipo: "dia" })}
+          onPrimerHueco={() => setHuecoPendiente(primerHuecoLibre(dias))}
+        />
+      ) : vista.tipo === "dia" ? (
+        <SelectorDia dias={dias} onElegir={(fecha) => abrir({ tipo: "hora", fecha })} />
+      ) : (
+        diaAbierto && (
+          <SelectorHora
+            dia={diaAbierto}
+            onConfirmar={(hora) => setHuecoPendiente({ fecha: diaAbierto.fecha, hora })}
+          />
+        )
+      )}
+
+      {!enInicio && !citaConfirmada && (
+        <BotonGesto id={`${PREFIJO_CITA}-volver`} className="secre-boton secre-volver" onSelect={volver}>
+          ‹ {textos.volver}
+        </BotonGesto>
+      )}
+
+      <PanelQr abierto={qrAbierto} semilla={URL_CIGES} titulo={textos.qrCigesTitulo} ayuda={textos.qrCigesAyuda} />
+
+      <ConfirmarConTui
+        abierto={huecoPendiente !== null}
+        resumen={huecoPendiente && textos.resumenCita(formatearDia(huecoPendiente.fecha, language), huecoPendiente.hora)}
+        onConfirmada={confirmarCita}
+        onCancelar={() => setHuecoPendiente(null)}
+      />
+    </section>
+  );
+}

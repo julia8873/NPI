@@ -10,10 +10,12 @@ export function usePilaVistas<V>(inicial: V) {
 
   const abrir = useCallback((vista: V) => setPila((p) => [...p, vista]), []);
   const volver = useCallback(() => setPila((p) => (p.length > 1 ? p.slice(0, -1) : p)), []);
+  /** Vuelve a la vista inicial de golpe (p. ej. tras confirmar, para no "volver" a un paso ya hecho). */
+  const reiniciar = useCallback(() => setPila((p) => p.slice(0, 1)), []);
 
   useTwoHandSwipe((direccion) => {
     if (direccion === "left") volver();
   });
 
-  return { vista: pila[pila.length - 1], abrir, volver, enInicio: pila.length === 1 };
+  return { vista: pila[pila.length - 1], abrir, volver, reiniciar, enInicio: pila.length === 1 };
 }

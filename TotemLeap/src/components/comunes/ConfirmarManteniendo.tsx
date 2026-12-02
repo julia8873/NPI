@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAccessibility } from "../../context/AccessibilityContext";
-import { useGestureTarget } from "../../gestures/hooks";
+import { useGestureTarget, useLeap } from "../../gestures/hooks";
 import { TEXTOS_COMUNES } from "../../i18n/comun";
 import "./ConfirmarManteniendo.css";
 
@@ -8,6 +8,10 @@ interface ConfirmarManteniendoProps {
   id: string;
   texto: string;
   onConfirmar: () => void;
+  /** Sustituye a "Mantén el puño cerrado" (p. ej. "Mantén: primer hueco libre"). */
+  ayuda?: string;
+  /** Puño (o pulsación) soltado antes de llenar el anillo: permite una segunda acción con el puño corto. */
+  onPulsacionCorta?: () => void;
 }
 
 /** El puño instantáneo no debe confirmar: solo se usa el hover del objetivo. */
@@ -16,18 +20,68 @@ const sinAccion = () => {};
 /**
  * Botón para acciones sin vuelta atrás (reservar, confirmar cita): un anillo se
  * llena mientras se mantiene el puño cerrado encima (~1 s, `--confirmar-duracion`)
- * y solo al completarse confirma. Con ratón o teclado, mantener pulsado.
+ * y solo al completarse confirma. Con ratón o teclado, mantener pulsado; con el simulador, mantener la tecla F.
  */
-export function ConfirmarManteniendo({ id, texto, onConfirmar }: ConfirmarManteniendoProps) {
+export function ConfirmarManteniendo({
+  id,
+  texto,
+  onConfirmar,
+  ayuda,
+  onPulsacionCorta,
+}: ConfirmarManteniendoProps) {
   const { language } = useAccessibility();
+  const { simulatorEnabled } = useLeap();
   const { ref, isHovered, fistProgress } = useGestureTarget<HTMLButtonElement>({
     id,
     onSelect: sinAccion,
   });
   const [pulsado, setPulsado] = useState(false);
-  const llenando = pulsado || (isHovered && fistProgress >= 1);
+  const punoCerrado = isHovered && fistProgress >= 1;
+  const llenando = pulsado || punoCerrado;
+  const confirmadoRef = useRef(false);
+  const pulsadoRef = useRef(false);
+  const onPulsacionCortaRef = useRef(onPulsacionCorta);
+  useEffect(() => { onPulsacionCortaRef.current = onPulsacionCorta; }, [onPulsacionCorta]);
 
-  const soltar = () => setPulsado(false);
+  /** Ratón, teclado o tecla F del simulador (la mano real va por `fistProgress`, abajo). */
+  const empezar = useCallback(() => {
+    confirmadoRef.current = false;
+    pulsadoRef.current = true;
+    setPulsado(true);
+  }, []);
+  const soltar = useCallback((cuentaComoCorta: boolean) => {
+    if (cuentaComoCorta && pulsadoRef.current && !confirmadoRef.current) onPulsacionCortaRef.current?.();
+    pulsadoRef.current = false;
+    setPulsado(false);
+  }, []);
+
+  // Con la mano: solo cuenta como corta si el puño se abre encima (salir de la tarjeta con él cerrado no).
+  const punoCerradoAntesRef = useRef(false);
+  useEffect(() => {
+    if (punoCerrado) confirmadoRef.current = false;
+    else if (punoCerradoAntesRef.current && isHovered && !confirmadoRef.current) onPulsacionCortaRef.current?.();
+    punoCerradoAntesRef.current = punoCerrado;
+  }, [punoCerrado, isHovered]);
+
+  // La F del simulador es un puño instantáneo sin progreso: aquí se escucha cuánto se mantiene.
+  useEffect(() => {
+    if (!simulatorEnabled || !isHovered) return;
+    const esF = (e: KeyboardEvent) => e.key.toLowerCase() === "f";
+    const bajar = (e: KeyboardEvent) => esF(e) && !e.repeat && empezar();
+    const subir = (e: KeyboardEvent) => esF(e) && soltar(true);
+    window.addEventListener("keydown", bajar);
+    window.addEventListener("keyup", subir);
+    return () => {
+      window.removeEventListener("keydown", bajar);
+      window.removeEventListener("keyup", subir);
+      soltar(false);
+    };
+  }, [simulatorEnabled, isHovered, empezar, soltar]);
+
+  const confirmar = () => {
+    confirmadoRef.current = true;
+    onConfirmar();
+  };
   const esTeclaDePulsar = (tecla: string) => tecla === " " || tecla === "Enter";
 
   return (
@@ -35,13 +89,13 @@ export function ConfirmarManteniendo({ id, texto, onConfirmar }: ConfirmarManten
       ref={ref}
       type="button"
       className={`comun-confirmar ${isHovered ? "is-hovered" : ""} ${llenando ? "is-llenando" : ""}`}
-      onPointerDown={() => setPulsado(true)}
-      onPointerUp={soltar}
-      onPointerLeave={soltar}
-      onPointerCancel={soltar}
-      onBlur={soltar}
-      onKeyDown={(e) => esTeclaDePulsar(e.key) && setPulsado(true)}
-      onKeyUp={(e) => esTeclaDePulsar(e.key) && soltar()}
+      onPointerDown={empezar}
+      onPointerUp={() => soltar(true)}
+      onPointerLeave={() => soltar(false)}
+      onPointerCancel={() => soltar(false)}
+      onBlur={() => soltar(false)}
+      onKeyDown={(e) => esTeclaDePulsar(e.key) && !e.repeat && empezar()}
+      onKeyUp={(e) => esTeclaDePulsar(e.key) && soltar(true)}
     >
       <svg className="comun-confirmar-anillo" viewBox="0 0 40 40" aria-hidden="true">
         <circle cx="20" cy="20" r="17" pathLength={100} />
@@ -51,11 +105,11 @@ export function ConfirmarManteniendo({ id, texto, onConfirmar }: ConfirmarManten
           cy="20"
           r="17"
           pathLength={100}
-          onAnimationEnd={onConfirmar}
+          onAnimationEnd={confirmar}
         />
       </svg>
       <span className="comun-confirmar-texto">{texto}</span>
-      <span className="comun-confirmar-ayuda">✊ {TEXTOS_COMUNES[language].mantenPuno}</span>
+      <span className="comun-confirmar-ayuda">✊ {ayuda ?? TEXTOS_COMUNES[language].mantenPuno}</span>
     </button>
   );
 }

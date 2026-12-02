@@ -20,7 +20,8 @@ export function fechaIso(fecha: Date): string {
   return `${fecha.getFullYear()}-${mes}-${dia}`;
 }
 
-function desdeIso(iso: string): Date {
+/** "AAAA-MM-DD" → fecha local a las 0:00. */
+export function desdeIso(iso: string): Date {
   const [anio, mes, dia] = iso.split("-").map(Number);
   return new Date(anio, mes - 1, dia);
 }
