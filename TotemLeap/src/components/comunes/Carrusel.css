@@ -1,0 +1,80 @@
+.comun-carrusel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comun-carrusel-escenario {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.comun-carrusel-flecha {
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--accent-color);
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.comun-carrusel-flecha.is-hovered,
+.comun-carrusel-flecha:hover:not(:disabled) {
+  transform: scale(1.12);
+  box-shadow: 0 10px 24px var(--glow-color);
+}
+
+.comun-carrusel-flecha:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* La ficha (position: relative) sirve de marco para un PanelQr encima */
+.comun-carrusel-ficha {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  animation: 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.comun-carrusel-ficha.entra-siguiente { animation-name: comun-entra-derecha; }
+.comun-carrusel-ficha.entra-anterior { animation-name: comun-entra-izquierda; }
+
+@keyframes comun-entra-derecha {
+  from { opacity: 0; transform: translateX(60px); }
+}
+
+@keyframes comun-entra-izquierda {
+  from { opacity: 0; transform: translateX(-60px); }
+}
+
+.comun-carrusel-puntos {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.comun-carrusel-puntos > span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border-color);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.comun-carrusel-puntos > span.is-activo {
+  background: var(--accent-color);
+  transform: scale(1.35);
+}

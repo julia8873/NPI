@@ -8,6 +8,8 @@ import { MapSection } from "./MapSection";
 import { ActivitiesSection } from "./ActivitiesSection";
 import { AsignaturasSection } from "./AsignaturasSection";
 import { ProfesoradoSection } from "./ProfesoradoSection";
+import { SecretariaSection } from "./secretaria/SecretariaSection";
+import { BibliotecaSection } from "./biblioteca/BibliotecaSection";
 
 interface SectionViewProps {
   sectionId: SectionId;
@@ -96,6 +98,10 @@ export function SectionView({
         <ProfesoradoSection onNavigateSection={onNavigateSection} />
       ) : sectionId === "asignaturas" ? (
         <AsignaturasSection />
+      ) : sectionId === "secretaria" ? (
+        <SecretariaSection />
+      ) : sectionId === "biblioteca" ? (
+        <BibliotecaSection />
       ) : (
         <div className="section-placeholder">
           <div className="placeholder-icon" aria-hidden="true">

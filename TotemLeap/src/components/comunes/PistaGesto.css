@@ -1,0 +1,22 @@
+.comun-pista {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0.5em 1.1em;
+  border-radius: 999px;
+  border: 2px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--accent-color);
+  font-size: calc(1rem * var(--font-scale));
+  font-weight: 700;
+}
+
+.comun-pista.is-destacada {
+  animation: comun-pista-pulso 1.4s ease-in-out infinite;
+}
+
+@keyframes comun-pista-pulso {
+  50% { transform: scale(1.06); box-shadow: 0 0 0 8px var(--glow-color); }
+}
