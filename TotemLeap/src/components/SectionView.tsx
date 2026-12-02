@@ -98,8 +98,12 @@ export function SectionView({
         <AsignaturasSection />
       ) : (
         <div className="section-placeholder">
-          <div className="placeholder-icon" aria-hidden="true">🚧</div>
-          <p className="placeholder-text">{t.sections[sectionId].placeholderText}</p>
+          <div className="placeholder-icon" aria-hidden="true">
+            🚧
+          </div>
+          <p className="placeholder-text">
+            {t.sections[sectionId].placeholderText}
+          </p>
         </div>
       )}
     </main>
