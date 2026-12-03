@@ -7,7 +7,11 @@ import {
   qrDeActividad,
   type Actividad,
 } from "../data/actividades";
-import { usePinch, useVerticalSwipe } from "../gestures/hooks";
+import {
+  useHorizontalSwipe,
+  usePinch,
+  useVerticalSwipe,
+} from "../gestures/hooks";
 import type { Language, TranslationDictionary } from "../i18n/translations";
 import { BotonGesto } from "./BotonGesto";
 import { QrPatternSvg } from "./QrCode";
@@ -38,7 +42,7 @@ export function ActivitiesSection() {
   const lista = useMemo(() => actividadesDe(filtro), [filtro]);
   const actual: Actividad | null = lista[indice] ?? null;
 
-  // Pasar de cartel: con el cursor sobre las flechas ‹ › y cerrando el puño
+  // Pasar de cartel: swipe horizontal con una palma o puño sobre las flechas ‹ ›
   const pasar = useCallback(
     (sentido: "siguiente" | "anterior") => {
       if (lista.length < 2) return;
@@ -71,6 +75,11 @@ export function ActivitiesSection() {
   // Palma hacia abajo = siguiente filtro; hacia arriba = vuelve hacia "Todas"
   useVerticalSwipe((direction) => {
     irAFiltro(direction === "down" ? filtroIdx + 1 : filtroIdx - 1);
+  });
+
+  // Palma a un lado (gesto de Ramón): mismo sentido que Asignaturas y Profesorado
+  useHorizontalSwipe((direction) => {
+    pasar(direction === "right" ? "siguiente" : "anterior");
   });
 
   // Pinza: abre o cierra el QR del cartel que se está viendo

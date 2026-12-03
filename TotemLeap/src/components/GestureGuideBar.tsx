@@ -156,13 +156,13 @@ export function GestureGuideBar({
         <>
           <div
             className={`gesture-hint ${
-              lastGestureFeedback === "fist" ? "hint-active" : ""
+              lastGestureFeedback === "swipe" ? "hint-active" : ""
             }`}
           >
             <span className="gesture-icon-wrap">
-              <FistGlyph className="gesture-svg" />
+              <SwipeGlyph className="gesture-svg" />
             </span>
-            <span>{t.activitiesUi.barArrows}</span>
+            <span>{t.activitiesUi.barSwipeH}</span>
           </div>
 
           <div
