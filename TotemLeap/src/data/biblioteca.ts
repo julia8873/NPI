@@ -12,7 +12,7 @@ import type { Tui } from "./tui";
 
 // ---------- Aulas de estudio ----------
 
-/** Hueco en el plano de la planta, en % del ancho y alto del plano. */
+/** Sala en el plano esquemático de la planta (`PlanoAulas`), en % del lado: algo agrandada para apuntarle con la mano. */
 export interface PosicionPlano {
   x: number;
   y: number;
@@ -47,13 +47,15 @@ function aula(numero: number, plazas: number, equipamiento: Texto[], posicion: P
   };
 }
 
+/**
+ * Las 3 salas de trabajo en grupo de la biblioteca de la ETSIIT (6 personas cada una, normativa de la Biblioteca UGR).
+ * Posición calcada del plano oficial de la planta 1 (etsiit.ugr.es): las salas cerradas con mesa de seis de las
+ * esquinas. El plano no las rotula, así que su ubicación exacta está por confirmar.
+ */
 export const AULAS_ESTUDIO: AulaEstudio[] = [
-  aula(1, 4, [PIZARRA, ENCHUFES], { x: 4, y: 6, ancho: 26, alto: 26 }),
-  aula(2, 6, [PIZARRA, PANTALLA, ENCHUFES], { x: 37, y: 6, ancho: 26, alto: 26 }),
-  aula(3, 8, [PIZARRA, PANTALLA, ENCHUFES], { x: 70, y: 6, ancho: 26, alto: 26 }),
-  aula(4, 4, [ENCHUFES], { x: 4, y: 68, ancho: 26, alto: 26 }),
-  aula(5, 6, [PIZARRA, ENCHUFES], { x: 37, y: 68, ancho: 26, alto: 26 }),
-  aula(6, 10, [PIZARRA, PANTALLA, ENCHUFES], { x: 70, y: 68, ancho: 26, alto: 26 }),
+  aula(1, 6, [PIZARRA, PANTALLA, ENCHUFES], { x: 74, y: 3, ancho: 22, alto: 21 }),
+  aula(2, 6, [PIZARRA, ENCHUFES], { x: 5, y: 77, ancho: 22, alto: 19 }),
+  aula(3, 6, [PIZARRA, ENCHUFES], { x: 74, y: 77, ancho: 22, alto: 19 }),
 ];
 
 export function buscarAula(id: string): AulaEstudio {
@@ -62,9 +64,9 @@ export function buscarAula(id: string): AulaEstudio {
   return encontrada;
 }
 
-/** Horario de las aulas en días laborables, en horas enteras (las reservas van por horas). */
-export const HORARIO_AULAS = { apertura: 9, cierre: 21 };
-/** Tope de la reserva (el dial de giro de T12 va de 1 a este valor). */
+/** Horario de las salas en días laborables, en horas enteras (las reservas van por horas; la biblioteca abre de 8:30 a 20:30). */
+export const HORARIO_AULAS = { apertura: 9, cierre: 20 };
+/** Tope de la reserva, en horas. */
 export const MAX_HORAS_RESERVA = 3;
 /** Porcentaje de horas que salen ocupadas "por otros estudiantes". */
 const PORCENTAJE_HORAS_OCUPADAS = 45;
@@ -72,7 +74,7 @@ const PORCENTAJE_HORAS_OCUPADAS = 45;
 export interface ReservaAula {
   aulaId: string;
   fecha: string;
-  /** Hora entera de inicio (la franja en curso al reservar). */
+  /** Hora entera de inicio: la franja en curso o una posterior de hoy. */
   horaInicio: number;
   horas: number;
   tui: Tui;
@@ -80,7 +82,6 @@ export interface ReservaAula {
 
 /** Reservas confirmadas en esta sesión del tótem: sus horas pasan a ocupadas. */
 export const reservasAulas = crearAlmacen<ReservaAula[]>([]);
-
 
 function horaOcupada(aula: AulaEstudio, fecha: string, hora: number, reservas: readonly ReservaAula[]): boolean {
   const reservada = reservas.some(
@@ -93,10 +94,14 @@ function horaOcupada(aula: AulaEstudio, fecha: string, hora: number, reservas: r
   return reservada || hashTexto(`${aula.id} ${fecha} ${hora}`) % 100 < PORCENTAJE_HORAS_OCUPADAS;
 }
 
-/** Guarda la reserva si todas sus horas siguen libres y antes del cierre; si no, devuelve false. */
-export function reservarAula(reserva: ReservaAula): boolean {
+/**
+ * Guarda la reserva si es de hoy, no empieza antes de la franja en curso de `ahora`, todas sus horas siguen libres y
+ * acaba antes del cierre; si no, devuelve false (p. ej. pasó la hora o la cogieron mientras se pasaba la TUI).
+ */
+export function reservarAula(reserva: ReservaAula, ahora: Date): boolean {
   const aula = buscarAula(reserva.aulaId);
   const fin = reserva.horaInicio + reserva.horas;
+  if (reserva.fecha !== fechaIso(ahora) || reserva.horaInicio < ahora.getHours()) return false;
   if (reserva.horas < 1 || reserva.horas > MAX_HORAS_RESERVA || fin > HORARIO_AULAS.cierre) return false;
   for (let hora = reserva.horaInicio; hora < fin; hora++) {
     if (horaOcupada(aula, reserva.fecha, hora, reservasAulas.leer())) return false;
@@ -121,6 +126,14 @@ export function franjasAula(aula: AulaEstudio, ahora: Date, reservas: readonly R
   });
 }
 
+/** Horas libres seguidas desde `hora` (0 si esa hora está ocupada o no está en las franjas). */
+export function horasLibresDesde(franjas: readonly FranjaAula[], hora: number): number {
+  const inicio = franjas.findIndex((franja) => franja.hora === hora);
+  if (inicio === -1) return 0;
+  const siguienteOcupada = franjas.findIndex((franja, i) => i >= inicio && !franja.libre);
+  return (siguienteOcupada === -1 ? franjas.length : siguienteOcupada) - inicio;
+}
+
 export type OcupacionAula =
   | { tipo: "cerrada" }
   /** Libre ahora; `hasta` = hora en que la ocupan o cierra. */
@@ -138,6 +151,24 @@ export function ocupacionAula(aula: AulaEstudio, ahora: Date, reservas: readonly
   const primeraOcupada = franjas.findIndex((franja) => !franja.libre);
   const horasSeguidas = primeraOcupada === -1 ? franjas.length : primeraOcupada;
   return { tipo: "libre", hasta: franjas[0].hora + horasSeguidas, horasSeguidas };
+}
+
+/** Por debajo de estas horas libres seguidas, la sala sale como "libre poco rato". */
+const HORAS_POCO_RATO = 2;
+
+/** Cómo se pinta un aula en el plano: color + icono. `pocoRato` = libre ahora, pero menos de `HORAS_POCO_RATO`. */
+export type EstadoEnPlano = "libre" | "pocoRato" | "ocupada" | "tuya" | "cerrada";
+
+/** Estado del plano a partir de la ocupación; `esTuya` lo decide la pantalla (reserva hecha por quien la usa). */
+export function estadoEnPlano(ocupacion: OcupacionAula, esTuya: boolean): EstadoEnPlano {
+  if (esTuya) return "tuya";
+  if (ocupacion.tipo !== "libre") return ocupacion.tipo;
+  return ocupacion.horasSeguidas < HORAS_POCO_RATO ? "pocoRato" : "libre";
+}
+
+/** True si la reserva es de hoy y aún no ha terminado. */
+export function reservaEnCurso(reserva: ReservaAula, ahora: Date): boolean {
+  return reserva.fecha === fechaIso(ahora) && ahora.getHours() < reserva.horaInicio + reserva.horas;
 }
 
 // ---------- Libros ----------

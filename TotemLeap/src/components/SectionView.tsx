@@ -101,7 +101,7 @@ export function SectionView({
       ) : sectionId === "secretaria" ? (
         <SecretariaSection />
       ) : sectionId === "biblioteca" ? (
-        <BibliotecaSection />
+        <BibliotecaSection onNavigateSection={onNavigateSection} />
       ) : (
         <div className="section-placeholder">
           <div className="placeholder-icon" aria-hidden="true">
