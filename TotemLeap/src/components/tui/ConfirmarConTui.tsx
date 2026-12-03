@@ -7,6 +7,7 @@ import { TEXTOS_TUI } from "../../i18n/tui";
 import { BotonGesto } from "../BotonGesto";
 import { PistaGesto } from "../comunes/PistaGesto";
 import { useInactividad } from "../comunes/useInactividad";
+import { usePausarInactividad } from "../comunes/usePausarInactividad";
 import { abreviarTitular } from "./lectorTui";
 import { useLectorTui } from "./useLectorTui";
 import "./ConfirmarConTui.css";
@@ -59,6 +60,8 @@ function ModalTui({ resumen, onConfirmada, onCancelar }: Omit<ConfirmarConTuiPro
   const { simulatorEnabled } = useLeap();
   const [fase, setFase] = useState<Fase>("esperando");
   const [tuiLeida, setTuiLeida] = useState<Tui | null>(null);
+  // El modal lleva su propia inactividad (cancela solo antes de leer); la de la sección no debe cortarlo.
+  usePausarInactividad(true);
 
   const puedeLeer = fase === "esperando" || fase === "error";
   const leer = (uid: string) => {

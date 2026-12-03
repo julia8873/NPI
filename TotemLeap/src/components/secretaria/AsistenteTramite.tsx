@@ -27,9 +27,11 @@ interface AsistenteTramiteProps {
 export function AsistenteTramite({ activo, onResultado, onSalir }: AsistenteTramiteProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_SECRETARIA[language];
-  const { vista: pregunta, abrir, volver, enInicio } = usePilaVistas(ASISTENTE_TRAMITES, activo);
   // Respuesta cuya animación de salida está en curso; hasta que acaba no se aceptan más
   const [saliendo, setSaliendo] = useState<Respuesta | null>(null);
+  // Deshacer a media animación aplicaría la respuesta a la pregunta anterior al acabar la salida
+  const aceptaGestos = activo && saliendo === null;
+  const { vista: pregunta, abrir, volver, enInicio } = usePilaVistas(ASISTENTE_TRAMITES, aceptaGestos);
 
   const responder = (respuesta: Respuesta) => {
     if (!saliendo) setSaliendo(respuesta);
@@ -45,7 +47,7 @@ export function AsistenteTramite({ activo, onResultado, onSalir }: AsistenteTram
 
   useHorizontalSwipe((direccion) => responder(direccion === "right" ? "si" : "no"), activo);
   // En la primera pregunta la pila no tiene nada que deshacer: el mismo gesto sale del asistente
-  useTwoHandSwipe((direccion) => direccion === "left" && onSalir(), activo && enInicio);
+  useTwoHandSwipe((direccion) => direccion === "left" && onSalir(), aceptaGestos && enInicio);
 
   return (
     <div className="secre-asistente">

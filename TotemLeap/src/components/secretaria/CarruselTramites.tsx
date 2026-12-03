@@ -6,6 +6,7 @@ import { TEXTOS_SECRETARIA } from "../../i18n/secretaria";
 import { BotonGesto } from "../BotonGesto";
 import { Carrusel } from "../comunes/Carrusel";
 import { PanelQr } from "../comunes/PanelQr";
+import { useAhora } from "../comunes/useAhora";
 import { useNavegacionCiclica } from "../comunes/useNavegacionCiclica";
 import { AsistenteTramite } from "./AsistenteTramite";
 import { FichaTramite } from "./FichaTramite";
@@ -31,16 +32,21 @@ interface CarruselTramitesProps {
 export function CarruselTramites({ activo }: CarruselTramitesProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_SECRETARIA[language];
-  // Fecha fija mientras se usa: `ReinicioPorInactividad` la renueva al volver a montar la sección.
-  const [hoy] = useState(() => new Date());
+  const hoy = useAhora();
   const fichas = useMemo<FichaCarrusel[]>(() => [...tramitesOrdenados(hoy), FICHA_ASISTENTE], [hoy]);
   const navegacion = useNavegacionCiclica(fichas.length);
   const fichaActual = fichas[navegacion.indice];
   const tramiteActual = fichaActual === FICHA_ASISTENTE ? null : fichaActual;
-  const [qrAbierto, setQrAbierto] = useState(false);
+  // Trámite cuyo QR está abierto. Con el puño en las flechas se cambia de ficha con el QR abierto: entonces se cierra.
+  const [qrDe, setQrDe] = useState<IdTramite | null>(null);
+  if (qrDe !== null && qrDe !== tramiteActual?.id) setQrDe(null);
   const [asistenteAbierto, setAsistenteAbierto] = useState(false);
-  // Con el puño en las flechas se puede llegar a la ficha del asistente con el QR abierto: ahí no hay QR que enseñar.
-  const qrVisible = qrAbierto && tramiteActual !== null && !asistenteAbierto;
+  const qrVisible = qrDe !== null && !asistenteAbierto;
+
+  const abrirAsistente = () => {
+    setQrDe(null);
+    setAsistenteAbierto(true);
+  };
 
   const mostrarRecomendado = (id: IdTramite) => {
     navegacion.irA(fichas.findIndex((ficha) => ficha !== FICHA_ASISTENTE && ficha.id === id));
@@ -49,7 +55,9 @@ export function CarruselTramites({ activo }: CarruselTramitesProps) {
 
   const { ref } = useGestureTarget<HTMLElement>({ id: `${PREFIJO_TRAMITE}-panel`, onSelect: sinAccion, priority: 0 });
   usePinch((idObjetivo) => {
-    if (idObjetivo?.startsWith(PREFIJO_TRAMITE) && tramiteActual && !asistenteAbierto) setQrAbierto(!qrVisible);
+    if (idObjetivo?.startsWith(PREFIJO_TRAMITE) && tramiteActual && !asistenteAbierto) {
+      setQrDe(qrVisible ? null : tramiteActual.id);
+    }
   });
 
   const pintarFicha = (ficha: FichaCarrusel) =>
@@ -57,7 +65,7 @@ export function CarruselTramites({ activo }: CarruselTramitesProps) {
       <BotonGesto
         id={`${PREFIJO_TRAMITE}-asistente`}
         className="secre-ficha secre-ficha-asistente"
-        onSelect={() => setAsistenteAbierto(true)}
+        onSelect={abrirAsistente}
       >
         <span className="secre-ficha-nombre">{textos.noSabesCual}</span>
         <span className="secre-ficha-descripcion">{textos.asistenteSubtitulo}</span>
@@ -78,7 +86,7 @@ export function CarruselTramites({ activo }: CarruselTramitesProps) {
             <BotonGesto
               id={`${PREFIJO_TRAMITE}-abrir-asistente`}
               className="secre-boton secre-boton-asistente"
-              onSelect={() => setAsistenteAbierto(true)}
+              onSelect={abrirAsistente}
             >
               {textos.noSabesCual}
             </BotonGesto>

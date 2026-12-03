@@ -9,6 +9,11 @@ export const MAX_ENTRE_TECLAS_MS = 50;
 const LONGITUD_MINIMA_UID = 8;
 const ES_CIFRA_HEX = /^[0-9a-f]$/i;
 
+/** Tecla que el lector puede escribir como parte de un UID. */
+export function esCifraHex(tecla: string): boolean {
+  return ES_CIFRA_HEX.test(tecla);
+}
+
 /** Lo que el lector lleva escrito y cuándo llegó su última tecla. */
 export interface BufferLector {
   texto: string;
@@ -35,7 +40,7 @@ export function leerTecla(
   }
   // Shift y demás modificadores (el lector los manda antes de cada letra) no cortan la lectura.
   if (tecla.length > 1) return { buffer, uid: null };
-  if (!ES_CIFRA_HEX.test(tecla)) return { buffer: BUFFER_VACIO, uid: null };
+  if (!esCifraHex(tecla)) return { buffer: BUFFER_VACIO, uid: null };
 
   const texto = seguida ? buffer.texto + tecla : tecla;
   return { buffer: { texto, ultimaTeclaMs: ahoraMs }, uid: null };

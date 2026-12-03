@@ -9,6 +9,7 @@ export interface TextosSecretaria {
   pistaSinTui: string;
   mantenPrimerHueco: string;
   semanaLlena: string;
+  huecoYaNoLibre: string;
   ventanillaAbierta: string;
   ventanillaCerrada: string;
   horario: (apertura: string, cierre: string) => string;
@@ -62,6 +63,7 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     pistaSinTui: "¿Sin TUI? Pellizca",
     mantenPrimerHueco: "Mantén el puño: primer hueco libre",
     semanaLlena: "No quedan huecos esta semana",
+    huecoYaNoLibre: "Esa hora ya no está libre: no se ha guardado la cita. Elige otra",
     ventanillaAbierta: "Abierta",
     ventanillaCerrada: "Cerrada",
     horario: (apertura, cierre) => `${apertura}–${cierre}`,
@@ -112,6 +114,7 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     pistaSinTui: "No TUI? Pinch",
     mantenPrimerHueco: "Hold your fist: first free slot",
     semanaLlena: "No free slots this week",
+    huecoYaNoLibre: "That time is no longer free: the appointment was not saved. Pick another one",
     ventanillaAbierta: "Open",
     ventanillaCerrada: "Closed",
     horario: (apertura, cierre) => `${apertura}–${cierre}`,

@@ -296,3 +296,15 @@
   color: #475569;
   font-size: calc(0.92rem * var(--font-scale));
 }
+
+/* Aviso cuando la cita no se pudo guardar (el hueco se ocupó mientras se pasaba la TUI) */
+.secre-aviso {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: calc(0.95rem * var(--font-scale));
+  font-weight: 700;
+  text-align: center;
+}

@@ -13,6 +13,7 @@ import { useGestureTarget, useHorizontalSwipe, usePinch } from "../../gestures/h
 import { formatearDia, TEXTOS_SECRETARIA } from "../../i18n/secretaria";
 import { BotonGesto } from "../BotonGesto";
 import { PanelQr } from "../comunes/PanelQr";
+import { useAhora } from "../comunes/useAhora";
 import { usePilaVistas } from "../comunes/usePilaVistas";
 import { ConfirmarConTui, type Tui } from "../tui/ConfirmarConTui";
 import { JustificanteCita } from "./JustificanteCita";
@@ -43,13 +44,13 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_SECRETARIA[language];
   const { vista, abrir, volver, reiniciar } = usePilaVistas(VISTA_INICIAL);
-  // Hora fija mientras se usa: `ReinicioPorInactividad` la renueva al volver a montar la sección.
-  const [ahora] = useState(() => new Date());
+  const ahora = useAhora();
   const reservadas = citasReservadas.useValor();
   const dias = useMemo(() => franjasDeLaSemana(ahora, reservadas), [ahora, reservadas]);
   const [huecoPendiente, setHuecoPendiente] = useState<Hueco | null>(null);
   const [citaConfirmada, setCitaConfirmada] = useState<CitaReservada | null>(null);
   const [qrAbierto, setQrAbierto] = useState(false);
+  const [citaRechazada, setCitaRechazada] = useState(false);
 
   // El panel entero es objetivo de prioridad baja para que la pinza sepa que el cursor está en esta mitad.
   const { ref } = useGestureTarget<HTMLElement>({ id: `${PREFIJO_CITA}-panel`, onSelect: sinAccion, priority: 0 });
@@ -60,10 +61,19 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
   const confirmarCita = (tui: Tui) => {
     if (!huecoPendiente) return;
     const cita = { ...huecoPendiente, tui: tui.numero };
-    reservarCita(cita);
     setHuecoPendiente(null);
+    // Si el hueco ya no está libre (pasó la hora mientras se pasaba la TUI), se avisa y se vuelve a elegir.
+    if (!reservarCita(cita, new Date())) {
+      setCitaRechazada(true);
+      return;
+    }
     reiniciar();
     setCitaConfirmada(cita);
+  };
+
+  const pedirHueco = (hueco: Hueco | null) => {
+    setCitaRechazada(false);
+    setHuecoPendiente(hueco);
   };
 
   const eligiendo = !citaConfirmada && vista.tipo !== "inicio";
@@ -81,7 +91,8 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
           ventanilla={estadoVentanilla(ahora)}
           hayHuecos={primerHuecoLibre(dias) !== null}
           onElegirDia={() => abrir({ tipo: "dia" })}
-          onPrimerHueco={() => setHuecoPendiente(primerHuecoLibre(dias))}
+          // Con la hora de este momento (`ahora` puede ir hasta un minuto atrasado).
+          onPrimerHueco={() => pedirHueco(primerHuecoLibre(franjasDeLaSemana(new Date(), reservadas)))}
         />
       ) : (
         <>
@@ -100,12 +111,14 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
             diaAbierto && (
               <SelectorHora
                 dia={diaAbierto}
-                onConfirmar={(hora) => setHuecoPendiente({ fecha: diaAbierto.fecha, hora })}
+                onConfirmar={(hora) => pedirHueco({ fecha: diaAbierto.fecha, hora })}
               />
             )
           )}
         </>
       )}
+
+      {citaRechazada && !citaConfirmada && <p className="secre-aviso">{textos.huecoYaNoLibre}</p>}
 
       <PanelQr abierto={qrAbierto} semilla={URL_CIGES} titulo={textos.qrCigesTitulo} ayuda={textos.qrCigesAyuda} />
 

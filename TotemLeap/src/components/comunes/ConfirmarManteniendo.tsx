@@ -14,6 +14,30 @@ interface ConfirmarManteniendoProps {
   onPulsacionCorta?: () => void;
 }
 
+/** Por debajo de este progreso del puño (0..1) la mano cuenta como abierta. */
+const PROGRESO_PUNO_ABIERTO = 0.3;
+
+/** Puño de la mano real sobre el botón, más las entradas con que se calculó (para recalcular al cambiar). */
+interface EstadoPuno {
+  cerrado: boolean;
+  /** La mano se ha visto abierta encima: el siguiente cierre cuenta. */
+  armado: boolean;
+  isHovered: boolean;
+  fistProgress: number;
+}
+
+/**
+ * El puño solo cuenta si se cierra ENCIMA del botón (llegar con él ya cerrado no) y solo se da por soltado
+ * al abrirse de verdad: histéresis, porque el grabStrength oscila cerca del umbral con el puño mantenido.
+ */
+function siguienteEstadoPuno(previo: EstadoPuno, isHovered: boolean, fistProgress: number): EstadoPuno {
+  const entradas = { isHovered, fistProgress };
+  if (!isHovered) return { cerrado: false, armado: false, ...entradas };
+  if (fistProgress <= PROGRESO_PUNO_ABIERTO) return { cerrado: false, armado: true, ...entradas };
+  if (fistProgress >= 1 && previo.armado) return { cerrado: true, armado: false, ...entradas };
+  return { ...previo, ...entradas };
+}
+
 /** El puño instantáneo no debe confirmar: solo se usa el hover del objetivo. */
 const sinAccion = () => {};
 
@@ -36,7 +60,11 @@ export function ConfirmarManteniendo({
     onSelect: sinAccion,
   });
   const [pulsado, setPulsado] = useState(false);
-  const punoCerrado = isHovered && fistProgress >= 1;
+  const [puno, setPuno] = useState<EstadoPuno>({ cerrado: false, armado: false, isHovered, fistProgress });
+  if (puno.isHovered !== isHovered || puno.fistProgress !== fistProgress) {
+    setPuno(siguienteEstadoPuno(puno, isHovered, fistProgress));
+  }
+  const punoCerrado = puno.cerrado;
   const llenando = pulsado || punoCerrado;
   const confirmadoRef = useRef(false);
   const pulsadoRef = useRef(false);
@@ -55,7 +83,7 @@ export function ConfirmarManteniendo({
     setPulsado(false);
   }, []);
 
-  // Con la mano: solo cuenta como corta si el puño se abre encima (salir de la tarjeta con él cerrado no).
+  // Con la mano: solo cuenta como corta si el puño se abre encima (salir del botón con él cerrado no).
   const punoCerradoAntesRef = useRef(false);
   useEffect(() => {
     if (punoCerrado) confirmadoRef.current = false;

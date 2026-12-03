@@ -233,8 +233,12 @@ export interface CitaReservada {
 /** Citas confirmadas en esta sesión del tótem: sus franjas pasan a ocupadas. */
 export const citasReservadas = crearAlmacen<CitaReservada[]>([]);
 
-export function reservarCita(cita: CitaReservada): void {
+/** Guarda la cita si su franja sigue libre en `ahora`; si no (ya pasó o ya está cogida), devuelve false. */
+export function reservarCita(cita: CitaReservada, ahora: Date): boolean {
+  const dia = franjasDeLaSemana(ahora, citasReservadas.leer()).find((candidato) => candidato.fecha === cita.fecha);
+  if (!dia?.franjas.some((franja) => franja.hora === cita.hora && franja.libre)) return false;
   citasReservadas.actualizar((previas) => [...previas, cita]);
+  return true;
 }
 
 const DIAS_DE_CITA = 5;
