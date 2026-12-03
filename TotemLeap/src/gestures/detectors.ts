@@ -48,7 +48,7 @@ export class FistDetector {
   private readonly cooldownMs: number;
 
   constructor(
-    triggerThreshold = 0.90,
+    triggerThreshold = 0.9,
     releaseThreshold = 0.45,
     cooldownMs = 700,
   ) {
@@ -90,7 +90,11 @@ export class FistDetector {
       triggered = true;
     }
 
-    return { triggered, progress, isClosed: grabStrength >= this.triggerThreshold };
+    return {
+      triggered,
+      progress,
+      isClosed: grabStrength >= this.triggerThreshold,
+    };
   }
 
   /** Rearma el detector (por ejemplo, cuando deja de detectarse la mano). */
@@ -100,31 +104,49 @@ export class FistDetector {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DETECTOR DE PELLIZCO  ("Pellizcar" = índice + pulgar juntos)
+// DETECTOR DE PELLIZCO  ("Pellizcar" = índice + pulgar juntos, resto abiertos)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para el gesto "Pellizco" (pinchStrength).
- * Funciona igual que FistDetector pero sobre el valor `pinchStrength` del frame.
+ * Detector con estado para el gesto "Pellizco" (pinchStrength) anti-falsos positivos con puño.
  *
- * Actualmente no está conectado a ninguna acción predeterminada.
- * Los compañeros de equipo pueden usarlo a través del hook `usePinch()`.
+ * Para evitar confundirlo con cerrar el puño exige:
+ * 1. `grabStrength` bajo (el resto de los dedos permanecen extendidos).
+ * 2. Diferencia clara entre `pinchStrength` y `grabStrength` (pinza limpia, no cierre global).
+ * 3. Mantener la pinza estable durante `minHoldMs` (filtra el paso rápido al cerrar el puño).
+ * 4. Bloqueo temporal tras detectar un cierre de puño (evita disparos al volver a abrir la mano).
+ * 5. Opcionalmente, si se pasa `extendedFingers` ([pulgar, índice, corazón, anular, meñique]),
+ *    verifica explícitamente que corazón, anular y meñique estén extendidos.
  */
 export class PinchDetector {
   private armed = true;
   private cooldownUntil = 0;
+  private pinchStartTime: number | null = null;
+
   private readonly triggerThreshold: number;
   private readonly releaseThreshold: number;
   private readonly cooldownMs: number;
+  private readonly maxGrabStrength: number;
+  private readonly minPinchOverGrab: number;
+  private readonly minHoldMs: number;
+  private readonly fistBlockCooldownMs: number;
 
   constructor(
-    triggerThreshold = 0.70,
+    triggerThreshold = 0.78,
     releaseThreshold = 0.42,
-    cooldownMs = 550,
+    cooldownMs = 600,
+    maxGrabStrength = 0.5,
+    minPinchOverGrab = 0.25,
+    minHoldMs = 120,
+    fistBlockCooldownMs = 450,
   ) {
     this.triggerThreshold = triggerThreshold;
     this.releaseThreshold = releaseThreshold;
     this.cooldownMs = cooldownMs;
+    this.maxGrabStrength = maxGrabStrength;
+    this.minPinchOverGrab = minPinchOverGrab;
+    this.minHoldMs = minHoldMs;
+    this.fistBlockCooldownMs = fistBlockCooldownMs;
   }
 
   /**
@@ -136,9 +158,34 @@ export class PinchDetector {
     pinchStrength: number,
     now: number,
     grabStrength = 0,
+    extendedFingers?: boolean[],
   ): { triggered: boolean; progress: number; isPinching: boolean } {
-    // Solo bloquea si es un puño completamente cerrado
-    if (grabStrength > 0.94) {
+    // 1. Si el usuario está cerrando el puño, desarmamos y bloqueamos brevemente
+    //    para que al abrir el puño después no salte un pellizco por accidente.
+    if (grabStrength >= 0.65) {
+      this.armed = false;
+      this.pinchStartTime = null;
+      this.cooldownUntil = Math.max(
+        this.cooldownUntil,
+        now + this.fistBlockCooldownMs,
+      );
+      return { triggered: false, progress: 0, isPinching: false };
+    }
+
+    // 2. Si se proporciona el estado de los dedos [0..4], exigir corazón (2),
+    //    anular (3) y meñique (4) extendidos.
+    if (extendedFingers && extendedFingers.length >= 5) {
+      const otherFingersExtended =
+        extendedFingers[2] && extendedFingers[3] && extendedFingers[4];
+      if (!otherFingersExtended) {
+        this.pinchStartTime = null;
+        return { triggered: false, progress: 0, isPinching: false };
+      }
+    }
+
+    // 3. Si los otros dedos están medio cerrados (`grabStrength` > 0.50), cancelar pinza
+    if (grabStrength > this.maxGrabStrength) {
+      this.pinchStartTime = null;
       return { triggered: false, progress: 0, isPinching: false };
     }
 
@@ -151,27 +198,44 @@ export class PinchDetector {
       ),
     );
 
+    // Solo rearmar cuando el pellizco se ha soltado y la mano está abierta
     if (pinchStrength < this.releaseThreshold) {
       this.armed = true;
+      this.pinchStartTime = null;
+    }
+
+    // Pinza limpia: pinch alto y claramente superior al cierre general de la mano
+    const isCleanPinch =
+      pinchStrength >= this.triggerThreshold &&
+      pinchStrength - grabStrength >= this.minPinchOverGrab;
+
+    if (!isCleanPinch) {
+      this.pinchStartTime = null;
+      return { triggered: false, progress, isPinching: false };
     }
 
     let triggered = false;
-    if (
-      this.armed &&
-      pinchStrength >= this.triggerThreshold &&
-      now >= this.cooldownUntil
-    ) {
-      this.armed = false;
-      this.cooldownUntil = now + this.cooldownMs;
-      triggered = true;
+    if (this.armed && now >= this.cooldownUntil) {
+      if (this.pinchStartTime === null) {
+        this.pinchStartTime = now;
+      }
+
+      // Exigir mantener la pinza limpia durante `minHoldMs` antes de disparar
+      if (now - this.pinchStartTime >= this.minHoldMs) {
+        this.armed = false;
+        this.pinchStartTime = null;
+        this.cooldownUntil = now + this.cooldownMs;
+        triggered = true;
+      }
     }
 
-    return { triggered, progress, isPinching: pinchStrength >= this.triggerThreshold };
+    return { triggered, progress, isPinching: isCleanPinch };
   }
 
   /** Rearma el detector (por ejemplo, cuando deja de detectarse la mano). */
   reset(): void {
     this.armed = true;
+    this.pinchStartTime = null;
   }
 }
 
@@ -199,11 +263,11 @@ export class TwoHandSwipeDetector {
   private gestureStartTime: number | null = null;
   private gestureDirection: SwipeDirection | null = null;
 
-  private readonly minVelocityX = 220;    // Velocidad horizontal mínima de cada mano (mm/s)
+  private readonly minVelocityX = 220; // Velocidad horizontal mínima de cada mano (mm/s)
   private readonly maxGrabStrength = 0.5; // Ambas manos deben estar abiertas
-  private readonly minDurationMs = 60;    // Duración mínima del barrido (ms)
-  private readonly maxDurationMs = 600;   // Duración máxima antes de cancelar
-  private readonly cooldownMs = 1200;     // Tiempo de espera tras disparar el gesto
+  private readonly minDurationMs = 60; // Duración mínima del barrido (ms)
+  private readonly maxDurationMs = 600; // Duración máxima antes de cancelar
+  private readonly cooldownMs = 1200; // Tiempo de espera tras disparar el gesto
 
   /**
    * Evalúa las dos manos del frame actual.
@@ -247,7 +311,10 @@ export class TwoHandSwipeDetector {
 
     const currentDir = dir1;
 
-    if (this.gestureStartTime === null || this.gestureDirection !== currentDir) {
+    if (
+      this.gestureStartTime === null ||
+      this.gestureDirection !== currentDir
+    ) {
       // Inicio de un nuevo barrido en esta dirección
       this.gestureStartTime = now;
       this.gestureDirection = currentDir;
@@ -300,10 +367,10 @@ export class WaveGoodbyeDetector {
 
   private readonly requiredWaves = 3;
   private readonly minVelocityX = 230; // Velocidad horizontal mínima (mm/s)
-  private readonly minTravelMm = 36;   // Recorrido mínimo entre cambios de sentido (mm)
-  private readonly maxPauseMs = 800;   // Pausa máxima permitida entre sacudidas (ms)
+  private readonly minTravelMm = 36; // Recorrido mínimo entre cambios de sentido (mm)
+  private readonly maxPauseMs = 800; // Pausa máxima permitida entre sacudidas (ms)
   private readonly maxGrabStrength = 0.55; // La mano debe permanecer abierta
-  private readonly cooldownMs = 1500;  // Tiempo de espera tras disparar el gesto
+  private readonly cooldownMs = 1500; // Tiempo de espera tras disparar el gesto
 
   /**
    * Procesa la posición y velocidad actual de la palma para detectar el saludo ×3.
@@ -332,7 +399,10 @@ export class WaveGoodbyeDetector {
     const [vx, vy] = palmVelocity;
 
     // Exigir movimiento predominantemente horizontal y suficientemente rápido
-    if (Math.abs(vx) < this.minVelocityX || Math.abs(vx) <= Math.abs(vy) * 1.05) {
+    if (
+      Math.abs(vx) < this.minVelocityX ||
+      Math.abs(vx) <= Math.abs(vy) * 1.05
+    ) {
       return { triggered: false, progress: this.reversals };
     }
 
