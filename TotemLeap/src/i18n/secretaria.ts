@@ -44,6 +44,13 @@ export interface TextosSecretaria {
   noSabesCual: string;
   asistenteSubtitulo: string;
   qrTramiteAyuda: string;
+  respuestaSi: string;
+  respuestaNo: string;
+  pistaSi: string;
+  pistaNo: string;
+  pistaDeshacer: string;
+  deshacer: string;
+  salirAsistente: string;
 }
 
 /** Textos de Secretaria por idioma; se leen con el `language` de `useAccessibility()`. */
@@ -90,6 +97,13 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     noSabesCual: "¿No sabes cuál es?",
     asistenteSubtitulo: "Te ayudo con unas preguntas de sí o no",
     qrTramiteAyuda: "Escanéalo con el móvil para hacerlo en la sede electrónica",
+    respuestaSi: "Sí",
+    respuestaNo: "No",
+    pistaSi: "Desliza a la derecha: sí",
+    pistaNo: "Desliza a la izquierda: no",
+    pistaDeshacer: "Dos manos a la izquierda: deshacer",
+    deshacer: "Deshacer",
+    salirAsistente: "Ver todos",
   },
   en: {
     pideCita: "Book an appointment",
@@ -133,6 +147,13 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     noSabesCual: "Not sure which one?",
     asistenteSubtitulo: "A few yes/no questions will tell you",
     qrTramiteAyuda: "Scan it with your phone to do it on the e-office",
+    respuestaSi: "Yes",
+    respuestaNo: "No",
+    pistaSi: "Swipe right: yes",
+    pistaNo: "Swipe left: no",
+    pistaDeshacer: "Both hands left: undo",
+    deshacer: "Undo",
+    salirAsistente: "See all",
   },
 };
 

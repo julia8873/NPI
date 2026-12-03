@@ -115,3 +115,9 @@
 .secre-ficha-asistente:hover > * {
   color: #fff;
 }
+
+/* Entrada al asistente en la cabecera: siempre a mano, destacada sobre el resto de botones */
+.secre-boton.secre-boton-asistente {
+  border: 2px solid var(--accent-color);
+  color: var(--accent-color);
+}
