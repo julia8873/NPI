@@ -1,4 +1,4 @@
-import { desdeIso } from "../data/secretaria";
+import { desdeIso } from "../data/simulacion";
 import type { Language } from "./translations";
 
 /** Textos de la sección Secretaria. */

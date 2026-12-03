@@ -1,5 +1,6 @@
 import { crearAlmacen } from "../components/comunes/crearAlmacen";
 import type { Texto } from "./actividades";
+import { desdeIso, diasEntre, esLaborable, fechaIso, hashTexto, inicioDelDia } from "./simulacion";
 
 /**
  * Datos de Secretaría (Izaro): trámites con sus plazos, huecos de cita previa,
@@ -8,47 +9,6 @@ import type { Texto } from "./actividades";
  * determinista a partir de la fecha, para que la demo sea igual cada vez.
  * Plazos fijos del curso 2026/27 pensados para la defensa (17-dic-2026): tres abiertos, uno a punto de cerrar.
  */
-
-// ---------- Fechas ----------
-
-const MS_POR_DIA = 24 * 60 * 60 * 1000;
-
-/** Fecha local en formato "AAAA-MM-DD" (no usa toISOString, que pasa a UTC). */
-export function fechaIso(fecha: Date): string {
-  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
-  const dia = String(fecha.getDate()).padStart(2, "0");
-  return `${fecha.getFullYear()}-${mes}-${dia}`;
-}
-
-/** "AAAA-MM-DD" → fecha local a las 0:00. */
-export function desdeIso(iso: string): Date {
-  const [anio, mes, dia] = iso.split("-").map(Number);
-  return new Date(anio, mes - 1, dia);
-}
-
-function inicioDelDia(fecha: Date): Date {
-  return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
-}
-
-/** Días naturales de `desde` a `hasta` (negativo si `hasta` es anterior). */
-function diasEntre(desde: Date, hasta: Date): number {
-  return Math.round((inicioDelDia(hasta).getTime() - inicioDelDia(desde).getTime()) / MS_POR_DIA);
-}
-
-function esLaborable(fecha: Date): boolean {
-  const dia = fecha.getDay();
-  return dia !== 0 && dia !== 6;
-}
-
-/** Número pseudoaleatorio estable a partir de un texto: misma entrada, mismo resultado. */
-function hashTexto(texto: string): number {
-  let hash = 0;
-  for (const caracter of texto) hash = (Math.imul(hash, 31) + caracter.charCodeAt(0)) >>> 0;
-  // Mezcla final (murmur3): textos casi iguales ("…09:00", "…09:30") no deben dar resultados parecidos.
-  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
-  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
-  return (hash ^ (hash >>> 16)) >>> 0;
-}
 
 // ---------- Trámites ----------
 
