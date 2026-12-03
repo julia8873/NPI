@@ -45,7 +45,7 @@ interface AulasEstudioProps {
 }
 
 /**
- * Mitad superior de Biblioteca: plano de salas → ficha (hora de inicio + horas) → reserva
+ * Mitad superior de Biblioteca: plano de salas → ficha (hora de inicio + horas con los dedos) → reserva
  * (puño mantenido + TUI).
  * La sala reservada sale como "tuya" solo para quien la reservó: al reiniciarse la sección
  * por inactividad, el siguiente usuario la ve ocupada.
@@ -104,6 +104,7 @@ export function AulasEstudio({ onLlevame }: AulasEstudioProps) {
         reservasPropias={propiasDe(aula)}
         tuyaAhora={esTuya(aula)}
         aviso={aviso?.aulaId === aula.id ? textos[aviso.motivo] : null}
+        pausarDedos={pendiente !== null}
         onElegirHora={() => setAviso(null)}
         onReservar={pedirReserva}
         onLlevame={() => onLlevame(aula.destinoMapa)}

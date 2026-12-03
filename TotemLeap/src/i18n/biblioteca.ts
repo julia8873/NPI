@@ -22,6 +22,7 @@ export interface TextosBiblioteca {
   pistaHora: string;
   cuantasHoras: string;
   horas: (numero: number) => string;
+  pistaDedos: (maximo: number) => string;
   unaHoraMenos: string;
   unaHoraMas: string;
   reservar: (desde: string, hasta: string) => string;
@@ -60,6 +61,8 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     pistaHora: "Cierra el puño sobre una hora libre",
     cuantasHoras: "¿Cuántas horas?",
     horas: (numero) => (numero === 1 ? "1 hora" : `${numero} horas`),
+    pistaDedos: (maximo) =>
+      maximo === 1 ? "Después hay alguien: solo 1 hora" : `Enseña de 1 a ${maximo} dedos para elegir las horas`,
     unaHoraMenos: "Una hora menos",
     unaHoraMas: "Una hora más",
     reservar: (desde, hasta) => `Reservar de ${desde} a ${hasta}`,
@@ -90,6 +93,8 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     pistaHora: "Close your fist over a free time",
     cuantasHoras: "How many hours?",
     horas: (numero) => (numero === 1 ? "1 hour" : `${numero} hours`),
+    pistaDedos: (maximo) =>
+      maximo === 1 ? "Someone has it next: 1 hour only" : `Show 1 to ${maximo} fingers to choose the hours`,
     unaHoraMenos: "One hour less",
     unaHoraMas: "One hour more",
     reservar: (desde, hasta) => `Book from ${desde} to ${hasta}`,

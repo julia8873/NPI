@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAccessibility } from "../../context/AccessibilityContext";
+import { useLeap } from "../../gestures/hooks";
 import {
   horasLibresDesde,
   MAX_HORAS_RESERVA,
@@ -13,6 +14,7 @@ import { formatearHora, TEXTOS_BIBLIOTECA, type TextosBiblioteca } from "../../i
 import { BotonGesto } from "../BotonGesto";
 import { ConfirmarManteniendo } from "../comunes/ConfirmarManteniendo";
 import { PistaGesto } from "../comunes/PistaGesto";
+import { useContarDedos } from "../comunes/useContarDedos";
 import { EstadoSala } from "./EstadoSala";
 
 interface FichaAulaProps {
@@ -27,6 +29,8 @@ interface FichaAulaProps {
   tuyaAhora: boolean;
   /** Por qué falló la última reserva de esta sala, o null. */
   aviso: string | null;
+  /** La TUI se está pidiendo encima de la ficha: no se cuentan dedos. */
+  pausarDedos: boolean;
   onElegirHora: () => void;
   onReservar: (horaInicio: number, horas: number) => void;
   onLlevame: () => void;
@@ -52,7 +56,7 @@ function hastaCuando(ocupacion: OcupacionAula, textos: TextosBiblioteca): string
 
 /**
  * Ficha de una sala: estado, plazas y equipamiento; luego el puño elige la hora de inicio entre las libres de hoy
- * y las horas con −/+. Puño mantenido → reservar
+ * y las horas se eligen enseñando los dedos (gesto propio, con −/+ de alternativa). Puño mantenido → reservar
  * (luego pide la TUI). "Llévame a la sala" abre el mapa. Atrás con el botón o con las dos manos.
  */
 export function FichaAula({
@@ -63,6 +67,7 @@ export function FichaAula({
   reservasPropias,
   tuyaAhora,
   aviso,
+  pausarDedos,
   onElegirHora,
   onReservar,
   onLlevame,
@@ -70,6 +75,7 @@ export function FichaAula({
 }: FichaAulaProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_BIBLIOTECA[language];
+  const { hoveredTargetId } = useLeap();
   const [eleccion, setEleccion] = useState<number | null>(null);
   const [horasElegidas, setHorasElegidas] = useState(1);
 
@@ -79,6 +85,9 @@ export function FichaAula({
   const maximo = Math.min(horasLibres, MAX_HORAS_RESERVA);
   const horas = Math.min(horasElegidas, Math.max(maximo, 1));
 
+  // Con la mano sobre "Reservar" se apunta con el índice: no cuenta como "1 hora".
+  const contandoDedos = horaInicio !== null && !pausarDedos && hoveredTargetId !== ID_RESERVAR;
+  useContarDedos(MAX_HORAS_RESERVA, (dedos) => setHorasElegidas(Math.min(dedos, maximo)), contandoDedos);
   const [primeraPropia] = reservasPropias;
   /** Horas de hoy reservadas por quien usa el tótem: se marcan en las franjas en vez de listarlas. */
   const esHoraPropia = (hora: number) =>
@@ -166,6 +175,7 @@ export function FichaAula({
                   +
                 </BotonGesto>
               </div>
+              <PistaGesto texto={textos.pistaDedos(maximo)} destacada={maximo > 1} />
             </>
           )}
         </div>
