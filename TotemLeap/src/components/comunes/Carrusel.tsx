@@ -15,6 +15,8 @@ interface CarruselProps<T> {
   clave: (elemento: T) => string;
   pintar: (elemento: T) => ReactNode;
   titulo: string;
+  /** Botón opcional de la cabecera, junto al título, a mano desde cualquier ficha. */
+  accion?: ReactNode;
   /** Textos de gesto del pie, a los lados de los puntos (p. ej. "Desliza la mano para pasar"). */
   pistas?: [string, string];
   /** Escucha el swipe horizontal solo mientras se ve (false con un modal encima). */
@@ -32,6 +34,7 @@ export function Carrusel<T>({
   clave,
   pintar,
   titulo,
+  accion,
   pistas,
   activo = true,
 }: CarruselProps<T>) {
@@ -49,6 +52,7 @@ export function Carrusel<T>({
     <div className="comun-carrusel">
       <div className="comun-carrusel-cabecera">
         <h3>{titulo}</h3>
+        {accion}
         <BotonGesto
           id={`${idBase}-anterior`}
           className="comun-carrusel-flecha"

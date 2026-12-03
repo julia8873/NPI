@@ -15,7 +15,9 @@ interface SelectorHoraProps {
 export function SelectorHora({ dia, onConfirmar }: SelectorHoraProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_SECRETARIA[language];
-  const [horaElegida, setHoraElegida] = useState<string | null>(null);
+  const [eleccion, setHoraElegida] = useState<string | null>(null);
+  // Si la hora elegida deja de estar libre (pasa la hora o la reservan), se deja de ofrecer confirmarla.
+  const horaElegida = dia.franjas.some((franja) => franja.hora === eleccion && franja.libre) ? eleccion : null;
 
   return (
     <div className="secre-selector">

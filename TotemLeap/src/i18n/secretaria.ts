@@ -1,4 +1,4 @@
-import { desdeIso } from "../data/secretaria";
+import { desdeIso } from "../data/simulacion";
 import type { Language } from "./translations";
 
 /** Textos de la sección Secretaria. */
@@ -9,6 +9,7 @@ export interface TextosSecretaria {
   pistaSinTui: string;
   mantenPrimerHueco: string;
   semanaLlena: string;
+  huecoYaNoLibre: string;
   ventanillaAbierta: string;
   ventanillaCerrada: string;
   horario: (apertura: string, cierre: string) => string;
@@ -44,6 +45,13 @@ export interface TextosSecretaria {
   noSabesCual: string;
   asistenteSubtitulo: string;
   qrTramiteAyuda: string;
+  respuestaSi: string;
+  respuestaNo: string;
+  pistaSi: string;
+  pistaNo: string;
+  pistaDeshacer: string;
+  deshacer: string;
+  salirAsistente: string;
 }
 
 /** Textos de Secretaria por idioma; se leen con el `language` de `useAccessibility()`. */
@@ -55,6 +63,7 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     pistaSinTui: "¿Sin TUI? Pellizca",
     mantenPrimerHueco: "Mantén el puño: primer hueco libre",
     semanaLlena: "No quedan huecos esta semana",
+    huecoYaNoLibre: "Esa hora ya no está libre: no se ha guardado la cita. Elige otra",
     ventanillaAbierta: "Abierta",
     ventanillaCerrada: "Cerrada",
     horario: (apertura, cierre) => `${apertura}–${cierre}`,
@@ -90,6 +99,13 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     noSabesCual: "¿No sabes cuál es?",
     asistenteSubtitulo: "Te ayudo con unas preguntas de sí o no",
     qrTramiteAyuda: "Escanéalo con el móvil para hacerlo en la sede electrónica",
+    respuestaSi: "Sí",
+    respuestaNo: "No",
+    pistaSi: "Desliza a la derecha: sí",
+    pistaNo: "Desliza a la izquierda: no",
+    pistaDeshacer: "Dos manos a la izquierda: deshacer",
+    deshacer: "Deshacer",
+    salirAsistente: "Ver todos",
   },
   en: {
     pideCita: "Book an appointment",
@@ -98,6 +114,7 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     pistaSinTui: "No TUI? Pinch",
     mantenPrimerHueco: "Hold your fist: first free slot",
     semanaLlena: "No free slots this week",
+    huecoYaNoLibre: "That time is no longer free: the appointment was not saved. Pick another one",
     ventanillaAbierta: "Open",
     ventanillaCerrada: "Closed",
     horario: (apertura, cierre) => `${apertura}–${cierre}`,
@@ -133,6 +150,13 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     noSabesCual: "Not sure which one?",
     asistenteSubtitulo: "A few yes/no questions will tell you",
     qrTramiteAyuda: "Scan it with your phone to do it on the e-office",
+    respuestaSi: "Yes",
+    respuestaNo: "No",
+    pistaSi: "Swipe right: yes",
+    pistaNo: "Swipe left: no",
+    pistaDeshacer: "Both hands left: undo",
+    deshacer: "Undo",
+    salirAsistente: "See all",
   },
 };
 
