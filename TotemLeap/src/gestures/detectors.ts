@@ -349,59 +349,72 @@ export class TwoHandSwipeDetector {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DETECTOR DE ADIÓS ×3  ("Wave goodbye" = volver al menú principal)
+// DETECTOR DE ADIÓS ×4  ("Wave goodbye" = volver al menú principal)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
-- Detector con estado para el gesto "Adiós (3 veces)" de vuelta al menú principal.
-- Rastrea oscilaciones laterales rápidas en el eje X con la mano abierta.
-- Secuencia: un primer barrido lateral arma el detector; cada cambio de sentido
-- válido suma 1/3 -> 2/3 -> 3/3 y dispara la acción de retorno.
+ * Detector con estado para el gesto "Adiós" de vuelta al menú principal.
+ * Exige sacudidas laterales rápidas y repetidas (2 idas y vueltas completas)
+ * en un intervalo corto, evitando disparos al desplazar el cursor por la pantalla.
  */
 export class WaveGoodbyeDetector {
   private lastDirection: -1 | 0 | 1 = 0;
   private anchorX: number | null = null;
+  private sequenceStartTime = 0;
   private lastSwingTime = 0;
   private reversals = 0;
   private cooldownUntil = 0;
 
-  private readonly requiredWaves = 3;
-  private readonly minVelocityX = 230; // Velocidad horizontal mínima (mm/s)
-  private readonly minTravelMm = 36; // Recorrido mínimo entre cambios de sentido (mm)
-  private readonly maxPauseMs = 800; // Pausa máxima permitida entre sacudidas (ms)
+  private readonly requiredWaves = 4; // 4 cambios de sentido (2 idas y vueltas completas)
+  private readonly minVelocityX = 420; // Velocidad horizontal mínima alta (mm/s) para ignorar desplazamientos normales
+  private readonly minTravelMm = 35; // Recorrido mínimo entre cambios de sentido (mm)
+  private readonly maxPauseMs = 380; // Tiempo máximo entre sacudidas consecutivas (ms)
+  private readonly maxTotalDurationMs = 1200; // Duración máxima total de toda la secuencia (ms)
   private readonly maxGrabStrength = 0.55; // La mano debe permanecer abierta
   private readonly cooldownMs = 1500; // Tiempo de espera tras disparar el gesto
 
   /**
-- Procesa la posición y velocidad actual de la palma para detectar el saludo ×3.
+   * Procesa la posición y velocidad actual de la palma para detectar el saludo rápido.
    */
   update(
     palmPosition: [number, number, number],
     palmVelocity: [number, number, number],
     grabStrength: number,
     now: number,
+    handsCount = 1,
   ): { triggered: boolean; progress: number } {
+    // No activar si hay 0 o más de 1 mano en escena
+    if (handsCount !== 1) {
+      this.resetSequence();
+      return { triggered: false, progress: 0 };
+    }
+
     if (now < this.cooldownUntil) {
       return { triggered: false, progress: 0 };
     }
 
-    // Caduca la secuencia parcial si el usuario deja de mover la mano
-    if (this.lastSwingTime > 0 && now - this.lastSwingTime > this.maxPauseMs) {
+    // Caduca la secuencia si pasa demasiado tiempo desde el último giro o desde el inicio
+    if (
+      this.lastSwingTime > 0 &&
+      (now - this.lastSwingTime > this.maxPauseMs ||
+        now - this.sequenceStartTime > this.maxTotalDurationMs)
+    ) {
       this.resetSequence();
     }
 
-    // Ignorar si el usuario tiene el puño cerrado
+    // Ignorar si el usuario cierra el puño
     if (grabStrength > this.maxGrabStrength) {
-      return { triggered: false, progress: this.reversals };
+      this.resetSequence();
+      return { triggered: false, progress: 0 };
     }
 
     const [x] = palmPosition;
     const [vx, vy] = palmVelocity;
 
-    // Exigir movimiento predominantemente horizontal y suficientemente rápido
+    // Exigir movimiento rápido y claramente horizontal (durante el giro en el extremo vx pasa por 0 sin resetear)
     if (
       Math.abs(vx) < this.minVelocityX ||
-      Math.abs(vx) <= Math.abs(vy) * 1.05
+      Math.abs(vx) <= Math.abs(vy) * 1.4
     ) {
       return { triggered: false, progress: this.reversals };
     }
@@ -411,6 +424,7 @@ export class WaveGoodbyeDetector {
     if (this.lastDirection === 0) {
       this.lastDirection = dir;
       this.anchorX = x;
+      this.sequenceStartTime = now;
       this.lastSwingTime = now;
       return { triggered: false, progress: 0 };
     }
@@ -449,6 +463,7 @@ export class WaveGoodbyeDetector {
   resetSequence(): void {
     this.lastDirection = 0;
     this.anchorX = null;
+    this.sequenceStartTime = 0;
     this.lastSwingTime = 0;
     this.reversals = 0;
   }
