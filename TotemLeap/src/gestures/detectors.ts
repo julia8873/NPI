@@ -5,8 +5,8 @@ export interface ScreenPoint {
 }
 
 /**
- * Convierte las coordenadas 3D en milímetros de Leap Motion a píxeles 2D de pantalla
- * y aplica un filtro paso bajo exponencial para eliminar el micro-temblor de la mano.
+- Convierte las coordenadas 3D en milímetros de Leap Motion a píxeles 2D de pantalla
+- y aplica un filtro paso bajo exponencial para eliminar el micro-temblor de la mano.
  */
 export function mapLeapToScreen(
   palmPosition: [number, number, number],
@@ -35,10 +35,10 @@ export function mapLeapToScreen(
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para el gesto de selección "Cerrar puño".
- * Exige que la mano se abra por debajo de `releaseThreshold` antes de volver
- * a cerrarse por encima de `triggerThreshold`, evitando múltiples activaciones
- * mientras se mantiene el puño cerrado.
+- Detector con estado para el gesto de selección "Cerrar puño".
+- Exige que la mano se abra por debajo de `releaseThreshold` antes de volver
+- a cerrarse por encima de `triggerThreshold`, evitando múltiples activaciones
+- mientras se mantiene el puño cerrado.
  */
 export class FistDetector {
   private armed = true;
@@ -48,7 +48,7 @@ export class FistDetector {
   private readonly cooldownMs: number;
 
   constructor(
-    triggerThreshold = 0.90,
+    triggerThreshold = 0.9,
     releaseThreshold = 0.45,
     cooldownMs = 700,
   ) {
@@ -58,9 +58,9 @@ export class FistDetector {
   }
 
   /**
-   * Evalúa un nuevo valor de `grabStrength` en el instante `now` (ms).
-   * Devuelve si se acaba de disparar el gesto, el progreso normalizado (0..1)
-   * y si el puño está cerrado actualmente.
+- Evalúa un nuevo valor de `grabStrength` en el instante `now` (ms).
+- Devuelve si se acaba de disparar el gesto, el progreso normalizado (0..1)
+- y si el puño está cerrado actualmente.
    */
   update(
     grabStrength: number,
@@ -90,7 +90,11 @@ export class FistDetector {
       triggered = true;
     }
 
-    return { triggered, progress, isClosed: grabStrength >= this.triggerThreshold };
+    return {
+      triggered,
+      progress,
+      isClosed: grabStrength >= this.triggerThreshold,
+    };
   }
 
   /** Rearma el detector (por ejemplo, cuando deja de detectarse la mano). */
@@ -100,45 +104,88 @@ export class FistDetector {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DETECTOR DE PELLIZCO  ("Pellizcar" = índice + pulgar juntos)
+// DETECTOR DE PELLIZCO  ("Pellizcar" = índice + pulgar juntos, resto abiertos)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para el gesto "Pellizco" (pinchStrength).
- * Funciona igual que FistDetector pero sobre el valor `pinchStrength` del frame.
+- Detector con estado para el gesto "Pellizco" (pinchStrength) anti-falsos positivos con puño.
  *
- * Actualmente no está conectado a ninguna acción predeterminada.
- * Los compañeros de equipo pueden usarlo a través del hook `usePinch()`.
+- Para evitar confundirlo con cerrar el puño exige:
+- 1. `grabStrength` bajo (el resto de los dedos permanecen extendidos).
+- 2. Diferencia clara entre `pinchStrength` y `grabStrength` (pinza limpia, no cierre global).
+- 3. Mantener la pinza estable durante `minHoldMs` (filtra el paso rápido al cerrar el puño).
+- 4. Bloqueo temporal tras detectar un cierre de puño (evita disparos al volver a abrir la mano).
+- 5. Opcionalmente, si se pasa `extendedFingers` ([pulgar, índice, corazón, anular, meñique]),
+-    verifica explícitamente que corazón, anular y meñique estén extendidos.
  */
 export class PinchDetector {
   private armed = true;
   private cooldownUntil = 0;
+  private pinchStartTime: number | null = null;
+
   private readonly triggerThreshold: number;
   private readonly releaseThreshold: number;
   private readonly cooldownMs: number;
+  private readonly maxGrabStrength: number;
+  private readonly minPinchOverGrab: number;
+  private readonly minHoldMs: number;
+  private readonly fistBlockCooldownMs: number;
 
   constructor(
-    triggerThreshold = 0.70,
+    triggerThreshold = 0.78,
     releaseThreshold = 0.42,
-    cooldownMs = 550,
+    cooldownMs = 600,
+    maxGrabStrength = 0.5,
+    minPinchOverGrab = 0.25,
+    minHoldMs = 120,
+    fistBlockCooldownMs = 450,
   ) {
     this.triggerThreshold = triggerThreshold;
     this.releaseThreshold = releaseThreshold;
     this.cooldownMs = cooldownMs;
+    this.maxGrabStrength = maxGrabStrength;
+    this.minPinchOverGrab = minPinchOverGrab;
+    this.minHoldMs = minHoldMs;
+    this.fistBlockCooldownMs = fistBlockCooldownMs;
   }
 
   /**
-   * Evalúa un nuevo valor de `pinchStrength` en el instante `now` (ms).
-   * Devuelve si se acaba de disparar el gesto, el progreso normalizado (0..1)
-   * y si el pellizco está activo actualmente.
+- Evalúa un nuevo valor de `pinchStrength` en el instante `now` (ms).
+- Devuelve si se acaba de disparar el gesto, el progreso normalizado (0..1)
+- y si el pellizco está activo actualmente.
    */
   update(
     pinchStrength: number,
     now: number,
     grabStrength = 0,
+    extendedFingers?: boolean[],
   ): { triggered: boolean; progress: number; isPinching: boolean } {
-    // Solo bloquea si es un puño completamente cerrado
-    if (grabStrength > 0.94) {
+    // 1. Si el usuario está cerrando el puño, desarmamos y bloqueamos brevemente
+    //    para que al abrir el puño después no salte un pellizco por accidente.
+    if (grabStrength >= 0.65) {
+      this.armed = false;
+      this.pinchStartTime = null;
+      this.cooldownUntil = Math.max(
+        this.cooldownUntil,
+        now + this.fistBlockCooldownMs,
+      );
+      return { triggered: false, progress: 0, isPinching: false };
+    }
+
+    // 2. Si se proporciona el estado de los dedos [0..4], exigir corazón (2),
+    //    anular (3) y meñique (4) extendidos.
+    if (extendedFingers && extendedFingers.length >= 5) {
+      const otherFingersExtended =
+        extendedFingers[2] && extendedFingers[3] && extendedFingers[4];
+      if (!otherFingersExtended) {
+        this.pinchStartTime = null;
+        return { triggered: false, progress: 0, isPinching: false };
+      }
+    }
+
+    // 3. Si los otros dedos están medio cerrados (`grabStrength` > 0.50), cancelar pinza
+    if (grabStrength > this.maxGrabStrength) {
+      this.pinchStartTime = null;
       return { triggered: false, progress: 0, isPinching: false };
     }
 
@@ -151,27 +198,44 @@ export class PinchDetector {
       ),
     );
 
+    // Solo rearmar cuando el pellizco se ha soltado y la mano está abierta
     if (pinchStrength < this.releaseThreshold) {
       this.armed = true;
+      this.pinchStartTime = null;
+    }
+
+    // Pinza limpia: pinch alto y claramente superior al cierre general de la mano
+    const isCleanPinch =
+      pinchStrength >= this.triggerThreshold &&
+      pinchStrength - grabStrength >= this.minPinchOverGrab;
+
+    if (!isCleanPinch) {
+      this.pinchStartTime = null;
+      return { triggered: false, progress, isPinching: false };
     }
 
     let triggered = false;
-    if (
-      this.armed &&
-      pinchStrength >= this.triggerThreshold &&
-      now >= this.cooldownUntil
-    ) {
-      this.armed = false;
-      this.cooldownUntil = now + this.cooldownMs;
-      triggered = true;
+    if (this.armed && now >= this.cooldownUntil) {
+      if (this.pinchStartTime === null) {
+        this.pinchStartTime = now;
+      }
+
+      // Exigir mantener la pinza limpia durante `minHoldMs` antes de disparar
+      if (now - this.pinchStartTime >= this.minHoldMs) {
+        this.armed = false;
+        this.pinchStartTime = null;
+        this.cooldownUntil = now + this.cooldownMs;
+        triggered = true;
+      }
     }
 
-    return { triggered, progress, isPinching: pinchStrength >= this.triggerThreshold };
+    return { triggered, progress, isPinching: isCleanPinch };
   }
 
   /** Rearma el detector (por ejemplo, cuando deja de detectarse la mano). */
   reset(): void {
     this.armed = true;
+    this.pinchStartTime = null;
   }
 }
 
@@ -187,27 +251,27 @@ import type {
 } from "./types";
 
 /**
- * Detector con estado para el gesto de navegación "Barrido con dos manos".
- * Exige que ambas manos estén presentes y se desplacen en la misma dirección
- * horizontal con suficiente velocidad y con las manos abiertas.
+- Detector con estado para el gesto de navegación "Barrido con dos manos".
+- Exige que ambas manos estén presentes y se desplacen en la misma dirección
+- horizontal con suficiente velocidad y con las manos abiertas.
  *
- * - Ambas manos hacia la izquierda  → `direction = "left"`  (retroceder página)
- * - Ambas manos hacia la derecha   → `direction = "right"` (avanzar página)
+- - Ambas manos hacia la izquierda  → `direction = "left"`  (retroceder página)
+- - Ambas manos hacia la derecha   → `direction = "right"` (avanzar página)
  */
 export class TwoHandSwipeDetector {
   private cooldownUntil = 0;
   private gestureStartTime: number | null = null;
   private gestureDirection: SwipeDirection | null = null;
 
-  private readonly minVelocityX = 220;    // Velocidad horizontal mínima de cada mano (mm/s)
+  private readonly minVelocityX = 220; // Velocidad horizontal mínima de cada mano (mm/s)
   private readonly maxGrabStrength = 0.5; // Ambas manos deben estar abiertas
-  private readonly minDurationMs = 60;    // Duración mínima del barrido (ms)
-  private readonly maxDurationMs = 600;   // Duración máxima antes de cancelar
-  private readonly cooldownMs = 1200;     // Tiempo de espera tras disparar el gesto
+  private readonly minDurationMs = 60; // Duración mínima del barrido (ms)
+  private readonly maxDurationMs = 600; // Duración máxima antes de cancelar
+  private readonly cooldownMs = 1200; // Tiempo de espera tras disparar el gesto
 
   /**
-   * Evalúa las dos manos del frame actual.
-   * Solo se llama cuando el frame contiene exactamente 2 manos.
+- Evalúa las dos manos del frame actual.
+- Solo se llama cuando el frame contiene exactamente 2 manos.
    */
   update(
     hand1: LeapHand,
@@ -247,7 +311,10 @@ export class TwoHandSwipeDetector {
 
     const currentDir = dir1;
 
-    if (this.gestureStartTime === null || this.gestureDirection !== currentDir) {
+    if (
+      this.gestureStartTime === null ||
+      this.gestureDirection !== currentDir
+    ) {
       // Inicio de un nuevo barrido en esta dirección
       this.gestureStartTime = now;
       this.gestureDirection = currentDir;
@@ -282,57 +349,73 @@ export class TwoHandSwipeDetector {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DETECTOR DE ADIÓS ×3  ("Wave goodbye" = volver al menú principal)
+// DETECTOR DE ADIÓS ×4  ("Wave goodbye" = volver al menú principal)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para el gesto "Adiós (3 veces)" de vuelta al menú principal.
- * Rastrea oscilaciones laterales rápidas en el eje X con la mano abierta.
- * Secuencia: un primer barrido lateral arma el detector; cada cambio de sentido
- * válido suma 1/3 -> 2/3 -> 3/3 y dispara la acción de retorno.
+ * Detector con estado para el gesto "Adiós" de vuelta al menú principal.
+ * Exige sacudidas laterales rápidas y repetidas (2 idas y vueltas completas)
+ * en un intervalo corto, evitando disparos al desplazar el cursor por la pantalla.
  */
 export class WaveGoodbyeDetector {
   private lastDirection: -1 | 0 | 1 = 0;
   private anchorX: number | null = null;
+  private sequenceStartTime = 0;
   private lastSwingTime = 0;
   private reversals = 0;
   private cooldownUntil = 0;
 
-  private readonly requiredWaves = 3;
-  private readonly minVelocityX = 230; // Velocidad horizontal mínima (mm/s)
-  private readonly minTravelMm = 36;   // Recorrido mínimo entre cambios de sentido (mm)
-  private readonly maxPauseMs = 800;   // Pausa máxima permitida entre sacudidas (ms)
+  private readonly requiredWaves = 4; // 4 cambios de sentido (2 idas y vueltas completas)
+  private readonly minVelocityX = 420; // Velocidad horizontal mínima alta (mm/s) para ignorar desplazamientos normales
+  private readonly minTravelMm = 35; // Recorrido mínimo entre cambios de sentido (mm)
+  private readonly maxPauseMs = 380; // Tiempo máximo entre sacudidas consecutivas (ms)
+  private readonly maxTotalDurationMs = 1200; // Duración máxima total de toda la secuencia (ms)
   private readonly maxGrabStrength = 0.55; // La mano debe permanecer abierta
-  private readonly cooldownMs = 1500;  // Tiempo de espera tras disparar el gesto
+  private readonly cooldownMs = 1500; // Tiempo de espera tras disparar el gesto
 
   /**
-   * Procesa la posición y velocidad actual de la palma para detectar el saludo ×3.
+   * Procesa la posición y velocidad actual de la palma para detectar el saludo rápido.
    */
   update(
     palmPosition: [number, number, number],
     palmVelocity: [number, number, number],
     grabStrength: number,
     now: number,
+    handsCount = 1,
   ): { triggered: boolean; progress: number } {
+    // No activar si hay 0 o más de 1 mano en escena
+    if (handsCount !== 1) {
+      this.resetSequence();
+      return { triggered: false, progress: 0 };
+    }
+
     if (now < this.cooldownUntil) {
       return { triggered: false, progress: 0 };
     }
 
-    // Caduca la secuencia parcial si el usuario deja de mover la mano
-    if (this.lastSwingTime > 0 && now - this.lastSwingTime > this.maxPauseMs) {
+    // Caduca la secuencia si pasa demasiado tiempo desde el último giro o desde el inicio
+    if (
+      this.lastSwingTime > 0 &&
+      (now - this.lastSwingTime > this.maxPauseMs ||
+        now - this.sequenceStartTime > this.maxTotalDurationMs)
+    ) {
       this.resetSequence();
     }
 
-    // Ignorar si el usuario tiene el puño cerrado
+    // Ignorar si el usuario cierra el puño
     if (grabStrength > this.maxGrabStrength) {
-      return { triggered: false, progress: this.reversals };
+      this.resetSequence();
+      return { triggered: false, progress: 0 };
     }
 
     const [x] = palmPosition;
     const [vx, vy] = palmVelocity;
 
-    // Exigir movimiento predominantemente horizontal y suficientemente rápido
-    if (Math.abs(vx) < this.minVelocityX || Math.abs(vx) <= Math.abs(vy) * 1.05) {
+    // Exigir movimiento rápido y claramente horizontal (durante el giro en el extremo vx pasa por 0 sin resetear)
+    if (
+      Math.abs(vx) < this.minVelocityX ||
+      Math.abs(vx) <= Math.abs(vy) * 1.4
+    ) {
       return { triggered: false, progress: this.reversals };
     }
 
@@ -341,6 +424,7 @@ export class WaveGoodbyeDetector {
     if (this.lastDirection === 0) {
       this.lastDirection = dir;
       this.anchorX = x;
+      this.sequenceStartTime = now;
       this.lastSwingTime = now;
       return { triggered: false, progress: 0 };
     }
@@ -379,6 +463,7 @@ export class WaveGoodbyeDetector {
   resetSequence(): void {
     this.lastDirection = 0;
     this.anchorX = null;
+    this.sequenceStartTime = 0;
     this.lastSwingTime = 0;
     this.reversals = 0;
   }
@@ -537,13 +622,27 @@ export class VerticalSwipeDetector {
   private readonly minDurationMs = 40;
   private readonly maxDurationMs = 550;
   private readonly cooldownMs = 950;
+  private readonly multiHandBlockCooldownMs = 400;
 
   update(
     palmVelocity: [number, number, number],
     grabStrength: number,
     palmUp: boolean,
     now: number,
+    handsCount = 1,
   ): { triggered: boolean; direction: VerticalSwipeDirection | null } {
+    // Impedir activación si Leap no detecta exactamente 1 mano
+    if (handsCount !== 1) {
+      this.reset();
+      if (handsCount >= 2) {
+        this.cooldownUntil = Math.max(
+          this.cooldownUntil,
+          now + this.multiHandBlockCooldownMs,
+        );
+      }
+      return { triggered: false, direction: null };
+    }
+
     if (now < this.cooldownUntil) {
       return { triggered: false, direction: null };
     }
@@ -599,8 +698,10 @@ export class VerticalSwipeDetector {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para swipe horizontal con una palma abierta (eje X).
- * Exige mano abierta y velocidad horizontal claramente dominante frente a la vertical.
+- Detector con estado para swipe horizontal con una palma abierta (eje X).
+- Exige exactamente una mano detectada, mano abierta y velocidad horizontal
+- claramente dominante frente a la vertical. Si Leap detecta 2 o más manos,
+- se cancela y bloquea brevemente para no competir con `TwoHandSwipeDetector`.
  */
 export class HorizontalSwipeDetector {
   private cooldownUntil = 0;
@@ -612,12 +713,26 @@ export class HorizontalSwipeDetector {
   private readonly minDurationMs = 60;
   private readonly maxDurationMs = 550;
   private readonly cooldownMs = 850;
+  private readonly multiHandBlockCooldownMs = 400;
 
   update(
     palmVelocity: [number, number, number],
     grabStrength: number,
     now: number,
+    handsCount = 1,
   ): { triggered: boolean; direction: SwipeDirection | null } {
+    // Impedir activación si Leap no detecta exactamente 1 mano
+    if (handsCount !== 1) {
+      this.reset();
+      if (handsCount >= 2) {
+        this.cooldownUntil = Math.max(
+          this.cooldownUntil,
+          now + this.multiHandBlockCooldownMs,
+        );
+      }
+      return { triggered: false, direction: null };
+    }
+
     if (now < this.cooldownUntil) {
       return { triggered: false, direction: null };
     }

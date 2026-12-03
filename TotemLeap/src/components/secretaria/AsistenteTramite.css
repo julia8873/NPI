@@ -1,0 +1,91 @@
+.secre-asistente {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.2vh, 12px);
+}
+
+.secre-asistente-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.secre-asistente-cabecera h3 {
+  margin: 0 auto 0 0;
+  color: var(--accent-color);
+  font-size: calc(clamp(1.15rem, 2.2vh, 1.4rem) * var(--font-scale));
+  font-weight: 800;
+}
+
+/* No · pregunta · Sí: cada respuesta en el lado hacia el que se desliza la mano */
+.secre-asistente-zona {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: stretch;
+  gap: clamp(10px, 1.6vw, 18px);
+  overflow: hidden;
+}
+
+.secre-asistente-pregunta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2vh, 22px);
+  border-radius: 20px;
+  border: 2px solid var(--border-color);
+  background: #fff;
+  color: #0f172a;
+  text-align: center;
+  font-size: calc(clamp(1.3rem, 2.8vh, 1.9rem) * var(--font-scale));
+  font-weight: 800;
+  line-height: 1.2;
+  animation: secre-pregunta-entra 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.secre-asistente-pregunta.sale-si { animation: secre-pregunta-sale-derecha 0.32s ease-in forwards; }
+.secre-asistente-pregunta.sale-no { animation: secre-pregunta-sale-izquierda 0.32s ease-in forwards; }
+
+@keyframes secre-pregunta-entra {
+  from { opacity: 0; transform: scale(0.92); }
+}
+
+@keyframes secre-pregunta-sale-derecha {
+  to { opacity: 0; transform: translateX(120%) rotate(12deg); }
+}
+
+@keyframes secre-pregunta-sale-izquierda {
+  to { opacity: 0; transform: translateX(-120%) rotate(-12deg); }
+}
+
+/* Respuestas: el texto dice cuál es; el color solo lo refuerza */
+.secre-asistente-respuesta {
+  min-width: clamp(4.5rem, 9vw, 6.5rem);
+  padding: 0 1rem;
+  border-radius: 20px;
+  border: 2px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.92);
+  font-size: calc(clamp(1.05rem, 2.1vh, 1.35rem) * var(--font-scale));
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.secre-asistente-respuesta.is-si { color: #166534; }
+.secre-asistente-respuesta.is-no { color: #9f1239; }
+
+.secre-asistente-respuesta.is-hovered,
+.secre-asistente-respuesta:hover {
+  transform: scale(1.05);
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.secre-asistente-pistas {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}

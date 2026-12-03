@@ -4,8 +4,9 @@ import { useTwoHandSwipe } from "../../gestures/hooks";
 /**
  * Pantallas internas de una sección como una pila: `abrir` entra un nivel y
  * "dos manos ←" (o `volver`) sale uno. En la vista inicial no hace nada.
+ * Con `activo` a false (p. ej. mientras está oculta) no escucha el gesto.
  */
-export function usePilaVistas<V>(inicial: V) {
+export function usePilaVistas<V>(inicial: V, activo = true) {
   const [pila, setPila] = useState<V[]>([inicial]);
 
   const abrir = useCallback((vista: V) => setPila((p) => [...p, vista]), []);
@@ -15,7 +16,7 @@ export function usePilaVistas<V>(inicial: V) {
 
   useTwoHandSwipe((direccion) => {
     if (direccion === "left") volver();
-  });
+  }, activo);
 
   return { vista: pila[pila.length - 1], abrir, volver, reiniciar, enInicio: pila.length === 1 };
 }

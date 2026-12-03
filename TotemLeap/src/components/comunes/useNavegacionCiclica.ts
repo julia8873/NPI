@@ -22,9 +22,18 @@ export function useNavegacionCiclica(total: number) {
     [total],
   );
 
+  /** Salta directo a una ficha (p. ej. la que recomienda un asistente); entra como "siguiente". */
+  const irA = useCallback(
+    (destino: number) => {
+      if (destino < 0 || destino >= total) return;
+      setEstado((e) => ({ indice: destino, sentido: "siguiente", paso: e.paso + 1 }));
+    },
+    [total],
+  );
+
   // Si la lista encoge (p. ej. al cambiar de filtro) el índice no puede quedarse fuera
   const indice = Math.min(estado.indice, Math.max(total - 1, 0));
-  return { indice, sentido: estado.sentido, paso: estado.paso, mover };
+  return { indice, sentido: estado.sentido, paso: estado.paso, mover, irA };
 }
 
 /** Lo que devuelve `useNavegacionCiclica`, para pasarlo a `Carrusel`. */
