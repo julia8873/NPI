@@ -5,8 +5,8 @@ export interface ScreenPoint {
 }
 
 /**
- * Convierte las coordenadas 3D en milímetros de Leap Motion a píxeles 2D de pantalla
- * y aplica un filtro paso bajo exponencial para eliminar el micro-temblor de la mano.
+- Convierte las coordenadas 3D en milímetros de Leap Motion a píxeles 2D de pantalla
+- y aplica un filtro paso bajo exponencial para eliminar el micro-temblor de la mano.
  */
 export function mapLeapToScreen(
   palmPosition: [number, number, number],
@@ -35,10 +35,10 @@ export function mapLeapToScreen(
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para el gesto de selección "Cerrar puño".
- * Exige que la mano se abra por debajo de `releaseThreshold` antes de volver
- * a cerrarse por encima de `triggerThreshold`, evitando múltiples activaciones
- * mientras se mantiene el puño cerrado.
+- Detector con estado para el gesto de selección "Cerrar puño".
+- Exige que la mano se abra por debajo de `releaseThreshold` antes de volver
+- a cerrarse por encima de `triggerThreshold`, evitando múltiples activaciones
+- mientras se mantiene el puño cerrado.
  */
 export class FistDetector {
   private armed = true;
@@ -58,9 +58,9 @@ export class FistDetector {
   }
 
   /**
-   * Evalúa un nuevo valor de `grabStrength` en el instante `now` (ms).
-   * Devuelve si se acaba de disparar el gesto, el progreso normalizado (0..1)
-   * y si el puño está cerrado actualmente.
+- Evalúa un nuevo valor de `grabStrength` en el instante `now` (ms).
+- Devuelve si se acaba de disparar el gesto, el progreso normalizado (0..1)
+- y si el puño está cerrado actualmente.
    */
   update(
     grabStrength: number,
@@ -108,15 +108,15 @@ export class FistDetector {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para el gesto "Pellizco" (pinchStrength) anti-falsos positivos con puño.
+- Detector con estado para el gesto "Pellizco" (pinchStrength) anti-falsos positivos con puño.
  *
- * Para evitar confundirlo con cerrar el puño exige:
- * 1. `grabStrength` bajo (el resto de los dedos permanecen extendidos).
- * 2. Diferencia clara entre `pinchStrength` y `grabStrength` (pinza limpia, no cierre global).
- * 3. Mantener la pinza estable durante `minHoldMs` (filtra el paso rápido al cerrar el puño).
- * 4. Bloqueo temporal tras detectar un cierre de puño (evita disparos al volver a abrir la mano).
- * 5. Opcionalmente, si se pasa `extendedFingers` ([pulgar, índice, corazón, anular, meñique]),
- *    verifica explícitamente que corazón, anular y meñique estén extendidos.
+- Para evitar confundirlo con cerrar el puño exige:
+- 1. `grabStrength` bajo (el resto de los dedos permanecen extendidos).
+- 2. Diferencia clara entre `pinchStrength` y `grabStrength` (pinza limpia, no cierre global).
+- 3. Mantener la pinza estable durante `minHoldMs` (filtra el paso rápido al cerrar el puño).
+- 4. Bloqueo temporal tras detectar un cierre de puño (evita disparos al volver a abrir la mano).
+- 5. Opcionalmente, si se pasa `extendedFingers` ([pulgar, índice, corazón, anular, meñique]),
+-    verifica explícitamente que corazón, anular y meñique estén extendidos.
  */
 export class PinchDetector {
   private armed = true;
@@ -150,9 +150,9 @@ export class PinchDetector {
   }
 
   /**
-   * Evalúa un nuevo valor de `pinchStrength` en el instante `now` (ms).
-   * Devuelve si se acaba de disparar el gesto, el progreso normalizado (0..1)
-   * y si el pellizco está activo actualmente.
+- Evalúa un nuevo valor de `pinchStrength` en el instante `now` (ms).
+- Devuelve si se acaba de disparar el gesto, el progreso normalizado (0..1)
+- y si el pellizco está activo actualmente.
    */
   update(
     pinchStrength: number,
@@ -251,12 +251,12 @@ import type {
 } from "./types";
 
 /**
- * Detector con estado para el gesto de navegación "Barrido con dos manos".
- * Exige que ambas manos estén presentes y se desplacen en la misma dirección
- * horizontal con suficiente velocidad y con las manos abiertas.
+- Detector con estado para el gesto de navegación "Barrido con dos manos".
+- Exige que ambas manos estén presentes y se desplacen en la misma dirección
+- horizontal con suficiente velocidad y con las manos abiertas.
  *
- * - Ambas manos hacia la izquierda  → `direction = "left"`  (retroceder página)
- * - Ambas manos hacia la derecha   → `direction = "right"` (avanzar página)
+- - Ambas manos hacia la izquierda  → `direction = "left"`  (retroceder página)
+- - Ambas manos hacia la derecha   → `direction = "right"` (avanzar página)
  */
 export class TwoHandSwipeDetector {
   private cooldownUntil = 0;
@@ -270,8 +270,8 @@ export class TwoHandSwipeDetector {
   private readonly cooldownMs = 1200; // Tiempo de espera tras disparar el gesto
 
   /**
-   * Evalúa las dos manos del frame actual.
-   * Solo se llama cuando el frame contiene exactamente 2 manos.
+- Evalúa las dos manos del frame actual.
+- Solo se llama cuando el frame contiene exactamente 2 manos.
    */
   update(
     hand1: LeapHand,
@@ -353,10 +353,10 @@ export class TwoHandSwipeDetector {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para el gesto "Adiós (3 veces)" de vuelta al menú principal.
- * Rastrea oscilaciones laterales rápidas en el eje X con la mano abierta.
- * Secuencia: un primer barrido lateral arma el detector; cada cambio de sentido
- * válido suma 1/3 -> 2/3 -> 3/3 y dispara la acción de retorno.
+- Detector con estado para el gesto "Adiós (3 veces)" de vuelta al menú principal.
+- Rastrea oscilaciones laterales rápidas en el eje X con la mano abierta.
+- Secuencia: un primer barrido lateral arma el detector; cada cambio de sentido
+- válido suma 1/3 -> 2/3 -> 3/3 y dispara la acción de retorno.
  */
 export class WaveGoodbyeDetector {
   private lastDirection: -1 | 0 | 1 = 0;
@@ -373,7 +373,7 @@ export class WaveGoodbyeDetector {
   private readonly cooldownMs = 1500; // Tiempo de espera tras disparar el gesto
 
   /**
-   * Procesa la posición y velocidad actual de la palma para detectar el saludo ×3.
+- Procesa la posición y velocidad actual de la palma para detectar el saludo ×3.
    */
   update(
     palmPosition: [number, number, number],
@@ -459,9 +459,9 @@ export class WaveGoodbyeDetector {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para zoom con dos manos abiertas moviéndose en sentidos opuestos.
- * Al exigir ambas manos abiertas y velocidades opuestas, no se confunde ni con
- * el puño (1 mano cerrada) ni con el barrido lateral (ambas en el mismo sentido).
+- Detector con estado para zoom con dos manos abiertas moviéndose en sentidos opuestos.
+- Al exigir ambas manos abiertas y velocidades opuestas, no se confunde ni con
+- el puño (1 mano cerrada) ni con el barrido lateral (ambas en el mismo sentido).
  */
 export class TwoHandZoomDetector {
   private cooldownUntil = 0;
@@ -534,8 +534,10 @@ export class TwoHandZoomDetector {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para swipe vertical con la palma abierta (eje Y).
- * Exige mano abierta y velocidad vertical claramente dominante frente a la horizontal.
+- Detector con estado para swipe vertical con la palma abierta (eje Y).
+- Exige exactamente una mano detectada, mano abierta y velocidad vertical
+- claramente dominante frente a la horizontal. Si Leap detecta 2 o más manos,
+- se cancela y bloquea brevemente para evitar conflictos con gestos bimanuales.
  */
 export class VerticalSwipeDetector {
   private cooldownUntil = 0;
@@ -547,12 +549,26 @@ export class VerticalSwipeDetector {
   private readonly minDurationMs = 60;
   private readonly maxDurationMs = 550;
   private readonly cooldownMs = 950;
+  private readonly multiHandBlockCooldownMs = 400;
 
   update(
     palmVelocity: [number, number, number],
     grabStrength: number,
     now: number,
+    handsCount = 1,
   ): { triggered: boolean; direction: VerticalSwipeDirection | null } {
+    // Impedir activación si Leap no detecta exactamente 1 mano
+    if (handsCount !== 1) {
+      this.reset();
+      if (handsCount >= 2) {
+        this.cooldownUntil = Math.max(
+          this.cooldownUntil,
+          now + this.multiHandBlockCooldownMs,
+        );
+      }
+      return { triggered: false, direction: null };
+    }
+
     if (now < this.cooldownUntil) {
       return { triggered: false, direction: null };
     }
@@ -601,8 +617,10 @@ export class VerticalSwipeDetector {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para swipe horizontal con una palma abierta (eje X).
- * Exige mano abierta y velocidad horizontal claramente dominante frente a la vertical.
+- Detector con estado para swipe horizontal con una palma abierta (eje X).
+- Exige exactamente una mano detectada, mano abierta y velocidad horizontal
+- claramente dominante frente a la vertical. Si Leap detecta 2 o más manos,
+- se cancela y bloquea brevemente para no competir con `TwoHandSwipeDetector`.
  */
 export class HorizontalSwipeDetector {
   private cooldownUntil = 0;
@@ -614,12 +632,26 @@ export class HorizontalSwipeDetector {
   private readonly minDurationMs = 60;
   private readonly maxDurationMs = 550;
   private readonly cooldownMs = 850;
+  private readonly multiHandBlockCooldownMs = 400;
 
   update(
     palmVelocity: [number, number, number],
     grabStrength: number,
     now: number,
+    handsCount = 1,
   ): { triggered: boolean; direction: SwipeDirection | null } {
+    // Impedir activación si Leap no detecta exactamente 1 mano
+    if (handsCount !== 1) {
+      this.reset();
+      if (handsCount >= 2) {
+        this.cooldownUntil = Math.max(
+          this.cooldownUntil,
+          now + this.multiHandBlockCooldownMs,
+        );
+      }
+      return { triggered: false, direction: null };
+    }
+
     if (now < this.cooldownUntil) {
       return { triggered: false, direction: null };
     }
