@@ -6,6 +6,8 @@ export interface LeapHand {
   palmPosition: [number, number, number];
   /** Velocidad de la palma [vX, vY, vZ] en mm/s. */
   palmVelocity: [number, number, number];
+  /** Vector normal de la palma [nX, nY, nZ] (nY > 0 indica palma hacia arriba). */
+  palmNormal?: [number, number, number];
   /** Intensidad del gesto de pinza (0 = abierta, 1 = cerrada). */
   pinchStrength: number;
   /** Intensidad del gesto de puño (0 = mano abierta, 1 = puño cerrado). */
@@ -19,6 +21,10 @@ export interface LeapPointable {
   /** 0 = pulgar, 1 = índice, 2 = medio, 3 = anular, 4 = meñique. */
   type?: number;
   extended: boolean;
+  /** Posición de la punta del dedo [X, Y, Z] en milímetros. */
+  tipPosition?: [number, number, number];
+  /** Posición estabilizada de la punta del dedo [X, Y, Z] en milímetros. */
+  stabilizedTipPosition?: [number, number, number];
   /** Vector dirección unitario [dx, dy, dz]. */
   direction?: [number, number, number];
 }
@@ -37,6 +43,8 @@ export interface LeapTelemetry {
   pinch: number;
   grab: number;
   vx: number;
+  vy: number;
+  palmUp: boolean;
   indexHorizontal: boolean;
 }
 

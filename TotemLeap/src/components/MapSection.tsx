@@ -17,6 +17,7 @@ import {
 } from "../data/mapData";
 import {
   useGestureTarget,
+  useHorizontalSwipe,
   useLeap,
   useTwoHandZoom,
   useVerticalSwipe,
@@ -61,9 +62,8 @@ function GestureButton({
       data-gesture-id={id}
       aria-label={ariaLabel}
       aria-pressed={active}
-      className={`${className} ${active ? "is-active" : ""} ${
-        isHovered ? "is-hovered" : ""
-      }`.trim()}
+      className={`${className} ${active ? "is-active" : ""} ${isHovered ? "is-hovered" : ""
+        }`.trim()}
       onClick={onSelect}
     >
       {children}
@@ -97,9 +97,8 @@ function FloorMarkerPin({
       ref={ref}
       type="button"
       data-gesture-id={`map-pin-${marker.id}`}
-      className={`map-pin-btn ${selected ? "is-selected" : ""} ${
-        isHovered ? "is-hovered" : ""
-      }`}
+      className={`map-pin-btn ${selected ? "is-selected" : ""} ${isHovered ? "is-hovered" : ""
+        }`}
       style={{
         left: `${marker.xPct}%`,
         top: `${marker.yPct}%`,
@@ -165,7 +164,13 @@ function Building3DStage({
 
 export function MapSection({ onNavigateSection }: MapSectionProps) {
   const { language, t } = useAccessibility();
-  const { handsCount, telemetry, setMapGesturesOnly } = useLeap();
+  const {
+    handsCount,
+    telemetry,
+    floorSelectorLocked,
+    mapLocked,
+    setMapGesturesOnly,
+  } = useLeap();
   const ui = t.mapUi;
 
   // Empieza mostrando el edificio en 3D; al hacer puño pasa a "2d"
@@ -187,6 +192,16 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     null,
   );
   const [detailMarker, setDetailMarker] = useState<MapMarkerDef | null>(null);
+  const [qrExpanded, setQrExpanded] = useState(false);
+
+  useHorizontalSwipe(
+    (direction) => {
+      if (direction === "left") {
+        setQrExpanded(false);
+      }
+    },
+    viewMode === "2d",
+  );
   const [imgRatio, setImgRatio] = useState<number>(4 / 3);
   const [stageSize, setStageSize] = useState<{
     width: number;
@@ -258,9 +273,9 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     setPanOffset({ x: 0, y: 0 });
   }, []);
 
-  // Swipe vertical con la palma para cambiar de planta (solo en 2D)
+  // Swipe vertical con la palma para cambiar de planta (solo en 2D y dentro del selector de plantas)
   useVerticalSwipe((direction) => {
-    if (viewMode !== "2d") return;
+    if (viewMode !== "2d" || !floorSelectorLocked) return;
     setFloorId((prev) => {
       const idx = FLOORS.findIndex((f) => f.id === prev);
       if (idx === -1) return prev;
@@ -270,7 +285,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
           : Math.max(0, idx - 1);
       return FLOORS[nextIdx].id;
     });
-  }, viewMode === "2d");
+  }, viewMode === "2d" && floorSelectorLocked);
 
   // Zoom bimanual (solo en 2D)
   useTwoHandZoom((direction) => {
@@ -335,35 +350,9 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
   // MODO 2: Planos 2D por plantas
   return (
     <div className="map-section">
-      {/* Selector de las 7 plantas + botón para volver al 3D */}
-      <div
-        className="map-floors-bar"
-        role="tablist"
-        aria-label={currentFloor.nameEs}
-      >
-        <GestureButton
-          id="map-back-to-3d"
-          className="map-floor-chip"
-          onSelect={() => setViewMode("3d")}
-        >
-          {language === "es" ? "🏫 Edificio 3D" : "🏫 3D Building"}
-        </GestureButton>
-
-        {FLOORS.map((floor) => (
-          <GestureButton
-            key={floor.id}
-            id={`map-floor-${floor.id}`}
-            className="map-floor-chip"
-            active={floorId === floor.id}
-            onSelect={() => setFloorId(floor.id)}
-          >
-            {language === "es" ? floor.shortEs : floor.shortEn}
-          </GestureButton>
-        ))}
-      </div>
-
+      <div className="map-main-row">
       {/* Visor del plano 2D de la planta actual */}
-      <div className="map-plan-card">
+      <div className={`map-plan-card ${mapLocked ? "is-locked" : ""}`}>
         <div className="map-plan-badge">
           {language === "es" ? currentFloor.nameEs : currentFloor.nameEn}
           {floorMarkers.length === 0 ? ` · ${ui.noMarkersFloor}` : ""}
@@ -394,6 +383,14 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
             ariaLabel={ui.zoomReset}
           >
             {`${zoomLevel.toFixed(1)}×`}
+          </GestureButton>
+          <GestureButton
+            id="map-back-to-3d"
+            className="map-zoom-btn map-zoom-reset"
+            onSelect={() => setViewMode("3d")}
+            ariaLabel={language === "es" ? "Edificio 3D" : "3D Building"}
+          >
+            🏫 3D
           </GestureButton>
         </div>
 
@@ -447,6 +444,26 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
               />
             ))}
           </div>
+        </div>
+        </div>
+
+        {/* Selector vertical de plantas en el lateral derecho */}
+        <div
+          className={`map-floors-bar ${floorSelectorLocked ? "is-locked" : ""}`}
+          role="tablist"
+          aria-label={currentFloor.nameEs}
+        >
+          {[...FLOORS].reverse().map((floor) => (
+            <GestureButton
+              key={floor.id}
+              id={`map-floor-${floor.id}`}
+              className="map-floor-chip"
+              active={floorId === floor.id}
+              onSelect={() => setFloorId(floor.id)}
+            >
+              {language === "es" ? floor.shortEs : floor.shortEn}
+            </GestureButton>
+          ))}
         </div>
       </div>
 
@@ -531,11 +548,10 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
                       </div>
                     </div>
                     <div
-                      className={`map-office-status ${
-                        isProfessorInOfficeNow(detailMarker.officeInfo)
-                          ? "is-present"
-                          : "is-absent"
-                      }`}
+                      className={`map-office-status ${isProfessorInOfficeNow(detailMarker.officeInfo)
+                        ? "is-present"
+                        : "is-absent"
+                        }`}
                     >
                       {isProfessorInOfficeNow(detailMarker.officeInfo)
                         ? `🟢 ${ui.officeInNow}`
@@ -560,7 +576,12 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
                   )}
               </div>
 
-              <div className="map-qr-box" aria-label={ui.qrTitle}>
+              <GestureButton
+                id="map-qr-btn"
+                className="map-qr-box"
+                onSelect={() => setQrExpanded(true)}
+                ariaLabel={ui.qrTitle}
+              >
                 <div className="map-qr-frame">
                   <QrPatternSvg
                     seed={detailMarker.qrValue}
@@ -569,31 +590,68 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
                 </div>
                 <span className="map-qr-title">{ui.qrTitle}</span>
                 <span className="map-qr-sub">{ui.qrSubtitle}</span>
-              </div>
+              </GestureButton>
             </div>
           </div>
         ) : (
           <div className="map-quick-bar">
-            <span className="map-quick-title">{ui.quickDestinations}:</span>
-            <div className="map-quick-chips">
-              {MAP_MARKERS.map((marker) => (
-                <GestureButton
-                  key={marker.id}
-                  id={`map-quick-${marker.id}`}
-                  className="map-quick-chip"
-                  active={selectedMarker?.id === marker.id}
-                  onSelect={() => handleSelectMarker(marker)}
-                >
-                  <span>{marker.icon}</span>
-                  <span>
-                    {language === "es" ? marker.titleEs : marker.titleEn}
-                  </span>
-                </GestureButton>
-              ))}
-            </div>
+            <span className="map-quick-title">
+              {ui.quickDestinations} ·{" "}
+              {language === "es" ? currentFloor.nameEs : currentFloor.nameEn}
+            </span>
+            {floorMarkers.length > 0 ? (
+              <div className="map-quick-chips">
+                {floorMarkers.map((marker) => (
+                  <GestureButton
+                    key={marker.id}
+                    id={`map-quick-${marker.id}`}
+                    className="map-quick-chip"
+                    active={selectedMarker?.id === marker.id}
+                    onSelect={() => handleSelectMarker(marker)}
+                  >
+                    <span className="map-quick-chip-icon">{marker.icon}</span>
+                    <span>
+                      {language === "es" ? marker.titleEs : marker.titleEn}
+                    </span>
+                  </GestureButton>
+                ))}
+              </div>
+            ) : (
+              <div className="map-quick-empty">{ui.noMarkersFloor}</div>
+            )}
           </div>
         )}
       </div>
+
+      {qrExpanded && detailMarker && (
+        <div
+          className="map-qr-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={ui.qrTitle}
+        >
+          <div className="map-qr-modal">
+            <h3 className="map-qr-modal-title">
+              {detailMarker.icon}{" "}
+              {language === "es" ? detailMarker.titleEs : detailMarker.titleEn}
+            </h3>
+            <div className="map-qr-modal-frame">
+              <QrPatternSvg
+                seed={detailMarker.qrValue}
+                className="map-qr-svg"
+              />
+            </div>
+            <p className="map-qr-modal-sub">{ui.qrSubtitle}</p>
+            <GestureButton
+              id="map-qr-close"
+              className="map-cancel-btn"
+              onSelect={() => setQrExpanded(false)}
+            >
+              {ui.closeDetail}
+            </GestureButton>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

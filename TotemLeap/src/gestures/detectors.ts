@@ -389,9 +389,9 @@ export class WaveGoodbyeDetector {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Detector con estado para zoom con dos manos abiertas moviéndose en sentidos opuestos.
- * Al exigir ambas manos abiertas y velocidades opuestas, no se confunde ni con
- * el puño (1 mano cerrada) ni con el barrido lateral (ambas en el mismo sentido).
+ * Detector con estado para zoom con dos manos abiertas moviéndose en sentidos opuestos:
+ * - Zoom IN ("in"): manos un poco verticales con las palmas mirando hacia fuera (gesto de nadar) y separándose.
+ * - Zoom OUT ("out"): manos un poco verticales con las palmas mirándose entre sí y juntándose hacia dentro.
  */
 export class TwoHandZoomDetector {
   private cooldownUntil = 0;
@@ -427,10 +427,32 @@ export class TwoHandZoomDetector {
       return { triggered: false, direction: null };
     }
 
-    // Si (x1 - x2) y (vx1 - vx2) tienen el mismo signo, la distancia horizontal crece (separar = in)
+    // Ordenamos izquierda / derecha por palmPosition[0] para evaluar la normal de cada palma
+    const [leftHand, rightHand] =
+      hand1.palmPosition[0] <= hand2.palmPosition[0]
+        ? [hand1, hand2]
+        : [hand2, hand1];
+
+    const leftNx = leftHand.palmNormal?.[0] ?? 0;
+    const rightNx = rightHand.palmNormal?.[0] ?? 0;
+    const palmsFacingOut = leftNx < -0.2 && rightNx > 0.2;
+    const palmsFacingEachOther = leftNx > 0.2 && rightNx < -0.2;
+
+    // Si (x1 - x2) y (vx1 - vx2) tienen el mismo signo, la distancia horizontal crece (separar)
     const separating =
       (hand1.palmPosition[0] - hand2.palmPosition[0]) * (vx1 - vx2) > 0;
-    const currentDir: ZoomDirection = separating ? "in" : "out";
+
+    const currentDir: ZoomDirection | null =
+      palmsFacingOut && separating
+        ? "in"
+        : palmsFacingEachOther && !separating
+          ? "out"
+          : null;
+
+    if (currentDir === null) {
+      this.reset();
+      return { triggered: false, direction: null };
+    }
 
     if (this.startTime === null || this.direction !== currentDir) {
       this.startTime = now;
@@ -464,23 +486,62 @@ export class TwoHandZoomDetector {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Determina si la palma está mirando hacia arriba usando `palmNormal` y la posición
+ * lateral del pulgar respecto a la palma:
+ * - Mano derecha: palma abajo -> pulgar a la izquierda (dx < 0); palma arriba -> pulgar a la derecha (dx > 0).
+ * - Mano izquierda: palma abajo -> pulgar a la derecha (dx > 0); palma arriba -> pulgar a la izquierda (dx < 0).
+ * Por defecto devuelve `false` (mano horizontal / palma hacia abajo).
+ */
+export function isPalmFacingUp(
+  hand: {
+    type: "left" | "right";
+    palmPosition: [number, number, number];
+    palmNormal?: [number, number, number];
+  },
+  pointables: ReadonlyArray<{
+    type?: number;
+    tipPosition?: [number, number, number];
+    stabilizedTipPosition?: [number, number, number];
+  }>,
+): boolean {
+  const thumb = pointables.find(
+    (p) => p.type === 0 && (p.tipPosition || p.stabilizedTipPosition),
+  );
+  const thumbPos = thumb?.tipPosition ?? thumb?.stabilizedTipPosition;
+  if (thumbPos) {
+    const dx = thumbPos[0] - hand.palmPosition[0];
+    if (Math.abs(dx) >= 8) {
+      return hand.type === "right" ? dx > 0 : dx < 0;
+    }
+  }
+
+  if (hand.palmNormal) {
+    return hand.palmNormal[1] > 0.15;
+  }
+
+  return false;
+}
+
+/**
  * Detector con estado para swipe vertical con la palma abierta (eje Y).
- * Exige mano abierta y velocidad vertical claramente dominante frente a la horizontal.
+ * - Subir ("up"): mano horizontal (palma hacia abajo) + movimiento hacia arriba.
+ * - Bajar ("down"): palma mirando hacia arriba + movimiento hacia abajo.
  */
 export class VerticalSwipeDetector {
   private cooldownUntil = 0;
   private startTime: number | null = null;
   private direction: VerticalSwipeDirection | null = null;
 
-  private readonly minVelocityY = 220;
+  private readonly minVelocityY = 140;
   private readonly maxGrabStrength = 0.55;
-  private readonly minDurationMs = 60;
+  private readonly minDurationMs = 40;
   private readonly maxDurationMs = 550;
   private readonly cooldownMs = 950;
 
   update(
     palmVelocity: [number, number, number],
     grabStrength: number,
+    palmUp: boolean,
     now: number,
   ): { triggered: boolean; direction: VerticalSwipeDirection | null } {
     if (now < this.cooldownUntil) {
@@ -489,7 +550,7 @@ export class VerticalSwipeDetector {
 
     const [vx, vy] = palmVelocity;
     const verticalDominant =
-      Math.abs(vy) >= this.minVelocityY && Math.abs(vy) > Math.abs(vx) * 1.25;
+      Math.abs(vy) >= this.minVelocityY && Math.abs(vy) > Math.abs(vx) * 1.15;
     const openHand = grabStrength <= this.maxGrabStrength;
 
     if (!verticalDominant || !openHand) {
@@ -497,7 +558,14 @@ export class VerticalSwipeDetector {
       return { triggered: false, direction: null };
     }
 
-    const currentDir: VerticalSwipeDirection = vy > 0 ? "up" : "down";
+    // Palma hacia abajo (!palmUp): solo subir; palma hacia arriba (palmUp): solo bajar.
+    const currentDir: VerticalSwipeDirection | null =
+      vy > 0 && !palmUp ? "up" : vy < 0 && palmUp ? "down" : null;
+
+    if (currentDir === null) {
+      this.reset();
+      return { triggered: false, direction: null };
+    }
 
     if (this.startTime === null || this.direction !== currentDir) {
       this.startTime = now;

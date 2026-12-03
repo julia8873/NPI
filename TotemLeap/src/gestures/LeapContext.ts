@@ -31,6 +31,8 @@ export interface LeapContextValue {
     | "pinch"
     | "wave"
     | "swipe"
+    | "swipe-up"
+    | "swipe-down"
     | "zoom"
     | null;
 
@@ -40,6 +42,8 @@ export interface LeapContextValue {
   simulatorEnabled: boolean;
   setSimulatorEnabled: (enabled: boolean) => void;
   setMapGesturesOnly: (enabled: boolean) => void;
+  floorSelectorLocked: boolean;
+  mapLocked: boolean;
 
   // Registro de objetivos gestuales
   registerTarget: (entry: GestureTargetEntry) => () => void;

@@ -25,17 +25,98 @@ export function GestureGuideBar({
   inSection = false,
   sectionId = null,
 }: GestureGuideBarProps) {
-  const { t } = useAccessibility();
-  const { waveProgress, lastGestureFeedback, telemetry } = useLeap();
+  const { language, t } = useAccessibility();
+  const {
+    waveProgress,
+    lastGestureFeedback,
+    telemetry,
+    floorSelectorLocked,
+    mapLocked,
+  } = useLeap();
 
   const isMap = sectionId === "mapa";
+  const isMapSubLock = isMap && (floorSelectorLocked || mapLocked);
   const isActivities = sectionId === "actividades";
   const isProfesorado = sectionId === "profesorado";
   const isAsignaturas = sectionId === "asignaturas";
 
   return (
     <footer className="gesture-guide-bar" aria-live="polite">
-      {isMap ? (
+      {isMap && floorSelectorLocked ? (
+        <>
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "swipe-up" ||
+              lastGestureFeedback === "swipe-down"
+                ? "hint-active"
+                : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <VerticalSwipeGlyph className="gesture-svg" />
+            </span>
+            <span>
+              {language === "es"
+                ? "Palma abajo ↑ / arriba ↓: planta"
+                : "Palm down ↑ / up ↓: floor"}
+            </span>
+          </div>
+
+          <div
+            className={`gesture-hint hint-emphasized ${
+              lastGestureFeedback === "swipe" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <SwipeGlyph className="gesture-svg" />
+            </span>
+            <span>
+              {language === "es" ? "Palma izq.: salir" : "Swipe left: exit"}
+            </span>
+          </div>
+        </>
+      ) : isMap && mapLocked ? (
+        <>
+          <div
+            className={`gesture-hint ${
+              telemetry.indexHorizontal ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <PinchGlyph className="gesture-svg" />
+            </span>
+            <span>{t.mapUi.barIndexPan}</span>
+          </div>
+
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "zoom" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <SwipeGlyph className="gesture-svg" />
+            </span>
+            <span>
+              {language === "es"
+                ? "Zoom: nadar (in) / palmas juntas (out)"
+                : "Zoom: swim out (in) / palms in (out)"}
+            </span>
+          </div>
+
+          <div
+            className={`gesture-hint hint-emphasized ${
+              lastGestureFeedback === "swipe" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <SwipeGlyph className="gesture-svg" />
+            </span>
+            <span>
+              {language === "es" ? "Palma izq.: salir" : "Swipe left: exit"}
+            </span>
+          </div>
+        </>
+      ) : isMap ? (
         <>
           <div
             className={`gesture-hint ${
@@ -68,17 +149,6 @@ export function GestureGuideBar({
               <SwipeGlyph className="gesture-svg" />
             </span>
             <span>{t.mapUi.barZoom}</span>
-          </div>
-
-          <div
-            className={`gesture-hint ${
-              lastGestureFeedback === "swipe" ? "hint-active" : ""
-            }`}
-          >
-            <span className="gesture-icon-wrap">
-              <VerticalSwipeGlyph className="gesture-svg" />
-            </span>
-            <span>{t.mapUi.barSwipeVertical}</span>
           </div>
         </>
       ) : isActivities ? (
@@ -169,24 +239,26 @@ export function GestureGuideBar({
         </>
       )}
 
-      <div
-        className={`gesture-hint ${inSection ? "hint-emphasized" : ""} ${
-          waveProgress > 0 || lastGestureFeedback === "wave"
-            ? "hint-wave-active"
-            : ""
-        }`}
-      >
-        <span className="gesture-icon-wrap">
-          <WaveGlyph className="gesture-svg" />
-        </span>
-        <span>
-          {lastGestureFeedback === "wave"
-            ? t.gestures.waveDetected
-            : waveProgress > 0
-              ? `${t.gestures.waveProgress} ${waveProgress}/3`
-              : t.gestures.waveBack}
-        </span>
-      </div>
+      {!isMapSubLock && (
+        <div
+          className={`gesture-hint ${inSection ? "hint-emphasized" : ""} ${
+            waveProgress > 0 || lastGestureFeedback === "wave"
+              ? "hint-wave-active"
+              : ""
+          }`}
+        >
+          <span className="gesture-icon-wrap">
+            <WaveGlyph className="gesture-svg" />
+          </span>
+          <span>
+            {lastGestureFeedback === "wave"
+              ? t.gestures.waveDetected
+              : waveProgress > 0
+                ? `${t.gestures.waveProgress} ${waveProgress}/3`
+                : t.gestures.waveBack}
+          </span>
+        </div>
+      )}
     </footer>
   );
 }
