@@ -127,26 +127,18 @@ function FloorMarkerPin({
  */
 function Building3DStage({
   locked,
-  onEnterPlans,
+  overlay,
 }: {
   locked: boolean;
-  onEnterPlans: () => void;
+  overlay: ReactNode;
 }) {
-  const { ref } = useGestureTarget<HTMLDivElement>({
-    id: "etsiit-3d-stage-fist",
-    onSelect: onEnterPlans,
-    disabled: !locked,
-    priority: 1,
-  });
-
   return (
     <div
-      ref={ref}
-      data-gesture-id="etsiit-3d-stage-fist"
       className={`map-plan-card map-3d-stage ${locked ? "is-locked" : ""}`}
       style={{ position: "relative", flex: 1, overflow: "hidden" }}
     >
       <Etsiit3DViewer />
+      {overlay}
     </div>
   );
 }
@@ -155,6 +147,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
   const { language, t } = useAccessibility();
   const {
     handsCount,
+    simulatorEnabled,
     telemetry,
     floorSelectorLocked,
     mapLocked,
@@ -184,6 +177,76 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
   const [detailMarker, setDetailMarker] = useState<MapMarkerDef | null>(null);
   const [qrExpanded, setQrExpanded] = useState(false);
   const [infoModalOpen, setInfoModalOpen] = useState(false);
+  const [fistHoldMs, setFistHoldMs] = useState(0);
+
+  const isHoldingFistForMode =
+    (handsCount === 1 || simulatorEnabled) &&
+    telemetry.grab >= 0.7 &&
+    !telemetry.indexHorizontal &&
+    (viewMode === "3d" ||
+      (!floorSelectorLocked && !mapLocked && !qrExpanded && !infoModalOpen));
+
+  useEffect(() => {
+    if (!isHoldingFistForMode) return;
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      const elapsed = performance.now() - start;
+      if (elapsed >= 1500) {
+        window.clearInterval(timer);
+        setFistHoldMs(0);
+        setViewMode((prev) => (prev === "2d" ? "3d" : "2d"));
+        return;
+      }
+      setFistHoldMs(elapsed);
+    }, 40);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [isHoldingFistForMode]);
+
+  const showFistModePrompt = isHoldingFistForMode && fistHoldMs >= 500;
+  const fistModeProgress = showFistModePrompt
+    ? Math.min(1, (fistHoldMs - 500) / 1000)
+    : 0;
+
+  const fistModeOverlay = showFistModePrompt ? (
+    <div className="map-fist-3d-overlay" role="status" aria-live="polite">
+      <div className="map-fist-3d-card">
+        <svg
+          className="comun-confirmar-anillo map-fist-3d-ring"
+          viewBox="0 0 36 36"
+          aria-hidden="true"
+        >
+          <circle cx="18" cy="18" r="15.9155" />
+          <circle
+            className="comun-confirmar-progreso"
+            cx="18"
+            cy="18"
+            r="15.9155"
+            style={{
+              strokeDashoffset: `${(1 - fistModeProgress) * 100}`,
+            }}
+          />
+        </svg>
+        <div className="map-fist-3d-texts">
+          <strong>
+            {viewMode === "2d"
+              ? language === "es"
+                ? "✊ Cierra el puño 1 s para acceder al mapa 3D"
+                : "✊ Hold fist 1 s to open 3D map"
+              : language === "es"
+                ? "✊ Cierra el puño 1 s para ver planos 2D"
+                : "✊ Hold fist 1 s to open 2D plans"}
+          </strong>
+          <span>
+            {language === "es"
+              ? "Mantén el puño cerrado..."
+              : "Keep fist closed..."}
+          </span>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   useHorizontalSwipe(
     (direction) => {
@@ -253,23 +316,6 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     setDetailMarker(marker);
     setQrExpanded(false);
     setInfoModalOpen(false);
-  }, []);
-
-  const handleZoomIn = useCallback(() => {
-    setZoomLevel((z) => Math.min(2, Number((z + 0.5).toFixed(2))));
-  }, []);
-
-  const handleZoomOut = useCallback(() => {
-    setZoomLevel((z) => {
-      const next = Math.max(1, Number((z - 0.5).toFixed(2)));
-      if (next <= 1) setPanOffset({ x: 0, y: 0 });
-      return next;
-    });
-  }, []);
-
-  const handleZoomReset = useCallback(() => {
-    setZoomLevel(1);
-    setPanOffset({ x: 0, y: 0 });
   }, []);
 
   // Swipe vertical con la palma para cambiar de planta (solo en 2D y dentro del selector de plantas)
@@ -344,23 +390,9 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
   if (viewMode === "3d") {
     return (
       <div className="map-section">
-        <Building3DStage
-          locked={map3dLocked}
-          onEnterPlans={() => setViewMode("2d")}
-        />
+        <Building3DStage locked={map3dLocked} overlay={fistModeOverlay} />
 
         <div className="map-bottom-slot">
-          <div className="map-left-controls">
-            <GestureButton
-              id="map-open-2d-btn"
-              className="map-3d-big-btn"
-              onSelect={() => setViewMode("2d")}
-              ariaLabel={language === "es" ? "Ver planos 2D" : "Floor plans"}
-            >
-              {language === "es" ? "🗺️ Ver planos 2D" : "🗺️ Floor plans"}
-            </GestureButton>
-          </div>
-
           <div className="map-quick-bar">
             <span className="map-quick-title">{ui.quickDestinations}</span>
             <div className="map-quick-chips">
@@ -398,6 +430,8 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
           {floorMarkers.length === 0 ? ` · ${ui.noMarkersFloor}` : ""}
           {telemetry.indexHorizontal ? ` · 👍 ${ui.indexPanActive}` : ""}
         </div>
+
+        {fistModeOverlay}
 
         <div ref={viewportRef} className="map-plan-viewport">
           <div
@@ -472,46 +506,8 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
         </div>
       </div>
 
-      {/* Zona inferior fija: controles 3D/zoom a la izquierda + puntos de interés / ficha a la derecha */}
+      {/* Zona inferior fija */}
       <div className="map-bottom-slot">
-        <div className="map-left-controls">
-          <GestureButton
-            id="map-back-to-3d"
-            className="map-3d-big-btn"
-            onSelect={() => setViewMode("3d")}
-            ariaLabel={language === "es" ? "Edificio 3D" : "3D Building"}
-          >
-            {language === "es" ? "🏫 Vista 3D" : "🏫 3D View"}
-          </GestureButton>
-          <div className="map-zoom-row">
-            <GestureButton
-              id="map-zoom-in"
-              className="map-zoom-btn"
-              onSelect={handleZoomIn}
-              disabled={zoomLevel >= 2}
-              ariaLabel={ui.zoomIn}
-            >
-              +
-            </GestureButton>
-            <GestureButton
-              id="map-zoom-out"
-              className="map-zoom-btn"
-              onSelect={handleZoomOut}
-              disabled={zoomLevel <= 1}
-              ariaLabel={ui.zoomOut}
-            >
-              −
-            </GestureButton>
-            <GestureButton
-              id="map-zoom-reset"
-              className="map-zoom-btn map-zoom-reset"
-              onSelect={handleZoomReset}
-              ariaLabel={ui.zoomReset}
-            >
-              {`${zoomLevel.toFixed(1)}×`}
-            </GestureButton>
-          </div>
-        </div>
         {detailMarker ? (
           <div className="map-detail-card" role="dialog" aria-live="polite">
             <div className="map-detail-title map-detail-top-title">

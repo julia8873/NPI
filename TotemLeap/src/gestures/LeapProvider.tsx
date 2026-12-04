@@ -466,18 +466,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             zoomDetectorRef.current.reset();
 
             if (count === 1) {
-              const fist = fistDetectorRef.current.update(hand.grabStrength, now);
-              const fistBucket = Math.round(fist.progress * 20) / 20;
-              if (fistBucket !== lastFistBucketRef.current) {
-                lastFistBucketRef.current = fistBucket;
-                setFistProgress(fistBucket);
-              }
-              if (fist.triggered) {
-                map3dLockRef.current = false;
-                setMap3dLocked(false);
-                fireFistSelection();
-                return;
-              }
+              fistDetectorRef.current.reset();
 
               if (
                 extendedNonThumb.length >= 3 &&
@@ -978,7 +967,11 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
       switch (e.key.toLowerCase()) {
-        case "f": fireFistSelection(); break;
+        case "f":
+          fireFistSelection();
+          setFistProgress(1);
+          setTelemetry((prev) => ({ ...prev, grab: 1 }));
+          break;
         case "w": fireWaveGoodbye(); break;
         case "p":
           if (!mapGesturesOnlyRef.current) firePinch();
@@ -1000,11 +993,20 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       }
     };
 
+    const handleKeyUp = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === "f") {
+        setFistProgress(0);
+        setTelemetry((prev) => ({ ...prev, grab: 0 }));
+      }
+    };
+
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
     };
   }, [
     fireFistSelection,
@@ -1115,6 +1117,10 @@ export function LeapProvider({ children }: { children: ReactNode }) {
 
   // Disparadores del simulador de gestos
   const triggerSimulatedFist = useCallback(() => fireFistSelection(), [fireFistSelection]);
+  const setSimulatedFistHold = useCallback((holding: boolean) => {
+    setFistProgress(holding ? 1 : 0);
+    setTelemetry((prev) => ({ ...prev, grab: holding ? 1 : 0 }));
+  }, []);
   const triggerSimulatedWave = useCallback(() => {
     // Anima progresión visual 1/3 → 2/3 → 3/3 antes de disparar
     setWaveProgress(1);
@@ -1163,6 +1169,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       subscribeFingerZoom,
       subscribeCursor,
       triggerSimulatedFist,
+      setSimulatedFistHold,
       triggerSimulatedWave,
       triggerSimulatedPinch,
       triggerSimulatedSwipe,
@@ -1196,6 +1203,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       subscribeFingerZoom,
       subscribeCursor,
       triggerSimulatedFist,
+      setSimulatedFistHold,
       triggerSimulatedWave,
       triggerSimulatedPinch,
       triggerSimulatedSwipe,

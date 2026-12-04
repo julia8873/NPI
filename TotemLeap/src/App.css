@@ -970,6 +970,48 @@
   backdrop-filter: blur(6px);
 }
 
+.map-fist-3d-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+
+.map-fist-3d-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 22px;
+  border-radius: 22px;
+  background: var(--accent-color, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.9), 0 16px 36px rgba(15, 23, 42, 0.35);
+  max-width: 90%;
+}
+
+.map-fist-3d-ring {
+  width: 48px;
+  height: 48px;
+}
+
+.map-fist-3d-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: calc(1.05rem * min(var(--font-scale), 1.15));
+}
+
+.map-fist-3d-texts span {
+  font-size: calc(0.88rem * min(var(--font-scale), 1.12));
+  opacity: 0.9;
+}
+
 .map-left-controls {
   flex: 0 0 clamp(150px, 31%, 260px);
   display: flex;

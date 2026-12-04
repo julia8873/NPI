@@ -18,6 +18,7 @@ export function TotemHeader({ sectionId = null }: { sectionId?: SectionId | null
     simulatorEnabled,
     setSimulatorEnabled,
     triggerSimulatedFist,
+    setSimulatedFistHold,
     triggerSimulatedWave,
     triggerSimulatedPinch,
     triggerSimulatedSwipe,
@@ -181,6 +182,11 @@ export function TotemHeader({ sectionId = null }: { sectionId?: SectionId | null
                 <button
                   type="button"
                   className="sim-action-btn"
+                  onPointerDown={() => setSimulatedFistHold(true)}
+                  onPointerUp={() => setSimulatedFistHold(false)}
+                  onPointerLeave={() => setSimulatedFistHold(false)}
+                  onPointerCancel={() => setSimulatedFistHold(false)}
+                  onBlur={() => setSimulatedFistHold(false)}
                   onClick={triggerSimulatedFist}
                 >
                   {t.simulator.simulateFist}

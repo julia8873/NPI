@@ -98,7 +98,9 @@ export function GestureGuideBar({
               <PinchGlyph className="gesture-svg" />
             </span>
             <span>
-              {language === "es" ? "Pulgar: mover mapa" : "Thumb: pan map"}
+              {language === "es"
+                ? "Pulgar + puño: mover mapa"
+                : "Thumb + fist: pan map"}
             </span>
           </div>
 
@@ -152,7 +154,9 @@ export function GestureGuideBar({
               <FistGlyph className="gesture-svg" />
             </span>
             <span>
-              {language === "es" ? "Puño: planos 2D" : "Fist: 2D plans"}
+              {language === "es"
+                ? "Mantén puño: planos 2D"
+                : "Hold fist: 2D plans"}
             </span>
           </div>
 
@@ -184,6 +188,21 @@ export function GestureGuideBar({
 
           <div
             className={`gesture-hint ${
+              lastGestureFeedback === "fist" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <FistGlyph className="gesture-svg" />
+            </span>
+            <span>
+              {language === "es"
+                ? "Mantén puño: 2D / 3D"
+                : "Hold fist: 2D / 3D"}
+            </span>
+          </div>
+
+          <div
+            className={`gesture-hint ${
               telemetry.indexHorizontal ? "hint-active" : ""
             }`}
           >
@@ -191,7 +210,9 @@ export function GestureGuideBar({
               <PinchGlyph className="gesture-svg" />
             </span>
             <span>
-              {language === "es" ? "Pulgar: mover mapa" : "Thumb: pan map"}
+              {language === "es"
+                ? "Pulgar + puño: fijar mapa"
+                : "Thumb + fist: lock map"}
             </span>
           </div>
         </>

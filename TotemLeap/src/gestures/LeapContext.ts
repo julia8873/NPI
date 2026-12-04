@@ -69,6 +69,7 @@ export interface LeapContextValue {
 
   // Disparadores del simulador de gestos
   triggerSimulatedFist: () => void;
+  setSimulatedFistHold: (holding: boolean) => void;
   triggerSimulatedWave: () => void;
   triggerSimulatedPinch: () => void;
   triggerSimulatedSwipe: (direction: SwipeDirection) => void;
