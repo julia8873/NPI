@@ -32,10 +32,11 @@ export function GestureGuideBar({
     telemetry,
     floorSelectorLocked,
     mapLocked,
+    map3dLocked,
   } = useLeap();
 
   const isMap = sectionId === "mapa";
-  const isMapSubLock = isMap && (floorSelectorLocked || mapLocked);
+  const isMapSubLock = isMap && (floorSelectorLocked || mapLocked || map3dLocked);
   const isActivities = sectionId === "actividades";
   const isProfesorado = sectionId === "profesorado";
   const isAsignaturas = sectionId === "asignaturas";
@@ -57,8 +58,19 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "Palma abajo ↑ / arriba ↓: planta"
-                : "Palm down ↑ / up ↓: floor"}
+                ? "Dedos juntos ↑↓: subir/bajar"
+                : "Fingers together ↑↓: floor"}
+            </span>
+          </div>
+
+          <div className="gesture-hint">
+            <span className="gesture-icon-wrap">
+              <HandGlyph className="gesture-svg" />
+            </span>
+            <span>
+              {language === "es"
+                ? "👍 Sótano · 👍☝️ PB · 1–5 dedos: P1–5"
+                : "👍 B1 · 👍☝️ GF · 1–5 fingers: F1–5"}
             </span>
           </div>
 
@@ -85,7 +97,9 @@ export function GestureGuideBar({
             <span className="gesture-icon-wrap">
               <PinchGlyph className="gesture-svg" />
             </span>
-            <span>{t.mapUi.barIndexPan}</span>
+            <span>
+              {language === "es" ? "Pulgar: mover mapa" : "Thumb: pan map"}
+            </span>
           </div>
 
           <div
@@ -94,12 +108,51 @@ export function GestureGuideBar({
             }`}
           >
             <span className="gesture-icon-wrap">
-              <SwipeGlyph className="gesture-svg" />
+              <HandGlyph className="gesture-svg" />
             </span>
             <span>
               {language === "es"
-                ? "Zoom: nadar (in) / palmas juntas (out)"
-                : "Zoom: swim out (in) / palms in (out)"}
+                ? "1–5 dedos quietos: zoom"
+                : "1–5 steady fingers: zoom"}
+            </span>
+          </div>
+
+          <div
+            className={`gesture-hint hint-emphasized ${
+              lastGestureFeedback === "swipe" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <SwipeGlyph className="gesture-svg" />
+            </span>
+            <span>
+              {language === "es" ? "Palma izq.: salir" : "Swipe left: exit"}
+            </span>
+          </div>
+        </>
+      ) : isMap && map3dLocked ? (
+        <>
+          <div className="gesture-hint">
+            <span className="gesture-icon-wrap">
+              <HandGlyph className="gesture-svg" />
+            </span>
+            <span>
+              {language === "es"
+                ? "Mueve mano: girar 3D"
+                : "Move hand: rotate 3D"}
+            </span>
+          </div>
+
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "fist" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <FistGlyph className="gesture-svg" />
+            </span>
+            <span>
+              {language === "es" ? "Puño: planos 2D" : "Fist: 2D plans"}
             </span>
           </div>
 
@@ -137,18 +190,9 @@ export function GestureGuideBar({
             <span className="gesture-icon-wrap">
               <PinchGlyph className="gesture-svg" />
             </span>
-            <span>{t.mapUi.barIndexPan}</span>
-          </div>
-
-          <div
-            className={`gesture-hint ${
-              lastGestureFeedback === "zoom" ? "hint-active" : ""
-            }`}
-          >
-            <span className="gesture-icon-wrap">
-              <SwipeGlyph className="gesture-svg" />
+            <span>
+              {language === "es" ? "Pulgar: mover mapa" : "Thumb: pan map"}
             </span>
-            <span>{t.mapUi.barZoom}</span>
           </div>
         </>
       ) : isActivities ? (

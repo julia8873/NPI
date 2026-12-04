@@ -1,7 +1,9 @@
 import { createContext, type RefObject } from "react";
 import type {
   CursorPositionListener,
+  FingerZoomListener,
   FistListener,
+  FloorSelectListener,
   GestureTargetEntry,
   HorizontalSwipeListener,
   LeapTelemetry,
@@ -44,6 +46,7 @@ export interface LeapContextValue {
   setMapGesturesOnly: (enabled: boolean) => void;
   floorSelectorLocked: boolean;
   mapLocked: boolean;
+  map3dLocked: boolean;
 
   // Registro de objetivos gestuales
   registerTarget: (entry: GestureTargetEntry) => () => void;
@@ -60,6 +63,8 @@ export interface LeapContextValue {
   subscribeZoom: (listener: TwoHandZoomListener) => () => void;
   subscribeVerticalSwipe: (listener: VerticalSwipeListener) => () => void;
   subscribeHorizontalSwipe: (listener: HorizontalSwipeListener) => () => void;
+  subscribeFloorSelect: (listener: FloorSelectListener) => () => void;
+  subscribeFingerZoom: (listener: FingerZoomListener) => () => void;
   subscribeCursor: (listener: CursorPositionListener) => () => void;
 
   // Disparadores del simulador de gestos

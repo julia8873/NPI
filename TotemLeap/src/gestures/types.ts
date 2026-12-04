@@ -104,5 +104,21 @@ export type VerticalSwipeListener = (direction: VerticalSwipeDirection) => void;
 /** Callback disparado al detectar un swipe horizontal con una sola palma ("left" | "right"). */
 export type HorizontalSwipeListener = (direction: SwipeDirection) => void;
 
+/** Identificador de planta seleccionable por gestos. */
+export type FloorSelectId =
+  | "sotano"
+  | "planta0"
+  | "planta1"
+  | "planta2"
+  | "planta3"
+  | "planta4"
+  | "planta5";
+
+/** Callback disparado al seleccionar planta por combinación de dedos. */
+export type FloorSelectListener = (floorId: FloorSelectId) => void;
+
+/** Callback disparado al fijar el nivel de zoom con 1–5 dedos en el mapa. */
+export type FingerZoomListener = (fingers: number) => void;
+
 /** Callback que recibe la posición suavizada (px) del cursor en tiempo real (60+ FPS). */
 export type CursorPositionListener = (pos: { x: number; y: number }) => void;

@@ -32,6 +32,7 @@ export function GestureToast() {
     lastGestureFeedback,
     floorSelectorLocked,
     mapLocked,
+    map3dLocked,
     fistProgress,
     pinchProgress,
     waveProgress,
@@ -55,13 +56,18 @@ export function GestureToast() {
   } else if (telemetry.indexHorizontal) {
     label =
       language === "es"
-        ? "☝️ Índice (moviendo mapa)"
-        : "☝️ Index (panning map)";
+        ? "👍 Pulgar (moviendo mapa)"
+        : "👍 Thumb (panning map)";
+  } else if (map3dLocked) {
+    label =
+      language === "es"
+        ? "🔒 Mapa 3D fijo (mueve mano · ✊ 2D · ← sale)"
+        : "🔒 3D map locked (move hand · ✊ 2D · ← exits)";
   } else if (mapLocked) {
     label =
       language === "es"
-        ? "🔒 Mapa fijo (índice · zoom · ← sale)"
-        : "🔒 Map locked (index · zoom · ← exits)";
+        ? "🔒 Mapa fijo (pulgar · zoom · ← sale)"
+        : "🔒 Map locked (thumb · zoom · ← exits)";
   } else if (fistProgress > 0) {
     const pct = Math.round(fistProgress * 100);
     label =

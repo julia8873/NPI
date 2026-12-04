@@ -6,13 +6,13 @@ import { useLeap } from "../gestures/hooks";
 
 function EdificioGiratorio() {
   const { scene } = useGLTF("/etsiit.glb");
-  const { handsCount, telemetry } = useLeap();
+  const { handsCount, telemetry, map3dLocked } = useLeap();
   const groupRef = useRef<THREE.Group>(null);
 
   useFrame(() => {
     if (!groupRef.current) return;
 
-    if (handsCount > 0) {
+    if (handsCount > 0 && map3dLocked) {
       // Mover la mano izquierda/derecha (telemetry.x) rota el edificio 360º
       const targetRotY = (telemetry.x / 160) * Math.PI;
       // Subir/bajar la mano (telemetry.y) inclina ligeramente la vista

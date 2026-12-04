@@ -244,7 +244,9 @@ export class PinchDetector {
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type {
+  FloorSelectId,
   LeapHand,
+  LeapPointable,
   SwipeDirection,
   VerticalSwipeDirection,
   ZoomDirection,
@@ -605,6 +607,107 @@ export function isPalmFacingUp(
   }
 
   return false;
+}
+
+/**
+ * Comprueba si los dedos no pulgares extendidos están juntos (pegados entre sí).
+ * Se usa para distinguir el movimiento de subir/bajar 1 planta (dedos juntos)
+ * de la mano abierta extendida (que selecciona la planta 5).
+ */
+export function areFingersTogether(
+  pointables: ReadonlyArray<
+    Pick<LeapPointable, "type" | "extended" | "tipPosition" | "stabilizedTipPosition">
+  >,
+): boolean {
+  const nonThumb = pointables
+    .filter(
+      (p) =>
+        p.extended &&
+        (p.type === 1 || p.type === 2 || p.type === 3 || p.type === 4) &&
+        Boolean(p.tipPosition || p.stabilizedTipPosition),
+    )
+    .sort((a, b) => (a.type ?? 0) - (b.type ?? 0));
+
+  if (nonThumb.length < 2) return false;
+
+  let totalDist = 0;
+  let pairs = 0;
+  for (let i = 0; i < nonThumb.length - 1; i++) {
+    const a = nonThumb[i].tipPosition ?? nonThumb[i].stabilizedTipPosition;
+    const b = nonThumb[i + 1].tipPosition ?? nonThumb[i + 1].stabilizedTipPosition;
+    if (!a || !b) continue;
+    totalDist += Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    pairs++;
+  }
+
+  return pairs > 0 && totalDist / pairs < 24;
+}
+
+/**
+ * Traduce la combinación de dedos extendidos a la planta correspondiente:
+ * - Pulgar solo -> Sótano (`sotano`)
+ * - Pulgar + índice -> Planta Baja (`planta0`)
+ * - Índice solo -> Planta 1 (`planta1`)
+ * - Índice + corazón -> Planta 2 (`planta2`)
+ * - Índice + corazón + anular -> Planta 3 (`planta3`)
+ * - 4 dedos (sin pulgar) -> Planta 4 (`planta4`)
+ * - Mano entera abierta (5 dedos sin juntar) -> Planta 5 (`planta5`)
+ */
+export function detectFloorByFingers(
+  pointables: ReadonlyArray<
+    Pick<LeapPointable, "type" | "extended" | "tipPosition" | "stabilizedTipPosition">
+  >,
+): FloorSelectId | null {
+  const has = (t: number) => pointables.some((p) => p.type === t && p.extended);
+  const thumb = has(0);
+  const index = has(1);
+  const middle = has(2);
+  const ring = has(3);
+  const pinky = has(4);
+
+  if (thumb && !index && !middle && !ring && !pinky) return "sotano";
+  if (thumb && index && !middle && !ring && !pinky) return "planta0";
+  if (!thumb && index && !middle && !ring && !pinky) return "planta1";
+  if (!thumb && index && middle && !ring && !pinky) return "planta2";
+  if (!thumb && index && middle && ring && !pinky) return "planta3";
+  if (!thumb && index && middle && ring && pinky) return "planta4";
+  if (thumb && index && middle && ring && pinky && !areFingersTogether(pointables)) {
+    return "planta5";
+  }
+
+  return null;
+}
+
+/**
+ * Detector genérico que exige mantener un valor estable durante `holdMs`
+ * antes de dispararlo una sola vez por cambio.
+ */
+export class SteadyValueDetector<T> {
+  private candidate: T | null = null;
+  private since = 0;
+  private fired = false;
+
+  update(value: T | null, now: number, holdMs = 450): T | null {
+    if (value !== this.candidate) {
+      this.candidate = value;
+      this.since = now;
+      this.fired = false;
+      return null;
+    }
+
+    if (!this.fired && this.candidate !== null && now - this.since >= holdMs) {
+      this.fired = true;
+      return this.candidate;
+    }
+
+    return null;
+  }
+
+  reset(): void {
+    this.candidate = null;
+    this.since = 0;
+    this.fired = false;
+  }
 }
 
 /**

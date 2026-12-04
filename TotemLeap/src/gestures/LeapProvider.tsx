@@ -10,10 +10,13 @@ import {
   FistDetector,
   HorizontalSwipeDetector,
   PinchDetector,
+  SteadyValueDetector,
   TwoHandSwipeDetector,
   TwoHandZoomDetector,
   VerticalSwipeDetector,
   WaveGoodbyeDetector,
+  areFingersTogether,
+  detectFloorByFingers,
   isPalmFacingUp,
   mapLeapToScreen,
   type ScreenPoint,
@@ -21,7 +24,10 @@ import {
 import { LeapContext, type LeapContextValue } from "./LeapContext";
 import type {
   CursorPositionListener,
+  FingerZoomListener,
   FistListener,
+  FloorSelectId,
+  FloorSelectListener,
   GestureTargetEntry,
   HorizontalSwipeListener,
   LeapFrame,
@@ -73,12 +79,15 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const [simulatorEnabled, setSimulatorEnabled] = useState(false);
   const [floorSelectorLocked, setFloorSelectorLocked] = useState(false);
   const [mapLocked, setMapLocked] = useState(false);
+  const [map3dLocked, setMap3dLocked] = useState(false);
 
   const mapGesturesOnlyRef = useRef(false);
   const floorLockRef = useRef(false);
   const floorLockCooldownUntilRef = useRef(0);
   const mapLockRef = useRef(false);
   const mapLockCooldownUntilRef = useRef(0);
+  const map3dLockRef = useRef(false);
+  const map3dLockCooldownUntilRef = useRef(0);
   const twoHandCooldownUntilRef = useRef(0);
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const targetsRef = useRef<Map<string, GestureTargetEntry>>(new Map());
@@ -89,6 +98,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const zoomListenersRef = useRef<Set<TwoHandZoomListener>>(new Set());
   const verticalSwipeListenersRef = useRef<Set<VerticalSwipeListener>>(new Set());
   const horizontalSwipeListenersRef = useRef<Set<HorizontalSwipeListener>>(new Set());
+  const floorSelectListenersRef = useRef<Set<FloorSelectListener>>(new Set());
+  const fingerZoomListenersRef = useRef<Set<FingerZoomListener>>(new Set());
   const cursorListenersRef = useRef<Set<CursorPositionListener>>(new Set());
   // Capas de gestos abiertas (modales); solo la más alta recibe gestos
   const openLayersRef = useRef<number[]>([]);
@@ -107,6 +118,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const lastWaveProgressRef = useRef(0);
   const lastTelemetryUpdateRef = useRef(0);
   const lastIndexHorizontalRef = useRef(false);
+  const indexLockHoldStartRef = useRef<number | null>(null);
+  const floorHoverStartRef = useRef<number | null>(null);
   const feedbackTimerRef = useRef<number | undefined>(undefined);
 
   // Instancias de los detectores (viven durante todo el ciclo de vida del proveedor)
@@ -117,6 +130,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const zoomDetectorRef = useRef(new TwoHandZoomDetector());
   const verticalSwipeDetectorRef = useRef(new VerticalSwipeDetector());
   const horizontalSwipeDetectorRef = useRef(new HorizontalSwipeDetector());
+  const floorFingerDetectorRef = useRef(new SteadyValueDetector<FloorSelectId>());
+  const fingerZoomDetectorRef = useRef(new SteadyValueDetector<number>());
 
   // Muestra un destello visual breve cuando se reconoce un gesto discreto
   const flashGesture = useCallback(
@@ -234,6 +249,24 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     [flashGesture],
   );
 
+  // Notifica selección directa de planta por combinación de dedos
+  const fireFloorSelect = useCallback(
+    (floorId: FloorSelectId) => {
+      flashGesture("swipe");
+      for (const listener of floorSelectListenersRef.current) listener(floorId);
+    },
+    [flashGesture],
+  );
+
+  // Notifica ajuste de zoom por cantidad de dedos (1–5)
+  const fireFingerZoom = useCallback(
+    (fingers: number) => {
+      flashGesture("zoom");
+      for (const listener of fingerZoomListenersRef.current) listener(fingers);
+    },
+    [flashGesture],
+  );
+
   // ─── Conexión WebSocket con reconexión automática ─────────────────────────
   useEffect(() => {
     let ws: WebSocket | null = null;
@@ -283,6 +316,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           if (lastFistBucketRef.current !== 0) { lastFistBucketRef.current = 0; setFistProgress(0); }
           if (lastPinchBucketRef.current !== 0) { lastPinchBucketRef.current = 0; setPinchProgress(0); }
           if (lastWaveProgressRef.current !== 0) { lastWaveProgressRef.current = 0; setWaveProgress(0); }
+          floorHoverStartRef.current = null;
+          indexLockHoldStartRef.current = null;
           return;
         }
 
@@ -295,7 +330,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
 
         // Si estamos bloqueados dentro del selector de plantas:
         // - El puntero queda centrado en el selector.
-        // - Solo se detecta subir/bajar (VerticalSwipe) y deslizar a la izquierda para salir del selector.
+        // - Dedos juntos + subir/bajar -> cambia 1 planta; dedos quietos (pulgar/índice..5 abiertos) -> planta directa.
+        // - Deslizar a la izquierda -> salir del selector.
         if (floorLockRef.current) {
           const floorsEl = document.querySelector<HTMLElement>(".map-floors-bar");
           if (floorsEl) {
@@ -308,39 +344,71 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           }
           updateHoveredTarget(null);
 
-          const vSwipe = verticalSwipeDetectorRef.current.update(
-            hand.palmVelocity,
-            hand.grabStrength,
-            palmUp,
-            now,
-          );
-          if (vSwipe.triggered && vSwipe.direction) {
-            fireVerticalSwipe(vSwipe.direction);
-          }
+          if (count === 1) {
+            const fingersTogether = areFingersTogether(handPointables);
 
-          const hSwipe = horizontalSwipeDetectorRef.current.update(
-            hand.palmVelocity,
-            hand.grabStrength,
-            now,
-          );
-          if (hSwipe.triggered && hSwipe.direction === "left") {
-            flashGesture("swipe");
-            floorLockRef.current = false;
-            setFloorSelectorLocked(false);
-            floorLockCooldownUntilRef.current = now + 1100;
-            fistDetectorRef.current.reset();
-            const planEl = document.querySelector<HTMLElement>(".map-plan-card");
-            if (planEl) {
-              const pr = planEl.getBoundingClientRect();
-              const exitPos = {
-                x: pr.left + pr.width / 2,
-                y: pr.top + pr.height / 2,
-              };
-              smoothedPosRef.current = exitPos;
-              if (cursorRef.current) {
-                cursorRef.current.style.transform = `translate3d(${exitPos.x}px, ${exitPos.y}px, 0)`;
+            if (fingersTogether) {
+              const vSwipe = verticalSwipeDetectorRef.current.update(
+                hand.palmVelocity,
+                hand.grabStrength,
+                palmUp,
+                now,
+              );
+              if (vSwipe.triggered && vSwipe.direction) {
+                fireVerticalSwipe(vSwipe.direction);
               }
+            } else {
+              verticalSwipeDetectorRef.current.reset();
             }
+
+            const speed = Math.hypot(...hand.palmVelocity);
+            if (speed <= 180) {
+              const candidateFloor = detectFloorByFingers(handPointables);
+              const pickedFloor = floorFingerDetectorRef.current.update(
+                candidateFloor,
+                now,
+                450,
+              );
+              if (pickedFloor) {
+                fireFloorSelect(pickedFloor);
+              }
+            } else {
+              floorFingerDetectorRef.current.reset();
+            }
+
+            if (!fingersTogether && hand.palmVelocity[0] <= -300) {
+              const hSwipe = horizontalSwipeDetectorRef.current.update(
+                hand.palmVelocity,
+                hand.grabStrength,
+                now,
+              );
+              if (hSwipe.triggered && hSwipe.direction === "left") {
+                flashGesture("swipe");
+                floorLockRef.current = false;
+                setFloorSelectorLocked(false);
+                floorLockCooldownUntilRef.current = now + 1100;
+                fistDetectorRef.current.reset();
+                floorFingerDetectorRef.current.reset();
+                const planEl = document.querySelector<HTMLElement>(".map-plan-card");
+                if (planEl) {
+                  const pr = planEl.getBoundingClientRect();
+                  const exitPos = {
+                    x: pr.left + pr.width / 2,
+                    y: pr.top + pr.height / 2,
+                  };
+                  smoothedPosRef.current = exitPos;
+                  if (cursorRef.current) {
+                    cursorRef.current.style.transform = `translate3d(${exitPos.x}px, ${exitPos.y}px, 0)`;
+                  }
+                }
+              }
+            } else {
+              horizontalSwipeDetectorRef.current.reset();
+            }
+          } else {
+            verticalSwipeDetectorRef.current.reset();
+            floorFingerDetectorRef.current.reset();
+            horizontalSwipeDetectorRef.current.reset();
           }
           if (now - lastTelemetryUpdateRef.current > 70) {
             lastTelemetryUpdateRef.current = now;
@@ -359,20 +427,117 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        // Comprueba si en el mapa el usuario tiene SOLO el dedo índice extendido (sin importar ángulo)
+        // Comprueba si en el mapa el usuario tiene el pulgar extendido con el puño cerrado (sin otros dedos)
         const extendedNonThumb = handPointables.filter(
           (p) =>
             (p.type === 1 || p.type === 2 || p.type === 3 || p.type === 4) &&
             p.extended,
         );
-        const onlyIndexExtended =
+        const thumbExtended = handPointables.some(
+          (p) => p.type === 0 && p.extended,
+        );
+        const onlyThumbExtended =
           count === 1 &&
-          extendedNonThumb.length === 1 &&
-          extendedNonThumb[0].type === 1;
+          thumbExtended &&
+          extendedNonThumb.length === 0 &&
+          hand.grabStrength >= 0.6;
+
+        // Si estamos bloqueados dentro del centro del mapa 3D:
+        // - El puntero queda centrado en `.map-3d-stage` mientras la mano gira el edificio.
+        // - Puño para pasar a planos 2D y palma a la izquierda para salir.
+        if (map3dLockRef.current) {
+          const stage3dEl = document.querySelector<HTMLElement>(".map-3d-stage");
+          if (!stage3dEl) {
+            map3dLockRef.current = false;
+            setMap3dLocked(false);
+          } else {
+            const r = stage3dEl.getBoundingClientRect();
+            const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            smoothedPosRef.current = center;
+            if (cursorRef.current) {
+              cursorRef.current.style.transform = `translate3d(${center.x}px, ${center.y}px, 0)`;
+            }
+
+            updateHoveredTarget(hitTestTargets(center.x, center.y));
+            pinchDetectorRef.current.reset();
+            waveDetectorRef.current.resetSequence();
+            verticalSwipeDetectorRef.current.reset();
+            swipeDetectorRef.current.reset();
+            zoomDetectorRef.current.reset();
+
+            if (count === 1) {
+              const fist = fistDetectorRef.current.update(hand.grabStrength, now);
+              const fistBucket = Math.round(fist.progress * 20) / 20;
+              if (fistBucket !== lastFistBucketRef.current) {
+                lastFistBucketRef.current = fistBucket;
+                setFistProgress(fistBucket);
+              }
+              if (fist.triggered) {
+                map3dLockRef.current = false;
+                setMap3dLocked(false);
+                fireFistSelection();
+                return;
+              }
+
+              if (
+                extendedNonThumb.length >= 3 &&
+                hand.palmVelocity[0] <= -450 &&
+                Math.abs(hand.palmVelocity[0]) > Math.abs(hand.palmVelocity[1]) * 1.8
+              ) {
+                const hSwipe = horizontalSwipeDetectorRef.current.update(
+                  hand.palmVelocity,
+                  hand.grabStrength,
+                  now,
+                );
+                if (hSwipe.triggered && hSwipe.direction === "left") {
+                  flashGesture("swipe");
+                  map3dLockRef.current = false;
+                  setMap3dLocked(false);
+                  map3dLockCooldownUntilRef.current = now + 1100;
+                  fistDetectorRef.current.reset();
+                  const bottomEl =
+                    document.querySelector<HTMLElement>(".map-bottom-slot");
+                  if (bottomEl) {
+                    const br = bottomEl.getBoundingClientRect();
+                    const exitPos = {
+                      x: br.left + br.width / 2,
+                      y: br.top + br.height / 2,
+                    };
+                    smoothedPosRef.current = exitPos;
+                    if (cursorRef.current) {
+                      cursorRef.current.style.transform = `translate3d(${exitPos.x}px, ${exitPos.y}px, 0)`;
+                    }
+                  }
+                }
+              } else {
+                horizontalSwipeDetectorRef.current.reset();
+              }
+            } else {
+              fistDetectorRef.current.reset();
+              horizontalSwipeDetectorRef.current.reset();
+            }
+
+            if (now - lastTelemetryUpdateRef.current > 70) {
+              lastTelemetryUpdateRef.current = now;
+              setTelemetry({
+                x: Math.round(hand.palmPosition[0]),
+                y: Math.round(hand.palmPosition[1]),
+                z: Math.round(hand.palmPosition[2]),
+                pinch: Number(hand.pinchStrength.toFixed(2)),
+                grab: Number(hand.grabStrength.toFixed(2)),
+                vx: Math.round(hand.palmVelocity[0]),
+                vy: Math.round(hand.palmVelocity[1]),
+                palmUp,
+                indexHorizontal: false,
+              });
+            }
+            return;
+          }
+        }
 
         // Si estamos bloqueados dentro del centro del mapa 2D:
         // - El puntero queda centrado en `.map-plan-card`.
-        // - Gestos activos: índice (mover mapa), zoom 2 manos y palma izq (salir).
+        // - Gestos activos: pulgar (mover mapa), 1–5 dedos quietos (zoom) y palma izq (salir).
         if (mapLockRef.current) {
           const planEl = document.querySelector<HTMLElement>(".map-plan-card");
           if (planEl) {
@@ -384,13 +549,14 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             }
           }
 
-          const indexHorizontal = count === 1 && onlyIndexExtended;
+          const indexHorizontal = count === 1 && onlyThumbExtended;
           updateHoveredTarget(null);
           fistDetectorRef.current.reset();
           pinchDetectorRef.current.reset();
           waveDetectorRef.current.resetSequence();
           verticalSwipeDetectorRef.current.reset();
           swipeDetectorRef.current.reset();
+          zoomDetectorRef.current.reset();
           if (lastFistBucketRef.current !== 0) {
             lastFistBucketRef.current = 0;
             setFistProgress(0);
@@ -399,17 +565,31 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           if (count >= 2) {
             twoHandCooldownUntilRef.current = now + 700;
             horizontalSwipeDetectorRef.current.reset();
-            const zoom = zoomDetectorRef.current.update(
-              hands[0],
-              hands[1],
-              now,
-            );
-            if (zoom.triggered && zoom.direction) {
-              fireTwoHandZoom(zoom.direction);
-            }
+            fingerZoomDetectorRef.current.reset();
           } else {
-            zoomDetectorRef.current.reset();
-            // Solo 1 mano, fuera de cooldown tras zoom 2 manos, palma abierta y barrido claro hacia la izquierda
+            // Zoom manteniendo de 1 a 5 dedos quietos (1 = estándar)
+            const extendedTotal = handPointables.filter((p) => p.extended).length;
+            const speed = Math.hypot(...hand.palmVelocity);
+            const maxSpeed = extendedTotal === 1 ? 85 : 180;
+            if (
+              hand.grabStrength <= 0.45 &&
+              speed <= maxSpeed &&
+              extendedTotal >= 1 &&
+              extendedTotal <= 5
+            ) {
+              const pickedZoom = fingerZoomDetectorRef.current.update(
+                extendedTotal,
+                now,
+                450,
+              );
+              if (pickedZoom !== null) {
+                fireFingerZoom(pickedZoom);
+              }
+            } else {
+              fingerZoomDetectorRef.current.reset();
+            }
+
+            // Solo 1 mano, fuera de cooldown tras 2 manos, palma abierta y barrido claro hacia la izquierda
             if (
               now < twoHandCooldownUntilRef.current ||
               indexHorizontal ||
@@ -428,6 +608,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
                 mapLockRef.current = false;
                 setMapLocked(false);
                 mapLockCooldownUntilRef.current = now + 1100;
+                lastIndexHorizontalRef.current = false;
+                indexLockHoldStartRef.current = null;
                 const bottomEl =
                   document.querySelector<HTMLElement>(".map-bottom-slot");
                 if (bottomEl) {
@@ -474,7 +656,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
 
         const indexHorizontal = Boolean(
           mapGesturesOnlyRef.current &&
-            onlyIndexExtended &&
+            onlyThumbExtended &&
             (lastIndexHorizontalRef.current || cursorOverMap),
         );
 
@@ -488,65 +670,117 @@ export function LeapProvider({ children }: { children: ReactNode }) {
               window.innerHeight,
             );
 
-        // Si el puntero entra en la zona del selector de plantas, lo centra y bloquea allí
+        // Si el puntero entra cerca del centro del mapa 3D (radio 50%), se centra y bloquea allí
+        if (
+          !mapGesturesOnlyRef.current &&
+          now >= map3dLockCooldownUntilRef.current
+        ) {
+          const stage3dEl = document.querySelector<HTMLElement>(".map-3d-stage");
+          if (stage3dEl) {
+            const r = stage3dEl.getBoundingClientRect();
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            const rx = Math.max(1, r.width * 0.25);
+            const ry = Math.max(1, r.height * 0.25);
+            const normDist = Math.hypot((nextPos.x - cx) / rx, (nextPos.y - cy) / ry);
+            if (normDist <= 1) {
+              map3dLockRef.current = true;
+              setMap3dLocked(true);
+              fistDetectorRef.current.reset();
+              horizontalSwipeDetectorRef.current.reset();
+              const center = { x: cx, y: cy };
+              smoothedPosRef.current = center;
+              if (cursorRef.current) {
+                cursorRef.current.style.transform = `translate3d(${center.x}px, ${center.y}px, 0)`;
+              }
+              updateHoveredTarget(hitTestTargets(center.x, center.y));
+              return;
+            }
+          }
+        }
+
+        const qrModalOpen = Boolean(document.querySelector(".map-qr-modal"));
+
+        // Solo entra en el selector de plantas si el puntero está encima de un botón de planta >= 0.1s
         if (
           mapGesturesOnlyRef.current &&
+          !qrModalOpen &&
           !indexHorizontal &&
           now >= floorLockCooldownUntilRef.current
         ) {
           const hitEl = document.elementFromPoint(nextPos.x, nextPos.y);
-          const floorsEl = hitEl?.closest<HTMLElement>(".map-floors-bar");
-          if (floorsEl) {
-            floorLockRef.current = true;
-            setFloorSelectorLocked(true);
-            fistDetectorRef.current.reset();
-            verticalSwipeDetectorRef.current.reset();
-            horizontalSwipeDetectorRef.current.reset();
-            const r = floorsEl.getBoundingClientRect();
-            const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-            smoothedPosRef.current = center;
-            if (cursorRef.current) {
-              cursorRef.current.style.transform = `translate3d(${center.x}px, ${center.y}px, 0)`;
+          const floorChipEl = hitEl?.closest<HTMLElement>(".map-floor-chip");
+          const floorsEl = floorChipEl?.closest<HTMLElement>(".map-floors-bar");
+          if (floorChipEl && floorsEl) {
+            if (floorHoverStartRef.current === null) {
+              floorHoverStartRef.current = now;
+            } else if (now - floorHoverStartRef.current >= 100) {
+              floorLockRef.current = true;
+              setFloorSelectorLocked(true);
+              floorHoverStartRef.current = null;
+              fistDetectorRef.current.reset();
+              verticalSwipeDetectorRef.current.reset();
+              horizontalSwipeDetectorRef.current.reset();
+              floorFingerDetectorRef.current.reset();
+              const r = floorsEl.getBoundingClientRect();
+              const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+              smoothedPosRef.current = center;
+              if (cursorRef.current) {
+                cursorRef.current.style.transform = `translate3d(${center.x}px, ${center.y}px, 0)`;
+              }
+              updateHoveredTarget(null);
+              return;
             }
-            updateHoveredTarget(null);
-            return;
+          } else {
+            floorHoverStartRef.current = null;
           }
+        } else {
+          floorHoverStartRef.current = null;
         }
 
-        // Solo bloqueamos/centramos el mapa cuando se activa el gesto del dedo índice dentro del mapa
+        // Solo bloqueamos/centramos el mapa si se mantiene ÚNICAMENTE el pulgar >= 250 ms sobre el mapa
         if (
           mapGesturesOnlyRef.current &&
+          !qrModalOpen &&
           indexHorizontal &&
           now >= mapLockCooldownUntilRef.current
         ) {
-          const planEl = document.querySelector<HTMLElement>(".map-plan-card");
-          if (planEl) {
-            const r = planEl.getBoundingClientRect();
-            const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-            mapLockRef.current = true;
-            setMapLocked(true);
-            fistDetectorRef.current.reset();
-            horizontalSwipeDetectorRef.current.reset();
-            smoothedPosRef.current = center;
-            if (cursorRef.current) {
-              cursorRef.current.style.transform = `translate3d(${center.x}px, ${center.y}px, 0)`;
+          if (indexLockHoldStartRef.current === null) {
+            indexLockHoldStartRef.current = now;
+          } else if (now - indexLockHoldStartRef.current >= 250) {
+            const planEl = document.querySelector<HTMLElement>(".map-plan-card");
+            if (planEl) {
+              const r = planEl.getBoundingClientRect();
+              const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+              mapLockRef.current = true;
+              setMapLocked(true);
+              indexLockHoldStartRef.current = null;
+              fistDetectorRef.current.reset();
+              horizontalSwipeDetectorRef.current.reset();
+              fingerZoomDetectorRef.current.reset();
+              smoothedPosRef.current = center;
+              if (cursorRef.current) {
+                cursorRef.current.style.transform = `translate3d(${center.x}px, ${center.y}px, 0)`;
+              }
+              updateHoveredTarget(null);
+              lastIndexHorizontalRef.current = true;
+              lastTelemetryUpdateRef.current = now;
+              setTelemetry({
+                x: Math.round(hand.palmPosition[0]),
+                y: Math.round(hand.palmPosition[1]),
+                z: Math.round(hand.palmPosition[2]),
+                pinch: Number(hand.pinchStrength.toFixed(2)),
+                grab: Number(hand.grabStrength.toFixed(2)),
+                vx: Math.round(hand.palmVelocity[0]),
+                vy: Math.round(hand.palmVelocity[1]),
+                palmUp,
+                indexHorizontal: true,
+              });
+              return;
             }
-            updateHoveredTarget(null);
-            lastIndexHorizontalRef.current = true;
-            lastTelemetryUpdateRef.current = now;
-            setTelemetry({
-              x: Math.round(hand.palmPosition[0]),
-              y: Math.round(hand.palmPosition[1]),
-              z: Math.round(hand.palmPosition[2]),
-              pinch: Number(hand.pinchStrength.toFixed(2)),
-              grab: Number(hand.grabStrength.toFixed(2)),
-              vx: Math.round(hand.palmVelocity[0]),
-              vy: Math.round(hand.palmVelocity[1]),
-              palmUp,
-              indexHorizontal: true,
-            });
-            return;
           }
+        } else {
+          indexLockHoldStartRef.current = null;
         }
 
         smoothedPosRef.current = nextPos;
@@ -582,14 +816,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           if (count === 2) {
             if (mapGesturesOnlyRef.current) {
               swipeDetectorRef.current.reset();
-              const zoom = zoomDetectorRef.current.update(
-                hands[0],
-                hands[1],
-                now,
-              );
-              if (zoom.triggered && zoom.direction) {
-                fireTwoHandZoom(zoom.direction);
-              }
+              zoomDetectorRef.current.reset();
             } else {
               zoomDetectorRef.current.reset();
               const swipe = swipeDetectorRef.current.update(hands[0], hands[1], now);
@@ -605,14 +832,22 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           swipeDetectorRef.current.reset();
           zoomDetectorRef.current.reset();
 
-          // 3. Detección del gesto "Cerrar puño" (para seleccionar elementos en toda la app)
-          const fist = fistDetectorRef.current.update(hand.grabStrength, now);
-          const fistBucket = Math.round(fist.progress * 20) / 20;
-          if (fistBucket !== lastFistBucketRef.current) {
-            lastFistBucketRef.current = fistBucket;
-            setFistProgress(fistBucket);
+          // 3. Detección del gesto "Cerrar puño" (no disparar mientras se hace pulgar+puño para fijar/mover mapa)
+          if (indexHorizontal) {
+            fistDetectorRef.current.reset();
+            if (lastFistBucketRef.current !== 0) {
+              lastFistBucketRef.current = 0;
+              setFistProgress(0);
+            }
+          } else {
+            const fist = fistDetectorRef.current.update(hand.grabStrength, now);
+            const fistBucket = Math.round(fist.progress * 20) / 20;
+            if (fistBucket !== lastFistBucketRef.current) {
+              lastFistBucketRef.current = fistBucket;
+              setFistProgress(fistBucket);
+            }
+            if (fist.triggered) fireFistSelection();
           }
-          if (fist.triggered) fireFistSelection();
 
           // 4. Detección del gesto "Pellizco / Pinza" (deshabilitado en el mapa)
           if (mapGesturesOnlyRef.current) {
@@ -664,8 +899,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             verticalSwipeDetectorRef.current.reset();
           }
 
-          // 5c. Swipe horizontal con una palma (deshabilitado en el mapa)
-          if (!mapGesturesOnlyRef.current) {
+          // 5c. Swipe horizontal con una palma (activo fuera del mapa o para cerrar el modal del QR)
+          if (!mapGesturesOnlyRef.current || qrModalOpen) {
             const hSwipe = horizontalSwipeDetectorRef.current.update(
               hand.palmVelocity,
               hand.grabStrength,
@@ -708,7 +943,9 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       ws?.close();
     };
   }, [
+    fireFingerZoom,
     fireFistSelection,
+    fireFloorSelect,
     fireHorizontalSwipe,
     firePinch,
     fireTwoHandSwipe,
@@ -836,8 +1073,15 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     setFloorSelectorLocked(false);
     mapLockRef.current = false;
     setMapLocked(false);
+    map3dLockRef.current = false;
+    setMap3dLocked(false);
+    lastIndexHorizontalRef.current = false;
+    indexLockHoldStartRef.current = null;
+    floorHoverStartRef.current = null;
     fistDetectorRef.current.reset();
     swipeDetectorRef.current.reset();
+    floorFingerDetectorRef.current.reset();
+    fingerZoomDetectorRef.current.reset();
     if (enabled) {
       lastFistBucketRef.current = 0;
       setFistProgress(0);
@@ -852,6 +1096,16 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const subscribeHorizontalSwipe = useCallback((listener: HorizontalSwipeListener) => {
     horizontalSwipeListenersRef.current.add(listener);
     return () => { horizontalSwipeListenersRef.current.delete(listener); };
+  }, []);
+
+  const subscribeFloorSelect = useCallback((listener: FloorSelectListener) => {
+    floorSelectListenersRef.current.add(listener);
+    return () => { floorSelectListenersRef.current.delete(listener); };
+  }, []);
+
+  const subscribeFingerZoom = useCallback((listener: FingerZoomListener) => {
+    fingerZoomListenersRef.current.add(listener);
+    return () => { fingerZoomListenersRef.current.delete(listener); };
   }, []);
 
   const subscribeCursor = useCallback((listener: CursorPositionListener) => {
@@ -894,6 +1148,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       setMapGesturesOnly,
       floorSelectorLocked,
       mapLocked,
+      map3dLocked,
       registerTarget,
       openGestureLayer,
       isGestureLayerActive,
@@ -904,6 +1159,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       subscribeZoom,
       subscribeVerticalSwipe,
       subscribeHorizontalSwipe,
+      subscribeFloorSelect,
+      subscribeFingerZoom,
       subscribeCursor,
       triggerSimulatedFist,
       triggerSimulatedWave,
@@ -918,6 +1175,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       setMapGesturesOnly,
       floorSelectorLocked,
       mapLocked,
+      map3dLocked,
       hoveredTargetId,
       fistProgress,
       pinchProgress,
@@ -934,6 +1192,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       subscribeZoom,
       subscribeVerticalSwipe,
       subscribeHorizontalSwipe,
+      subscribeFloorSelect,
+      subscribeFingerZoom,
       subscribeCursor,
       triggerSimulatedFist,
       triggerSimulatedWave,

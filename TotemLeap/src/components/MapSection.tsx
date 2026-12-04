@@ -16,10 +16,11 @@ import {
   type MapMarkerDef,
 } from "../data/mapData";
 import {
+  useFingerZoom,
+  useFloorSelect,
   useGestureTarget,
   useHorizontalSwipe,
   useLeap,
-  useTwoHandZoom,
   useVerticalSwipe,
 } from "../gestures/hooks";
 import type { SectionId } from "../i18n/translations";
@@ -35,6 +36,7 @@ interface GestureButtonProps {
   onSelect: () => void;
   className?: string;
   active?: boolean;
+  disabled?: boolean;
   priority?: number;
   ariaLabel?: string;
   children: ReactNode;
@@ -45,6 +47,7 @@ function GestureButton({
   onSelect,
   className = "",
   active = false,
+  disabled = false,
   priority = 2,
   ariaLabel,
   children,
@@ -52,6 +55,7 @@ function GestureButton({
   const { ref, isHovered } = useGestureTarget<HTMLButtonElement>({
     id,
     onSelect,
+    disabled,
     priority,
   });
 
@@ -62,7 +66,8 @@ function GestureButton({
       data-gesture-id={id}
       aria-label={ariaLabel}
       aria-pressed={active}
-      className={`${className} ${active ? "is-active" : ""} ${isHovered ? "is-hovered" : ""
+      disabled={disabled}
+      className={`${className} ${active ? "is-active" : ""} ${isHovered && !disabled ? "is-hovered" : ""
         }`.trim()}
       onClick={onSelect}
     >
@@ -117,19 +122,20 @@ function FloorMarkerPin({
 }
 
 /**
- * Vista interactiva del visor 3D que captura el gesto de puño en toda su área
- * para pasar directamente a los planos 2D por plantas.
+ * Vista interactiva del visor 3D del edificio.
+ * Cuando el puntero está centrado (`map3dLocked`), permite hacer puño para abrir los planos 2D.
  */
 function Building3DStage({
-  language,
+  locked,
   onEnterPlans,
 }: {
-  language: string;
+  locked: boolean;
   onEnterPlans: () => void;
 }) {
-  const { ref, isHovered } = useGestureTarget<HTMLDivElement>({
+  const { ref } = useGestureTarget<HTMLDivElement>({
     id: "etsiit-3d-stage-fist",
     onSelect: onEnterPlans,
+    disabled: !locked,
     priority: 1,
   });
 
@@ -137,26 +143,9 @@ function Building3DStage({
     <div
       ref={ref}
       data-gesture-id="etsiit-3d-stage-fist"
-      className={`map-plan-card ${isHovered ? "is-hovered" : ""}`}
+      className={`map-plan-card map-3d-stage ${locked ? "is-locked" : ""}`}
       style={{ position: "relative", flex: 1, overflow: "hidden" }}
     >
-      <div className="map-plan-badge" style={{ zIndex: 10 }}>
-        {language === "es"
-          ? "🏫 Vista 3D ETSIIT · Mueve la mano para girar · ✊ Puño para ver planos"
-          : "🏫 ETSIIT 3D View · Move hand to rotate · ✊ Fist to open floor plans"}
-      </div>
-
-      <div className="map-zoom-controls" style={{ zIndex: 10 }}>
-        <GestureButton
-          id="map-open-2d-btn"
-          className="map-floor-chip is-active"
-          onSelect={onEnterPlans}
-          priority={2}
-        >
-          {language === "es" ? "🗺️ Ver planos 2D" : "🗺️ Floor plans"}
-        </GestureButton>
-      </div>
-
       <Etsiit3DViewer />
     </div>
   );
@@ -169,6 +158,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     telemetry,
     floorSelectorLocked,
     mapLocked,
+    map3dLocked,
     setMapGesturesOnly,
   } = useLeap();
   const ui = t.mapUi;
@@ -193,14 +183,16 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
   );
   const [detailMarker, setDetailMarker] = useState<MapMarkerDef | null>(null);
   const [qrExpanded, setQrExpanded] = useState(false);
+  const [infoModalOpen, setInfoModalOpen] = useState(false);
 
   useHorizontalSwipe(
     (direction) => {
       if (direction === "left") {
         setQrExpanded(false);
+        setInfoModalOpen(false);
       }
     },
-    viewMode === "2d",
+    viewMode === "2d" && (qrExpanded || infoModalOpen),
   );
   const [imgRatio, setImgRatio] = useState<number>(4 / 3);
   const [stageSize, setStageSize] = useState<{
@@ -250,10 +242,17 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     [floorId],
   );
 
+  const commonMarkers = useMemo(
+    () => MAP_MARKERS.filter((m) => m.kind === "service"),
+    [],
+  );
+
   const handleSelectMarker = useCallback((marker: MapMarkerDef) => {
     setFloorId(marker.floor);
     setSelectedMarker(marker);
     setDetailMarker(marker);
+    setQrExpanded(false);
+    setInfoModalOpen(false);
   }, []);
 
   const handleZoomIn = useCallback(() => {
@@ -287,15 +286,21 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     });
   }, viewMode === "2d" && floorSelectorLocked);
 
-  // Zoom bimanual (solo en 2D)
-  useTwoHandZoom((direction) => {
-    if (viewMode !== "2d") return;
-    if (direction === "in") {
-      handleZoomIn();
-    } else {
-      handleZoomOut();
+  // Selección directa de planta por combinación de dedos (solo en 2D dentro del selector)
+  useFloorSelect((nextFloor) => {
+    if (viewMode !== "2d" || !floorSelectorLocked) return;
+    setFloorId(nextFloor);
+  }, viewMode === "2d" && floorSelectorLocked);
+
+  // Zoom por número de dedos (1 = estándar 1.0× ... 5 = máximo) cuando el mapa está fijado
+  useFingerZoom((fingers) => {
+    if (viewMode !== "2d" || !mapLocked) return;
+    const nextZoom = Number((1 + (fingers - 1) * 0.35).toFixed(2));
+    setZoomLevel(nextZoom);
+    if (nextZoom === 1) {
+      setPanOffset({ x: 0, y: 0 });
     }
-  }, viewMode === "2d");
+  }, viewMode === "2d" && mapLocked);
 
   // Mover el plano en 2D con el dedo índice
   useEffect(() => {
@@ -318,8 +323,8 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     const dy = telemetry.z - dragAnchorRef.current.y;
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
 
-    const stepX = Math.max(-3.5, Math.min(3.5, dx * 0.06));
-    const stepY = Math.max(-3.5, Math.min(3.5, dy * 0.06));
+    const stepX = Math.max(-3.5, Math.min(3.5, -dx * 0.06));
+    const stepY = Math.max(-3.5, Math.min(3.5, -dy * 0.06));
     const maxPan = Math.max(22, ((zoomLevel - 1) / zoomLevel) * 48 + 22);
 
     setPanOffset((prev) => ({
@@ -335,14 +340,49 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     zoomLevel,
   ]);
 
-  // MODO 1: Vista 3D exterior del edificio (se sale a los planos 2D con puño)
+  // MODO 1: Vista 3D exterior del edificio
   if (viewMode === "3d") {
     return (
       <div className="map-section">
         <Building3DStage
-          language={language}
+          locked={map3dLocked}
           onEnterPlans={() => setViewMode("2d")}
         />
+
+        <div className="map-bottom-slot">
+          <div className="map-left-controls">
+            <GestureButton
+              id="map-open-2d-btn"
+              className="map-3d-big-btn"
+              onSelect={() => setViewMode("2d")}
+              ariaLabel={language === "es" ? "Ver planos 2D" : "Floor plans"}
+            >
+              {language === "es" ? "🗺️ Ver planos 2D" : "🗺️ Floor plans"}
+            </GestureButton>
+          </div>
+
+          <div className="map-quick-bar">
+            <span className="map-quick-title">{ui.quickDestinations}</span>
+            <div className="map-quick-chips">
+              {commonMarkers.map((marker) => (
+                <GestureButton
+                  key={marker.id}
+                  id={`map-3d-quick-${marker.id}`}
+                  className="map-quick-chip"
+                  onSelect={() => {
+                    handleSelectMarker(marker);
+                    setViewMode("2d");
+                  }}
+                >
+                  <span className="map-quick-chip-icon">{marker.icon}</span>
+                  <span>
+                    {language === "es" ? marker.titleEs : marker.titleEn}
+                  </span>
+                </GestureButton>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -356,42 +396,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
         <div className="map-plan-badge">
           {language === "es" ? currentFloor.nameEs : currentFloor.nameEn}
           {floorMarkers.length === 0 ? ` · ${ui.noMarkersFloor}` : ""}
-          {telemetry.indexHorizontal ? ` · ☝️ ${ui.indexPanActive}` : ""}
-        </div>
-
-        <div className="map-zoom-controls">
-          <GestureButton
-            id="map-zoom-in"
-            className="map-zoom-btn"
-            onSelect={handleZoomIn}
-            ariaLabel={ui.zoomIn}
-          >
-            +
-          </GestureButton>
-          <GestureButton
-            id="map-zoom-out"
-            className="map-zoom-btn"
-            onSelect={handleZoomOut}
-            ariaLabel={ui.zoomOut}
-          >
-            −
-          </GestureButton>
-          <GestureButton
-            id="map-zoom-reset"
-            className="map-zoom-btn map-zoom-reset"
-            onSelect={handleZoomReset}
-            ariaLabel={ui.zoomReset}
-          >
-            {`${zoomLevel.toFixed(1)}×`}
-          </GestureButton>
-          <GestureButton
-            id="map-back-to-3d"
-            className="map-zoom-btn map-zoom-reset"
-            onSelect={() => setViewMode("3d")}
-            ariaLabel={language === "es" ? "Edificio 3D" : "3D Building"}
-          >
-            🏫 3D
-          </GestureButton>
+          {telemetry.indexHorizontal ? ` · 👍 ${ui.indexPanActive}` : ""}
         </div>
 
         <div ref={viewportRef} className="map-plan-viewport">
@@ -467,118 +472,108 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
         </div>
       </div>
 
-      {/* Zona inferior fija */}
+      {/* Zona inferior fija: controles 3D/zoom a la izquierda + puntos de interés / ficha a la derecha */}
       <div className="map-bottom-slot">
+        <div className="map-left-controls">
+          <GestureButton
+            id="map-back-to-3d"
+            className="map-3d-big-btn"
+            onSelect={() => setViewMode("3d")}
+            ariaLabel={language === "es" ? "Edificio 3D" : "3D Building"}
+          >
+            {language === "es" ? "🏫 Vista 3D" : "🏫 3D View"}
+          </GestureButton>
+          <div className="map-zoom-row">
+            <GestureButton
+              id="map-zoom-in"
+              className="map-zoom-btn"
+              onSelect={handleZoomIn}
+              disabled={zoomLevel >= 2}
+              ariaLabel={ui.zoomIn}
+            >
+              +
+            </GestureButton>
+            <GestureButton
+              id="map-zoom-out"
+              className="map-zoom-btn"
+              onSelect={handleZoomOut}
+              disabled={zoomLevel <= 1}
+              ariaLabel={ui.zoomOut}
+            >
+              −
+            </GestureButton>
+            <GestureButton
+              id="map-zoom-reset"
+              className="map-zoom-btn map-zoom-reset"
+              onSelect={handleZoomReset}
+              ariaLabel={ui.zoomReset}
+            >
+              {`${zoomLevel.toFixed(1)}×`}
+            </GestureButton>
+          </div>
+        </div>
         {detailMarker ? (
           <div className="map-detail-card" role="dialog" aria-live="polite">
+            <div className="map-detail-title map-detail-top-title">
+              <span>{detailMarker.icon}</span>
+              <strong>
+                {language === "es"
+                  ? detailMarker.titleEs
+                  : detailMarker.titleEn}
+              </strong>
+            </div>
+
             <div className="map-route-with-qr">
-              <div className="map-route-info-col">
-                <div className="map-route-header">
-                  <div className="map-detail-title">
-                    <span>{detailMarker.icon}</span>
-                    <strong>
-                      {language === "es"
-                        ? detailMarker.titleEs
-                        : detailMarker.titleEn}
-                    </strong>
-                  </div>
-                  <GestureButton
-                    id="map-close-detail"
-                    className="map-cancel-btn"
-                    onSelect={() => {
-                      setDetailMarker(null);
-                      setSelectedMarker(null);
-                    }}
-                  >
-                    {ui.closeDetail}
-                  </GestureButton>
-                </div>
+              {detailMarker.kind === "classroom" && detailMarker.classes && (
+                <GestureButton
+                  id="map-open-schedule-btn"
+                  className="map-qr-box map-vertical-tile"
+                  onSelect={() => setInfoModalOpen(true)}
+                >
+                  <span className="map-vertical-tile-icon" aria-hidden="true">
+                    📅
+                  </span>
+                  <span className="map-vertical-tile-label">
+                    {language === "es" ? "Ver horario" : "View schedule"}
+                  </span>
+                </GestureButton>
+              )}
 
-                {detailMarker.kind === "classroom" && detailMarker.classes && (
-                  <div className="map-detail-body">
-                    <div className="map-detail-subtitle">
-                      {ui.classroomScheduleTitle}
-                    </div>
-                    <div className="map-schedule-list">
-                      {detailMarker.classes.map((item, idx) => (
-                        <div key={idx} className="map-schedule-row">
-                          <span className="map-schedule-time">{item.time}</span>
-                          <span className="map-schedule-subject">
-                            {language === "es"
-                              ? item.subjectEs
-                              : item.subjectEn}
-                          </span>
-                          <span className="map-schedule-group">
-                            {item.group}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              {detailMarker.kind === "office" && detailMarker.officeInfo && (
+                <GestureButton
+                  id="map-open-office-btn"
+                  className="map-qr-box map-vertical-tile"
+                  onSelect={() => setInfoModalOpen(true)}
+                >
+                  <span className="map-vertical-tile-icon" aria-hidden="true">
+                    👨‍🏫
+                  </span>
+                  <span className="map-vertical-tile-label">
+                    {language === "es" ? "Ver despacho" : "View office"}
+                  </span>
+                </GestureButton>
+              )}
 
-                {detailMarker.kind === "office" && detailMarker.officeInfo && (
-                  <div className="map-detail-body">
-                    <div className="map-office-grid">
-                      <div>
-                        <span className="map-route-tag">
-                          {ui.officeProfessorLabel}:{" "}
-                        </span>
-                        <strong>{detailMarker.officeInfo.professor}</strong>
-                      </div>
-                      <div>
-                        <span className="map-route-tag">
-                          {ui.officeDeptLabel}:{" "}
-                        </span>
-                        <span>
-                          {language === "es"
-                            ? detailMarker.officeInfo.departmentEs
-                            : detailMarker.officeInfo.departmentEn}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="map-route-tag">
-                          {ui.officeTutoringLabel}:{" "}
-                        </span>
-                        <span>
-                          {language === "es"
-                            ? detailMarker.officeInfo.scheduleEs
-                            : detailMarker.officeInfo.scheduleEn}
-                        </span>
-                      </div>
-                    </div>
-                    <div
-                      className={`map-office-status ${isProfessorInOfficeNow(detailMarker.officeInfo)
-                        ? "is-present"
-                        : "is-absent"
-                        }`}
-                    >
-                      {isProfessorInOfficeNow(detailMarker.officeInfo)
-                        ? `🟢 ${ui.officeInNow}`
-                        : `🔴 ${ui.officeOutNow}`}
-                    </div>
-                  </div>
-                )}
-
-                {detailMarker.kind === "service" &&
-                  detailMarker.targetSection && (
-                    <div className="map-route-actions">
-                      <GestureButton
-                        id="map-open-section-btn"
-                        className="map-action-pill"
-                        onSelect={() =>
-                          onNavigateSection(detailMarker.targetSection!)
-                        }
-                      >
-                        {ui.openSection}
-                      </GestureButton>
-                    </div>
-                  )}
-              </div>
+              {detailMarker.kind === "service" && detailMarker.targetSection && (
+                <GestureButton
+                  id="map-open-section-btn"
+                  className="map-qr-box map-vertical-tile"
+                  onSelect={() =>
+                    onNavigateSection(detailMarker.targetSection!)
+                  }
+                >
+                  <span className="map-vertical-tile-icon" aria-hidden="true">
+                    🔗
+                  </span>
+                  <span className="map-vertical-tile-label">
+                    {ui.openSection}
+                  </span>
+                </GestureButton>
+              )}
 
               <GestureButton
                 id="map-qr-btn"
-                className="map-qr-box"
+                className="map-qr-box map-vertical-tile"
                 onSelect={() => setQrExpanded(true)}
                 ariaLabel={ui.qrTitle}
               >
@@ -588,8 +583,23 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
                     className="map-qr-svg"
                   />
                 </div>
-                <span className="map-qr-title">{ui.qrTitle}</span>
-                <span className="map-qr-sub">{ui.qrSubtitle}</span>
+                <span className="map-vertical-tile-label">{ui.qrTitle}</span>
+              </GestureButton>
+
+              <GestureButton
+                id="map-close-detail"
+                className="map-qr-box map-vertical-tile map-vertical-close"
+                onSelect={() => {
+                  setDetailMarker(null);
+                  setSelectedMarker(null);
+                  setQrExpanded(false);
+                  setInfoModalOpen(false);
+                }}
+              >
+                <span className="map-vertical-tile-icon" aria-hidden="true">
+                  ✕
+                </span>
+                <span className="map-vertical-tile-label">{ui.closeDetail}</span>
               </GestureButton>
             </div>
           </div>
@@ -642,10 +652,107 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
               />
             </div>
             <p className="map-qr-modal-sub">{ui.qrSubtitle}</p>
+            <p className="map-qr-modal-hint">
+              {language === "es"
+                ? "← Desliza la palma a la izquierda para cerrar"
+                : "← Swipe palm left to close"}
+            </p>
             <GestureButton
               id="map-qr-close"
               className="map-cancel-btn"
               onSelect={() => setQrExpanded(false)}
+            >
+              {ui.closeDetail}
+            </GestureButton>
+          </div>
+        </div>
+      )}
+      {infoModalOpen && detailMarker && (
+        <div
+          className="map-qr-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={
+            language === "es" ? detailMarker.titleEs : detailMarker.titleEn
+          }
+        >
+          <div className="map-qr-modal map-info-modal">
+            <h3 className="map-qr-modal-title">
+              {detailMarker.icon}{" "}
+              {language === "es" ? detailMarker.titleEs : detailMarker.titleEn}
+            </h3>
+
+            {detailMarker.kind === "classroom" && detailMarker.classes && (
+              <div className="map-info-modal-body">
+                <div className="map-detail-subtitle">
+                  {ui.classroomScheduleTitle}
+                </div>
+                <div className="map-schedule-list map-schedule-list-large">
+                  {detailMarker.classes.map((item, idx) => (
+                    <div key={idx} className="map-schedule-row">
+                      <span className="map-schedule-time">{item.time}</span>
+                      <span className="map-schedule-subject">
+                        {language === "es" ? item.subjectEs : item.subjectEn}
+                      </span>
+                      <span className="map-schedule-group">{item.group}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {detailMarker.kind === "office" && detailMarker.officeInfo && (
+              <div className="map-info-modal-body">
+                <div className="map-office-grid map-office-grid-large">
+                  <div>
+                    <span className="map-route-tag">
+                      {ui.officeProfessorLabel}:{" "}
+                    </span>
+                    <strong>{detailMarker.officeInfo.professor}</strong>
+                  </div>
+                  <div>
+                    <span className="map-route-tag">
+                      {ui.officeDeptLabel}:{" "}
+                    </span>
+                    <span>
+                      {language === "es"
+                        ? detailMarker.officeInfo.departmentEs
+                        : detailMarker.officeInfo.departmentEn}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="map-route-tag">
+                      {ui.officeTutoringLabel}:{" "}
+                    </span>
+                    <span>
+                      {language === "es"
+                        ? detailMarker.officeInfo.scheduleEs
+                        : detailMarker.officeInfo.scheduleEn}
+                    </span>
+                  </div>
+                </div>
+                <div
+                  className={`map-office-status ${isProfessorInOfficeNow(detailMarker.officeInfo)
+                    ? "is-present"
+                    : "is-absent"
+                    }`}
+                >
+                  {isProfessorInOfficeNow(detailMarker.officeInfo)
+                    ? `🟢 ${ui.officeInNow}`
+                    : `🔴 ${ui.officeOutNow}`}
+                </div>
+              </div>
+            )}
+
+            <p className="map-qr-modal-hint">
+              {language === "es"
+                ? "← Desliza la palma a la izquierda para cerrar"
+                : "← Swipe palm left to close"}
+            </p>
+            <GestureButton
+              id="map-info-close"
+              className="map-cancel-btn"
+              onSelect={() => setInfoModalOpen(false)}
             >
               {ui.closeDetail}
             </GestureButton>

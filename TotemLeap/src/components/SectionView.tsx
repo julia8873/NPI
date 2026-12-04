@@ -3,7 +3,7 @@ import { useAccessibility } from "../context/AccessibilityContext";
 import { SECTION_THEME_MAP } from "../data/sections";
 import { useGestureTarget, useWaveGoodbye } from "../gestures/hooks";
 import type { SectionId } from "../i18n/translations";
-import { SectionIcon, WaveGlyph } from "./SectionIcons";
+import { SectionIcon } from "./SectionIcons";
 import { MapSection } from "./MapSection";
 import { ActivitiesSection } from "./ActivitiesSection";
 import { AsignaturasSection } from "./AsignaturasSection";
@@ -31,7 +31,7 @@ export function SectionView({
   const copy = t.sections[sectionId];
 
   // Gesto reutilizable "Adiós ×3" para volver al menú principal
-  const { waveProgress } = useWaveGoodbye(onBack);
+  useWaveGoodbye(onBack);
 
   const { ref: backRef, isHovered: backHovered } =
     useGestureTarget<HTMLButtonElement>({
@@ -50,31 +50,18 @@ export function SectionView({
 
   return (
     <main className="section-view" style={style}>
-      {/* Barra superior con botón de regreso e indicador Adiós ×3 (oculta en mapa para maximizar espacio) */}
-      {sectionId !== "mapa" && (
-        <div className="section-view-topbar">
-          <button
-            ref={backRef}
-            type="button"
-            className={`back-pill-btn ${backHovered ? "is-hovered" : ""}`}
-            onClick={onBack}
-          >
-            <span aria-hidden="true">←</span>
-            <span>{t.gestures.backToMenu}</span>
-          </button>
-
-          <div
-            className={`wave-return-chip ${waveProgress > 0 ? "wave-active" : ""}`}
-          >
-            <WaveGlyph className="wave-chip-svg" />
-            <span>
-              {waveProgress > 0
-                ? `${t.gestures.waveProgress} ${waveProgress}/3`
-                : t.gestures.waveBack}
-            </span>
-          </div>
-        </div>
-      )}
+      {/* Barra superior con botón de regreso */}
+      <div className="section-view-topbar">
+        <button
+          ref={backRef}
+          type="button"
+          className={`back-pill-btn ${backHovered ? "is-hovered" : ""}`}
+          onClick={onBack}
+        >
+          <span aria-hidden="true">←</span>
+          <span>{t.gestures.backToMenu}</span>
+        </button>
+      </div>
 
       {/* Cabecera grande de la sección (oculta en mapa para dar máximo espacio al plano) */}
       {sectionId !== "mapa" && (

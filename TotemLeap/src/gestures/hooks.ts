@@ -3,7 +3,10 @@ import { GestureLayerContext } from "./GestureLayerContext";
 import { LeapContext } from "./LeapContext";
 import type {
   CursorPositionListener,
+  FingerZoomListener,
   FistListener,
+  FloorSelectId,
+  FloorSelectListener,
   HorizontalSwipeListener,
   PinchListener,
   SwipeDirection,
@@ -217,6 +220,46 @@ export function useHorizontalSwipe(
       if (isGestureLayerActive(layer)) onSwipeRef.current(direction);
     });
   }, [enabled, subscribeHorizontalSwipe, isGestureLayerActive, layer]);
+}
+
+/**
+ * Hook para seleccionar planta manteniendo una combinación de dedos en el selector de plantas.
+ */
+export function useFloorSelect(
+  onFloorSelect: FloorSelectListener,
+  enabled = true,
+) {
+  const { subscribeFloorSelect, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
+  const onSelectRef = useRef(onFloorSelect);
+  useEffect(() => { onSelectRef.current = onFloorSelect; }, [onFloorSelect]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeFloorSelect((floorId: FloorSelectId) => {
+      if (isGestureLayerActive(layer)) onSelectRef.current(floorId);
+    });
+  }, [enabled, subscribeFloorSelect, isGestureLayerActive, layer]);
+}
+
+/**
+ * Hook para ajustar el zoom del mapa manteniendo de 1 a 5 dedos extendidos.
+ */
+export function useFingerZoom(
+  onFingerZoom: FingerZoomListener,
+  enabled = true,
+) {
+  const { subscribeFingerZoom, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
+  const onZoomRef = useRef(onFingerZoom);
+  useEffect(() => { onZoomRef.current = onFingerZoom; }, [onFingerZoom]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeFingerZoom((fingers: number) => {
+      if (isGestureLayerActive(layer)) onZoomRef.current(fingers);
+    });
+  }, [enabled, subscribeFingerZoom, isGestureLayerActive, layer]);
 }
 
 /**
