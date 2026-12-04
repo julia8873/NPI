@@ -109,7 +109,7 @@ export interface TranslationDictionary {
     empty: string;
     previous: string;
     next: string;
-    barArrows: string;
+    barSwipeH: string;
     barSwipeV: string;
     barPinch: string;
   };
@@ -316,7 +316,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       empty: "No hay actividades en este filtro",
       previous: "Actividad anterior",
       next: "Actividad siguiente",
-      barArrows: "Puño en ‹ ›: cartel",
+      barSwipeH: "Palma ↔: cartel",
       barSwipeV: "Palma ↕: filtro",
       barPinch: "Pinza: QR",
     },
@@ -518,7 +518,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       empty: "No activities in this filter",
       previous: "Previous activity",
       next: "Next activity",
-      barArrows: "Fist on ‹ ›: poster",
+      barSwipeH: "Palm ↔: poster",
       barSwipeV: "Palm ↕: filter",
       barPinch: "Pinch: QR",
     },
