@@ -7,6 +7,7 @@ import { HandGlyph, SectionIcon } from "./SectionIcons";
 
 interface SectionCardProps {
   theme: SectionTheme;
+  index?: number;
   onEnter: (id: SectionId) => void;
 }
 
@@ -15,7 +16,7 @@ interface SectionCardProps {
  * Se registra como objetivo gestual para ampliarse al pasar la mano encima
  * y abrir la sección al realizar el gesto "Cerrar puño".
  */
-export function SectionCard({ theme, onEnter }: SectionCardProps) {
+export function SectionCard({ theme, index = 0, onEnter }: SectionCardProps) {
   const { t } = useAccessibility();
   const copy = t.sections[theme.id];
 
@@ -31,6 +32,8 @@ export function SectionCard({ theme, onEnter }: SectionCardProps) {
     "--accent-color": theme.accentColor,
     "--border-color": theme.borderColor,
     "--glow-color": theme.glowColor,
+    "--card-index": index,
+    "--card-press": isHovered ? `${(-fistProgress * 8).toFixed(1)}px` : "0px",
   } as CSSProperties;
 
   return (

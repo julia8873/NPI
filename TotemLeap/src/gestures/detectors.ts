@@ -522,7 +522,6 @@ export class TwoHandZoomDetector {
 
     const leftNx = leftHand.palmNormal?.[0] ?? 0;
     const rightNx = rightHand.palmNormal?.[0] ?? 0;
-    const palmsFacingOut = leftNx < -0.2 && rightNx > 0.2;
     const palmsFacingEachOther = leftNx > 0.2 && rightNx < -0.2;
 
     // Si (x1 - x2) y (vx1 - vx2) tienen el mismo signo, la distancia horizontal crece (separar)
@@ -530,7 +529,7 @@ export class TwoHandZoomDetector {
       (hand1.palmPosition[0] - hand2.palmPosition[0]) * (vx1 - vx2) > 0;
 
     const currentDir: ZoomDirection | null =
-      palmsFacingOut && separating
+      separating && !palmsFacingEachOther
         ? "in"
         : palmsFacingEachOther && !separating
           ? "out"

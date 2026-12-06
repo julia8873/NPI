@@ -40,6 +40,7 @@ export function GestureGuideBar({
   const isActivities = sectionId === "actividades";
   const isProfesorado = sectionId === "profesorado";
   const isAsignaturas = sectionId === "asignaturas";
+  const isFaq = sectionId === "faq";
 
   return (
     <footer className="gesture-guide-bar" aria-live="polite">
@@ -282,6 +283,44 @@ export function GestureGuideBar({
             <span>{t.asignaturasUi.barBack}</span>
           </div>
         </>
+      ) : isFaq ? (
+        <>
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "swipe" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <SwipeGlyph className="gesture-svg" />
+            </span>
+            <span>{t.faqUi.barSwipeH}</span>
+          </div>
+
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "swipe-up" ||
+              lastGestureFeedback === "swipe-down"
+                ? "hint-active"
+                : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap gesture-icon-vertical">
+              <SwipeGlyph className="gesture-svg" />
+            </span>
+            <span>{t.faqUi.barSwipeV}</span>
+          </div>
+
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "pinch" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <PinchGlyph className="gesture-svg" />
+            </span>
+            <span>{t.faqUi.barPinch}</span>
+          </div>
+        </>
       ) : (
         <>
           <div className="gesture-hint">
@@ -301,10 +340,36 @@ export function GestureGuideBar({
             </span>
             <span>{t.gestures.closeFist}</span>
           </div>
+
+          {!inSection && (
+            <>
+              <div
+                className={`gesture-hint ${
+                  lastGestureFeedback === "swipe-down" ? "hint-active" : ""
+                }`}
+              >
+                <span className="gesture-icon-wrap">
+                  <VerticalSwipeGlyph className="gesture-svg" />
+                </span>
+                <span>{t.gestures.swipeLanguage}</span>
+              </div>
+
+              <div
+                className={`gesture-hint ${
+                  lastGestureFeedback === "zoom" ? "hint-active" : ""
+                }`}
+              >
+                <span className="gesture-icon-wrap">
+                  <SwipeGlyph className="gesture-svg" />
+                </span>
+                <span>{t.gestures.zoomFont}</span>
+              </div>
+            </>
+          )}
         </>
       )}
 
-      {!isMapSubLock && (
+      {!isMapSubLock && inSection && (
         <div
           className={`gesture-hint ${inSection ? "hint-emphasized" : ""} ${
             waveProgress > 0 || lastGestureFeedback === "wave"

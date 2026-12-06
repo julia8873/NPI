@@ -1,7 +1,12 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { useAccessibility } from "../context/AccessibilityContext";
 import { SECTION_THEME_MAP } from "../data/sections";
-import { useGestureTarget, useLeap } from "../gestures/hooks";
+import {
+  useGestureTarget,
+  useLeap,
+  useTwoHandZoom,
+  useVerticalSwipe,
+} from "../gestures/hooks";
 import type { SectionId } from "../i18n/translations";
 import { GlobeGlyph, SectionIcon } from "./SectionIcons";
 
@@ -9,8 +14,14 @@ import { GlobeGlyph, SectionIcon } from "./SectionIcons";
  * Cabecera del tótem con marca "ETSIIT Go", título de sección (en mapa), reloj/fecha en directo,
  * botones de accesibilidad (idioma y tamaño de letra) e indicador de sensor Leap Motion.
  */
-export function TotemHeader({ sectionId = null }: { sectionId?: SectionId | null }) {
-  const { language, toggleLanguage, fontScale, cycleFontScale, t } =
+export function TotemHeader({
+  sectionId = null,
+  onOpenScreensaver,
+}: {
+  sectionId?: SectionId | null;
+  onOpenScreensaver?: () => void;
+}) {
+  const { language, toggleLanguage, fontScale, cycleFontScale, decreaseFontScale, t } =
     useAccessibility();
   const {
     connected,
@@ -22,8 +33,30 @@ export function TotemHeader({ sectionId = null }: { sectionId?: SectionId | null
     triggerSimulatedWave,
     triggerSimulatedPinch,
     triggerSimulatedSwipe,
+    triggerSimulatedZoom,
     telemetry,
   } = useLeap();
+
+  // Cambiar idioma con swipe hacia abajo (activo donde el swipe vertical no navega filtros/plantas)
+  const canSwipeLanguage =
+    sectionId !== "actividades" &&
+    sectionId !== "faq" &&
+    sectionId !== "mapa";
+
+  useVerticalSwipe((direction) => {
+    if (direction === "down") {
+      toggleLanguage();
+    }
+  }, canSwipeLanguage);
+
+  // Aumentar/reducir tamaño de letra con el gesto de dos manos (solo cuando hay 2 manos en el sensor)
+  useTwoHandZoom((direction) => {
+    if (direction === "in") {
+      cycleFontScale();
+    } else if (direction === "out") {
+      decreaseFontScale();
+    }
+  });
 
   const [now, setNow] = useState(() => new Date());
   const [popoverOpen, setPopoverOpen] = useState(false);
@@ -219,6 +252,25 @@ export function TotemHeader({ sectionId = null }: { sectionId?: SectionId | null
                 >
                   {t.simulator.simulateSwipeRight}
                 </button>
+                <button
+                  type="button"
+                  className="sim-action-btn sim-action-full"
+                  onClick={() => triggerSimulatedZoom("in")}
+                >
+                  {t.simulator.simulateZoomIn}
+                </button>
+                {onOpenScreensaver && (
+                  <button
+                    type="button"
+                    className="sim-action-btn sim-action-full"
+                    onClick={() => {
+                      setPopoverOpen(false);
+                      onOpenScreensaver();
+                    }}
+                  >
+                    {t.simulator.previewScreensaver}
+                  </button>
+                )}
               </div>
             </div>
           )}

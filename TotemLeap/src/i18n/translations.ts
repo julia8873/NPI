@@ -46,6 +46,8 @@ export interface TranslationDictionary {
     fistDetected: string;
     waveProgress: string;
     backToMenu: string;
+    swipeLanguage: string;
+    zoomFont: string;
   };
   simulator: {
     title: string;
@@ -59,6 +61,42 @@ export interface TranslationDictionary {
     simulatePinch: string;
     simulateSwipeLeft: string;
     simulateSwipeRight: string;
+    simulateZoomIn: string;
+    previewScreensaver: string;
+  };
+  faqUi: {
+    categories: {
+      todas: string;
+      ti: string;
+      tramites: string;
+      biblioteca: string;
+      campus: string;
+    };
+    viewing: string;
+    questionCounter: string;
+    openRelated: string;
+    pinchQr: string;
+    qrTitle: string;
+    qrHelp: string;
+    previous: string;
+    next: string;
+    empty: string;
+    barSwipeH: string;
+    barSwipeV: string;
+    barPinch: string;
+  };
+  screensaverUi: {
+    standbyBadge: string;
+    headline: string;
+    newsHeading: string;
+    activitiesHeading: string;
+    activityBadge: string;
+    wakeHint: string;
+    today: string;
+    tomorrow: string;
+    noLimit: string;
+    placesLeft: string;
+    full: string;
   };
   newsSlides: NewsSlide[];
   sections: Record<SectionId, SectionTranslation>;
@@ -188,6 +226,8 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       fistDetected: "Selección activada",
       waveProgress: "Adiós",
       backToMenu: "Volver al menú",
+      swipeLanguage: "Palma ↓: idioma",
+      zoomFont: "2 manos ↔: letra",
     },
     simulator: {
       title: "Estado Leap Motion",
@@ -195,12 +235,48 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       statusDisconnected: "Sin sensor físico",
       handsLabel: "Manos",
       toggleLabel: "Simular mano con ratón",
-      hint: "Atajos: F = Puño · W = Adiós ×3 · P = Pellizco · A D = Barrido 1 mano · ← → = Barrido 2 manos",
+      hint: "Atajos: F = Puño · W = Adiós ×3 · P = Pellizco · A D = Barrido 1 mano · ← → = Barrido 2 manos · ↓ = Idioma · + = Aumentar letra",
       simulateFist: "Simular Puño (F)",
       simulateWave: "Simular Adiós ×3 (W)",
       simulatePinch: "Simular Pellizco (P)",
       simulateSwipeLeft: "Barrido ← (flecha izq.)",
       simulateSwipeRight: "Barrido → (flecha dcha.)",
+      simulateZoomIn: "Aumentar letra (+)",
+      previewScreensaver: "Probar salvapantallas",
+    },
+    faqUi: {
+      categories: {
+        todas: "Todas",
+        ti: "WiFi y TI",
+        tramites: "Secretaría",
+        biblioteca: "Biblioteca",
+        campus: "Campus",
+      },
+      viewing: "Tema:",
+      questionCounter: "Pregunta {n} de {total}",
+      openRelated: "Ir a {section} →",
+      pinchQr: "Haz la pinza para ver el QR con el enlace oficial",
+      qrTitle: "Enlace e información oficial",
+      qrHelp: "Escanea el código con tu móvil para abrir la página",
+      previous: "Pregunta anterior",
+      next: "Siguiente pregunta",
+      empty: "No hay preguntas en esta categoría",
+      barSwipeH: "Palma ↔: pregunta",
+      barSwipeV: "Palma ↕: tema",
+      barPinch: "Pinza: enlace QR",
+    },
+    screensaverUi: {
+      standbyBadge: "En espera · Noticias y actividades",
+      headline: "Actualidad y agenda ETSIIT",
+      newsHeading: "Noticias destacadas",
+      activitiesHeading: "Próximas actividades",
+      activityBadge: "Actividad",
+      wakeHint: "Acerca tu mano al sensor Leap Motion (o toca la pantalla) para ir al menú",
+      today: "Hoy",
+      tomorrow: "Mañana",
+      noLimit: "Entrada libre",
+      placesLeft: "{n} plazas",
+      full: "Completo",
     },
     newsSlides: [
       {
@@ -390,6 +466,8 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       fistDetected: "Selection triggered",
       waveProgress: "Wave",
       backToMenu: "Back to menu",
+      swipeLanguage: "Palm ↓: language",
+      zoomFont: "2 hands ↔: text size",
     },
     simulator: {
       title: "Leap Motion Status",
@@ -397,12 +475,48 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       statusDisconnected: "No physical sensor",
       handsLabel: "Hands",
       toggleLabel: "Simulate hand with mouse",
-      hint: "Shortcuts: F = Fist · W = Wave ×3 · P = Pinch · A D = One-hand swipe · ← → = Two-hand swipe",
+      hint: "Shortcuts: F = Fist · W = Wave ×3 · P = Pinch · A D = One-hand swipe · ← → = Two-hand swipe · ↓ = Language · + = Larger text",
       simulateFist: "Simulate Fist (F)",
       simulateWave: "Simulate Wave ×3 (W)",
       simulatePinch: "Simulate Pinch (P)",
       simulateSwipeLeft: "Swipe ← (left arrow)",
       simulateSwipeRight: "Swipe → (right arrow)",
+      simulateZoomIn: "Increase text (+)",
+      previewScreensaver: "Preview screensaver",
+    },
+    faqUi: {
+      categories: {
+        todas: "All",
+        ti: "WiFi & IT",
+        tramites: "Registrar",
+        biblioteca: "Library",
+        campus: "Campus",
+      },
+      viewing: "Topic:",
+      questionCounter: "Question {n} of {total}",
+      openRelated: "Open {section} →",
+      pinchQr: "Pinch to view the official link QR code",
+      qrTitle: "Official link & info",
+      qrHelp: "Scan this code with your phone to open the page",
+      previous: "Previous question",
+      next: "Next question",
+      empty: "No questions in this category",
+      barSwipeH: "Palm ↔: question",
+      barSwipeV: "Palm ↕: topic",
+      barPinch: "Pinch: link QR",
+    },
+    screensaverUi: {
+      standbyBadge: "Standby · News & activities",
+      headline: "ETSIIT News & Events",
+      newsHeading: "Featured news",
+      activitiesHeading: "Upcoming activities",
+      activityBadge: "Activity",
+      wakeHint: "Place your hand over the Leap Motion sensor (or tap screen) to open the menu",
+      today: "Today",
+      tomorrow: "Tomorrow",
+      noLimit: "Free entry",
+      placesLeft: "{n} spots",
+      full: "Full",
     },
     newsSlides: [
       {

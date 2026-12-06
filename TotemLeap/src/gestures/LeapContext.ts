@@ -13,6 +13,7 @@ import type {
   TwoHandZoomListener,
   VerticalSwipeListener,
   WaveListener,
+  ZoomDirection,
 } from "./types";
 
 /** Estado y operaciones compartidas por el proveedor de gestos Leap Motion. */
@@ -74,6 +75,7 @@ export interface LeapContextValue {
   triggerSimulatedPinch: () => void;
   triggerSimulatedSwipe: (direction: SwipeDirection) => void;
   triggerSimulatedHorizontalSwipe: (direction: SwipeDirection) => void;
+  triggerSimulatedZoom: (direction: ZoomDirection) => void;
 }
 
 /** Contexto React que distribuye el estado del sensor y el registro de objetivos gestuales. */

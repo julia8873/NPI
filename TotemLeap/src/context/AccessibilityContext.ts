@@ -12,6 +12,7 @@ export interface AccessibilityContextValue {
   toggleLanguage: () => void;
   fontScale: FontScale;
   cycleFontScale: () => void;
+  decreaseFontScale: () => void;
   t: TranslationDictionary;
 }
 

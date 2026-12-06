@@ -1,0 +1,282 @@
+/* ---------------- PREGUNTAS FRECUENTES (FAQ) ---------------- */
+
+.faq-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vh, 16px);
+}
+
+.faq-filtros-barra {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.faq-viendo {
+  font-size: calc(0.95rem * var(--font-scale));
+  color: #475569;
+}
+
+.faq-viendo strong {
+  color: var(--accent-color);
+}
+
+.faq-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.faq-filtro {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  font-size: calc(0.88rem * min(var(--font-scale), 1.18));
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.faq-filtro.is-active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+}
+
+.faq-filtro.is-hovered,
+.faq-filtro:hover {
+  transform: scale(1.07);
+  border-color: var(--border-color);
+}
+
+/* Tarjeta central con flechas a los lados */
+.faq-escenario {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.faq-flecha {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--accent-color);
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.faq-flecha.is-hovered,
+.faq-flecha:hover:not(:disabled) {
+  transform: scale(1.12);
+  box-shadow: 0 10px 24px var(--glow-color);
+}
+
+.faq-flecha:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.faq-tarjeta {
+  position: relative;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vh, 18px);
+  padding: clamp(18px, 2.6vh, 30px);
+  border-radius: 26px;
+  background: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-top: 8px solid var(--cat-color, var(--accent-color));
+  box-shadow: 0 14px 34px var(--glow-color);
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+.faq-tarjeta.cat-ti { --cat-color: #0284c7; }
+.faq-tarjeta.cat-tramites { --cat-color: #d97706; }
+.faq-tarjeta.cat-biblioteca { --cat-color: #0d9488; }
+.faq-tarjeta.cat-campus { --cat-color: #2563eb; }
+
+.faq-tarjeta.desde-derecha { animation-name: faq-desde-derecha; }
+.faq-tarjeta.desde-izquierda { animation-name: faq-desde-izquierda; }
+.faq-tarjeta.desde-abajo { animation-name: faq-desde-abajo; }
+.faq-tarjeta.desde-arriba { animation-name: faq-desde-arriba; }
+
+@keyframes faq-desde-derecha {
+  from { opacity: 0; transform: translateX(56px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes faq-desde-izquierda {
+  from { opacity: 0; transform: translateX(-56px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes faq-desde-abajo {
+  from { opacity: 0; transform: translateY(44px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes faq-desde-arriba {
+  from { opacity: 0; transform: translateY(-44px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.faq-tarjeta-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.faq-categoria-chip,
+.faq-contador-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: calc(0.76rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+}
+
+.faq-categoria-chip {
+  background: color-mix(in srgb, var(--cat-color) 14%, white);
+  color: var(--cat-color);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.faq-contador-chip {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.faq-pregunta {
+  margin: 0;
+  font-size: calc(clamp(1.32rem, 2.7vh, 1.95rem) * var(--font-scale));
+  line-height: 1.16;
+  font-weight: 800;
+  color: #181826;
+}
+
+.faq-respuesta {
+  margin: 0;
+  font-size: calc(clamp(0.95rem, 1.75vh, 1.16rem) * var(--font-scale));
+  line-height: 1.45;
+  color: #334155;
+}
+
+.faq-puntos {
+  margin: 0;
+  padding: 12px 16px 12px 32px;
+  border-radius: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: calc(clamp(0.88rem, 1.55vh, 1.04rem) * var(--font-scale));
+  line-height: 1.38;
+  color: #1e293b;
+}
+
+.faq-puntos li::marker {
+  color: var(--cat-color);
+  font-weight: 800;
+}
+
+.faq-tarjeta-pie {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.faq-ir-btn {
+  align-self: stretch;
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 2px solid color-mix(in srgb, var(--cat-color) 35%, transparent);
+  background: color-mix(in srgb, var(--cat-color) 10%, white);
+  color: var(--cat-color);
+  font-size: calc(0.95rem * var(--font-scale));
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.faq-ir-btn:hover,
+.faq-ir-btn.is-hovered {
+  transform: scale(1.03);
+  background: var(--cat-color);
+  color: #ffffff;
+  box-shadow: 0 8px 20px var(--glow-color);
+}
+
+.faq-pinza {
+  margin: 0;
+  font-size: calc(0.84rem * var(--font-scale));
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+}
+
+.faq-vacio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px dashed rgba(148, 163, 184, 0.45);
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+/* Indicador inferior de preguntas */
+.faq-puntos-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.faq-puntos-nav > span:not(.faq-contador) {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(100, 116, 139, 0.3);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.faq-puntos-nav > span.activo {
+  width: 22px;
+  border-radius: 999px;
+  background: var(--accent-color);
+}
+
+.faq-contador {
+  margin-left: 8px;
+  font-size: calc(0.82rem * var(--font-scale));
+  font-weight: 700;
+  color: #64748b;
+}

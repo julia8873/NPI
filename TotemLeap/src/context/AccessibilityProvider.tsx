@@ -45,6 +45,14 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // Reduce un nivel el tamaño de letra (muy grande -> grande -> normal)
+  const decreaseFontScale = useCallback(() => {
+    setFontScale((prev) => {
+      const idx = SCALE_ORDER.indexOf(prev);
+      return SCALE_ORDER[Math.max(0, idx - 1)];
+    });
+  }, []);
+
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.style.setProperty(
@@ -61,9 +69,10 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
       toggleLanguage,
       fontScale,
       cycleFontScale,
+      decreaseFontScale,
       t: TRANSLATIONS[language],
     }),
-    [language, toggleLanguage, fontScale, cycleFontScale],
+    [language, toggleLanguage, fontScale, cycleFontScale, decreaseFontScale],
   );
 
   return (

@@ -311,6 +311,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           pinchDetectorRef.current.reset();
           waveDetectorRef.current.resetSequence();
           swipeDetectorRef.current.reset();
+          zoomDetectorRef.current.reset();
           horizontalSwipeDetectorRef.current.reset();
           if (!simulatorEnabled) updateHoveredTarget(null);
           if (lastFistBucketRef.current !== 0) { lastFistBucketRef.current = 0; setFistProgress(0); }
@@ -807,7 +808,10 @@ export function LeapProvider({ children }: { children: ReactNode }) {
               swipeDetectorRef.current.reset();
               zoomDetectorRef.current.reset();
             } else {
-              zoomDetectorRef.current.reset();
+              const zoom = zoomDetectorRef.current.update(hands[0], hands[1], now);
+              if (zoom.triggered && zoom.direction) {
+                fireTwoHandZoom(zoom.direction);
+              }
               const swipe = swipeDetectorRef.current.update(hands[0], hands[1], now);
               if (swipe.triggered && swipe.direction) {
                 fireTwoHandSwipe(swipe.direction);
@@ -990,6 +994,13 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           break;
         case "arrowup": fireVerticalSwipe("up"); break;
         case "arrowdown": fireVerticalSwipe("down"); break;
+        case "+":
+        case "=":
+          if (!mapGesturesOnlyRef.current) fireTwoHandZoom("in");
+          break;
+        case "-":
+          if (!mapGesturesOnlyRef.current) fireTwoHandZoom("out");
+          break;
       }
     };
 
@@ -1013,6 +1024,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     fireHorizontalSwipe,
     firePinch,
     fireTwoHandSwipe,
+    fireTwoHandZoom,
     fireVerticalSwipe,
     fireWaveGoodbye,
     handsCount,
@@ -1136,6 +1148,10 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     (direction: SwipeDirection) => fireHorizontalSwipe(direction),
     [fireHorizontalSwipe],
   );
+  const triggerSimulatedZoom = useCallback(
+    (direction: ZoomDirection) => fireTwoHandZoom(direction),
+    [fireTwoHandZoom],
+  );
 
   const value = useMemo<LeapContextValue>(
     () => ({
@@ -1174,6 +1190,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       triggerSimulatedPinch,
       triggerSimulatedSwipe,
       triggerSimulatedHorizontalSwipe,
+      triggerSimulatedZoom,
     }),
     [
       connected,
@@ -1208,6 +1225,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       triggerSimulatedPinch,
       triggerSimulatedSwipe,
       triggerSimulatedHorizontalSwipe,
+      triggerSimulatedZoom,
     ],
   );
 

@@ -260,6 +260,10 @@
   border-color: #818cf8;
 }
 
+.sim-action-full {
+  grid-column: 1 / -1;
+}
+
 /* ---------------- MENÚ PRINCIPAL ---------------- */
 
 .main-menu-content {
@@ -268,6 +272,33 @@
   display: flex;
   flex-direction: column;
   gap: clamp(10px, 1.5vh, 18px);
+  animation: menu-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.news-slide-anim {
+  animation: news-slide-fade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes news-slide-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ---------------- BANNER DE NOTICIAS ---------------- */
@@ -384,15 +415,56 @@
   color: rgba(255, 255, 255, 0.92);
 }
 
-/* ---------------- CUADRÍCULA DE 8 SECCIONES ---------------- */
+/* ---------------- CUADRÍCULA DE 8 SECCIONES (TABLERO 3D) ---------------- */
+
+.sections-board-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+}
 
 .sections-grid {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(4, minmax(0, 1fr));
   gap: clamp(10px, 1.3vh, 16px);
+  transform-style: preserve-3d;
+  transform:
+    translateZ(var(--board-tz, 0px))
+    rotateX(var(--board-rx, 0deg))
+    rotateY(var(--board-ry, 0deg));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.sections-grid.is-tilted {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sections-grid::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 28px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--board-glow-x, 50%) var(--board-glow-y, 50%),
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.08) 45%,
+    transparent 75%
+  );
+  transform: translateZ(-4px);
+  transition: opacity 0.25s ease;
+}
+
+.sections-grid.is-tilted::before {
+  opacity: 1;
 }
 
 .section-card {
@@ -409,22 +481,32 @@
     0 6px 16px rgba(15, 23, 42, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
   cursor: pointer;
+  transform-style: preserve-3d;
   transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease;
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease,
+    background 0.22s ease;
+  animation: card-pop-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--card-index, 0) * 26ms);
   overflow: hidden;
+}
+
+@keyframes card-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
 }
 
 .section-card:hover,
 .section-card.is-hovered {
-  transform: scale(1.035);
+  transform: translateZ(calc(16px + var(--card-press, 0px))) scale(1.03);
   background: var(--card-hover-bg);
   border-color: var(--border-color);
   box-shadow:
-    0 14px 28px var(--glow-color),
-    0 4px 10px rgba(15, 23, 42, 0.08);
+    0 18px 34px var(--glow-color),
+    0 6px 14px rgba(15, 23, 42, 0.1);
   z-index: 2;
 }
 
@@ -449,7 +531,7 @@
 }
 
 .section-card.is-hovered .section-icon-badge {
-  transform: scale(1.06);
+  transform: translateZ(10px) scale(1.06);
 }
 
 .section-icon-badge.large {
@@ -534,6 +616,18 @@
   display: flex;
   flex-direction: column;
   gap: clamp(12px, 1.7vh, 20px);
+  animation: section-view-enter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes section-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .section-view-topbar {

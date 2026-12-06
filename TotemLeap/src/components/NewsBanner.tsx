@@ -37,7 +37,7 @@ export function NewsBanner() {
       onClick={nextSlide}
       aria-label={activeSlide.badge}
     >
-      <div className="news-content">
+      <div key={activeSlide.id} className="news-content news-slide-anim">
         <span className="news-badge">{activeSlide.badge}</span>
         <h2 className="news-title">{activeSlide.title}</h2>
         <p className="news-subtitle">{activeSlide.subtitle}</p>
@@ -53,7 +53,7 @@ export function NewsBanner() {
       </div>
 
       <div className="news-qr-wrapper">
-        <div className="news-qr-box">
+        <div key={activeSlide.id} className="news-qr-box news-slide-anim">
           <QrPatternSvg seed={activeSlide.qrValue} />
         </div>
         <span className="news-qr-label">{activeSlide.qrLabel}</span>
