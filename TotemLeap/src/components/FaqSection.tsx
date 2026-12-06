@@ -1,22 +1,23 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useAccessibility } from "../context/AccessibilityContext";
-import {
-  CATEGORIAS_FAQ,
-  preguntasDe,
-  type PreguntaFaq,
-} from "../data/faq";
+import { CATEGORIAS_FAQ, preguntasDe, type PreguntaFaq } from "../data/faq";
 import {
   useHorizontalSwipe,
   usePinch,
   useVerticalSwipe,
 } from "../gestures/hooks";
+import { useCardTilt3D } from "../gestures/useCardTilt3D";
 import type { SectionId } from "../i18n/translations";
 import { BotonGesto } from "./BotonGesto";
 import { PanelQr } from "./comunes/PanelQr";
 import { ReinicioPorInactividad } from "./comunes/ReinicioPorInactividad";
 import "./FaqSection.css";
 
-type Entrada = "desde-derecha" | "desde-izquierda" | "desde-abajo" | "desde-arriba";
+type Entrada =
+  | "desde-derecha"
+  | "desde-izquierda"
+  | "desde-abajo"
+  | "desde-arriba";
 
 interface FaqSectionProps {
   onNavigateSection: (id: SectionId) => void;
@@ -46,6 +47,12 @@ function FaqContenido({ onNavigateSection }: FaqSectionProps) {
   const [entrada, setEntrada] = useState<Entrada>("desde-abajo");
   const [qrAbierto, setQrAbierto] = useState(false);
   const [paso, setPaso] = useState(0);
+  const tarjetaRef = useRef<HTMLElement | null>(null);
+  const tiltHandlers = useCardTilt3D(tarjetaRef, {
+    enabled: !qrAbierto,
+    maxTiltX: 3.5,
+    maxTiltY: 4.5,
+  });
 
   const categoria = CATEGORIAS_FAQ[categoriaIdx];
   const lista = useMemo(() => preguntasDe(categoria), [categoria]);
@@ -68,7 +75,11 @@ function FaqContenido({ onNavigateSection }: FaqSectionProps) {
 
   const irACategoria = useCallback(
     (nuevo: number) => {
-      if (nuevo < 0 || nuevo >= CATEGORIAS_FAQ.length || nuevo === categoriaIdx) {
+      if (
+        nuevo < 0 ||
+        nuevo >= CATEGORIAS_FAQ.length ||
+        nuevo === categoriaIdx
+      ) {
         return;
       }
       setQrAbierto(false);
@@ -130,8 +141,10 @@ function FaqContenido({ onNavigateSection }: FaqSectionProps) {
 
         {actual ? (
           <article
+            ref={tarjetaRef}
             key={`${categoria}-${actual.id}-${paso}`}
-            className={`faq-tarjeta cat-${actual.categoria} ${entrada}`}
+            className={`faq-tarjeta tilt-3d-surface cat-${actual.categoria} ${entrada}`}
+            {...tiltHandlers}
           >
             <div className="faq-tarjeta-cabecera">
               <span className="faq-categoria-chip">
@@ -167,9 +180,7 @@ function FaqContenido({ onNavigateSection }: FaqSectionProps) {
                 </BotonGesto>
               )}
 
-              {actual.qrUrl && (
-                <p className="faq-pinza">🤏 {ui.pinchQr}</p>
-              )}
+              {actual.qrUrl && <p className="faq-pinza">🤏 {ui.pinchQr}</p>}
             </div>
 
             {actual.qrUrl && (

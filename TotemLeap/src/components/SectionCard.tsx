@@ -3,11 +3,12 @@ import { useAccessibility } from "../context/AccessibilityContext";
 import type { SectionTheme } from "../data/sections";
 import { useGestureTarget } from "../gestures/hooks";
 import type { SectionId } from "../i18n/translations";
-import { HandGlyph, SectionIcon } from "./SectionIcons";
+import { SectionIcon } from "./SectionIcons";
 
 interface SectionCardProps {
   theme: SectionTheme;
   index?: number;
+  isReturning?: boolean;
   onEnter: (id: SectionId) => void;
 }
 
@@ -16,7 +17,12 @@ interface SectionCardProps {
  * Se registra como objetivo gestual para ampliarse al pasar la mano encima
  * y abrir la sección al realizar el gesto "Cerrar puño".
  */
-export function SectionCard({ theme, index = 0, onEnter }: SectionCardProps) {
+export function SectionCard({
+  theme,
+  index = 0,
+  isReturning = false,
+  onEnter,
+}: SectionCardProps) {
   const { t } = useAccessibility();
   const copy = t.sections[theme.id];
 
@@ -33,35 +39,27 @@ export function SectionCard({ theme, index = 0, onEnter }: SectionCardProps) {
     "--border-color": theme.borderColor,
     "--glow-color": theme.glowColor,
     "--card-index": index,
-    "--card-press": isHovered ? `${(-fistProgress * 8).toFixed(1)}px` : "0px",
+    "--card-press": isHovered ? `${(-fistProgress * 10).toFixed(1)}px` : "0px",
+    "--card-bevel": isHovered
+      ? `${(5 - fistProgress * 4).toFixed(1)}px`
+      : "5px",
   } as CSSProperties;
 
   return (
     <button
       ref={ref}
       type="button"
+      data-section-id={`section-${theme.id}`}
       style={style}
-      className={`section-card ${isHovered ? "is-hovered" : ""}`}
+      className={`section-card ${isHovered ? "is-hovered" : ""} ${
+        isReturning ? "is-returning" : ""
+      }`.trim()}
       onClick={() => onEnter(theme.id)}
     >
       <div className="section-card-top">
         <div className="section-icon-badge">
           <SectionIcon id={theme.id} />
         </div>
-
-        {isHovered && (
-          <div className="section-hover-indicators" aria-hidden="true">
-            <div
-              className="hand-ring-indicator"
-              style={{
-                transform: `scale(${1 + fistProgress * 0.14})`,
-              }}
-            >
-              <HandGlyph className="hand-ring-svg" />
-            </div>
-            <span className="fist-prompt-pill">{t.gestures.fistBadge}</span>
-          </div>
-        )}
       </div>
 
       <div className="section-card-body">

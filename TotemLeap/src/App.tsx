@@ -1,56 +1,158 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import "./App.css";
 import { GestureCursor } from "./components/GestureCursor";
 import { GestureGuideBar } from "./components/GestureGuideBar";
 import { GestureToast } from "./components/GestureToast";
 import { NewsBanner } from "./components/NewsBanner";
 import { Screensaver } from "./components/Screensaver";
+import { SectionIcon } from "./components/SectionIcons";
 import { SectionsBoard } from "./components/SectionsBoard";
-import { SectionView } from "./components/SectionView";
+import { SectionView, type SectionTransitionMode } from "./components/SectionView";
 import { TotemHeader } from "./components/TotemHeader";
 import { AccessibilityProvider } from "./context/AccessibilityProvider";
+import { SECTION_THEME_MAP } from "./data/sections";
 import { useLeap } from "./gestures/hooks";
 import { LeapProvider } from "./gestures/LeapProvider";
 import type { SectionId } from "./i18n/translations";
 
 /** Tiempo sin detectar personas en Leap Motion (ni actividad manual) antes de activar el salvapantallas. */
 const SCREENSAVER_IDLE_MS = 25_000;
+const SCREENSAVER_FADE_MS = 420;
+const CARD_MORPH_MS = 380;
+
+type ScreensaverPhase = "closed" | "open" | "closing";
+type MenuEnterMode = "initial" | "from-section" | "from-screensaver";
+
+interface CardMorphGhost {
+  id: SectionId;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 /**
  * Carcasa principal del tótem que alterna entre el menú de 8 secciones,
  * la vista interna de la sección seleccionada y el salvapantallas automático.
  */
 function TotemShell() {
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const [activeSection, setActiveSection] = useState<SectionId | null>(null);
-  const [screensaverActive, setScreensaverActive] = useState(false);
+  const [screensaverPhase, setScreensaverPhase] = useState<ScreensaverPhase>("closed");
+  const [menuEnterMode, setMenuEnterMode] = useState<MenuEnterMode>("initial");
+  const [returningSection, setReturningSection] = useState<SectionId | null>(null);
+  const [sectionTransition, setSectionTransition] = useState<{
+    mode: SectionTransitionMode;
+    dx: number;
+    dy: number;
+  }>({ mode: "from-card", dx: 0, dy: 0 });
+  const [morphGhost, setMorphGhost] = useState<CardMorphGhost | null>(null);
+
   const { handsCount, simulatorEnabled } = useLeap();
 
-  const wakeToMainMenu = useCallback(() => {
-    setScreensaverActive(false);
+  const enterSectionFromMenu = useCallback((id: SectionId) => {
+    const frameEl = frameRef.current;
+    const cardEl = frameEl?.querySelector<HTMLElement>(`[data-section-id="section-${id}"]`);
+
+    let dx = 0;
+    let dy = 0;
+    if (frameEl && cardEl) {
+      const fRect = frameEl.getBoundingClientRect();
+      const cRect = cardEl.getBoundingClientRect();
+      const cardCx = cRect.left + cRect.width / 2;
+      const cardCy = cRect.top + cRect.height / 2;
+      const targetCx = fRect.left + fRect.width / 2;
+      const targetCy = fRect.top + fRect.height * 0.34;
+      dx = Math.round(cardCx - targetCx);
+      dy = Math.round(cardCy - targetCy);
+
+      setMorphGhost({
+        id,
+        left: cRect.left - fRect.left,
+        top: cRect.top - fRect.top,
+        width: cRect.width,
+        height: cRect.height,
+      });
+    } else {
+      setMorphGhost(null);
+    }
+
+    setReturningSection(null);
+    setSectionTransition({ mode: "from-card", dx, dy });
+    setActiveSection(id);
+  }, []);
+
+  const navigateBetweenSections = useCallback((nextId: SectionId) => {
+    setMorphGhost(null);
+    setReturningSection(null);
+    setSectionTransition({ mode: "between-sections", dx: 0, dy: 0 });
+    setActiveSection(nextId);
+  }, []);
+
+  const backToMenu = useCallback(() => {
+    setMorphGhost(null);
+    setReturningSection(activeSection);
+    setMenuEnterMode("from-section");
     setActiveSection(null);
+  }, [activeSection]);
+
+  const wakeToMainMenu = useCallback(() => {
+    setMorphGhost(null);
+    setReturningSection(null);
+    setActiveSection(null);
+    setMenuEnterMode("from-screensaver");
+    setScreensaverPhase((prev) => (prev === "open" ? "closing" : prev));
   }, []);
 
   const openScreensaver = useCallback(() => {
+    setMorphGhost(null);
+    setReturningSection(null);
     setActiveSection(null);
-    setScreensaverActive(true);
+    setScreensaverPhase("open");
   }, []);
 
   // En cuanto el Leap Motion detecta alguna persona, salimos del salvapantallas hacia el menú principal
-  if (screensaverActive && handsCount > 0) {
-    setScreensaverActive(false);
+  if (screensaverPhase === "open" && handsCount > 0) {
+    setMorphGhost(null);
+    setReturningSection(null);
     setActiveSection(null);
+    setMenuEnterMode("from-screensaver");
+    setScreensaverPhase("closing");
   }
+
+  // Finaliza el fundido de salida del salvapantallas
+  useEffect(() => {
+    if (screensaverPhase !== "closing") return;
+    const id = window.setTimeout(() => setScreensaverPhase("closed"), SCREENSAVER_FADE_MS);
+    return () => window.clearTimeout(id);
+  }, [screensaverPhase]);
+
+  // Limpia la capa visual de expansión de tarjeta al terminar su animación
+  useEffect(() => {
+    if (!morphGhost) return;
+    const id = window.setTimeout(() => setMorphGhost(null), CARD_MORPH_MS);
+    return () => window.clearTimeout(id);
+  }, [morphGhost]);
+
+  // Limpia la marca visual de la tarjeta recién cerrada tras asentarse en el tablero
+  useEffect(() => {
+    if (!returningSection) return;
+    const id = window.setTimeout(() => setReturningSection(null), 550);
+    return () => window.clearTimeout(id);
+  }, [returningSection]);
 
   // Si no hay manos en Leap Motion (ni simulador activo) durante un tiempo, activa el salvapantallas
   useEffect(() => {
-    if (screensaverActive || handsCount > 0 || simulatorEnabled) return;
+    if (screensaverPhase !== "closed" || handsCount > 0 || simulatorEnabled) return;
 
     let timer: number | undefined;
     const armTimer = () => {
       if (timer !== undefined) window.clearTimeout(timer);
       timer = window.setTimeout(() => {
+        setMorphGhost(null);
+        setReturningSection(null);
         setActiveSection(null);
-        setScreensaverActive(true);
+        setScreensaverPhase("open");
       }, SCREENSAVER_IDLE_MS);
     };
 
@@ -66,14 +168,30 @@ function TotemShell() {
         window.removeEventListener(ev, armTimer);
       }
     };
-  }, [screensaverActive, handsCount, simulatorEnabled]);
+  }, [screensaverPhase, handsCount, simulatorEnabled]);
+
+  const showScreensaver = screensaverPhase !== "closed";
+  const showShellContent = screensaverPhase !== "open";
+
+  const ghostTheme = morphGhost ? SECTION_THEME_MAP[morphGhost.id] : null;
+  const ghostStyle =
+    morphGhost && ghostTheme
+      ? ({
+          left: `${morphGhost.left}px`,
+          top: `${morphGhost.top}px`,
+          width: `${morphGhost.width}px`,
+          height: `${morphGhost.height}px`,
+          "--card-bg": ghostTheme.cardBg,
+          "--icon-bg": ghostTheme.iconBg,
+          "--border-color": ghostTheme.borderColor,
+          "--glow-color": ghostTheme.glowColor,
+        } as CSSProperties)
+      : undefined;
 
   return (
     <div className="totem-viewport">
-      <div className="totem-frame">
-        {screensaverActive ? (
-          <Screensaver onWake={wakeToMainMenu} />
-        ) : (
+      <div ref={frameRef} className="totem-frame">
+        {showShellContent && (
           <>
             <TotemHeader
               sectionId={activeSection}
@@ -81,15 +199,27 @@ function TotemShell() {
             />
 
             {activeSection === null ? (
-              <div className="main-menu-content">
+              <div
+                key={`menu-${menuEnterMode}`}
+                className={`main-menu-content enter-${menuEnterMode}`}
+              >
                 <NewsBanner />
-                <SectionsBoard onEnterSection={setActiveSection} />
+                <SectionsBoard
+                  returningSectionId={returningSection}
+                  onEnterSection={enterSectionFromMenu}
+                />
               </div>
             ) : (
               <SectionView
+                key={activeSection}
                 sectionId={activeSection}
-                onBack={() => setActiveSection(null)}
-                onNavigateSection={setActiveSection}
+                transitionMode={sectionTransition.mode}
+                enterOffset={{
+                  dx: sectionTransition.dx,
+                  dy: sectionTransition.dy,
+                }}
+                onBack={backToMenu}
+                onNavigateSection={navigateBetweenSections}
               />
             )}
 
@@ -99,9 +229,29 @@ function TotemShell() {
             />
           </>
         )}
+
+        {morphGhost && ghostStyle && (
+          <div
+            key={`ghost-${morphGhost.id}`}
+            className="card-morph-ghost"
+            style={ghostStyle}
+            aria-hidden="true"
+          >
+            <div className="section-icon-badge large">
+              <SectionIcon id={morphGhost.id} />
+            </div>
+          </div>
+        )}
+
+        {showScreensaver && (
+          <Screensaver
+            closing={screensaverPhase === "closing"}
+            onWake={wakeToMainMenu}
+          />
+        )}
       </div>
 
-      {!screensaverActive && <GestureCursor />}
+      {screensaverPhase === "closed" && <GestureCursor />}
       <GestureToast />
     </div>
   );

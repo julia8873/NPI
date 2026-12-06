@@ -12,8 +12,12 @@ import { SecretariaSection } from "./secretaria/SecretariaSection";
 import { BibliotecaSection } from "./biblioteca/BibliotecaSection";
 import { FaqSection } from "./FaqSection";
 
+export type SectionTransitionMode = "from-card" | "between-sections";
+
 interface SectionViewProps {
   sectionId: SectionId;
+  transitionMode?: SectionTransitionMode;
+  enterOffset?: { dx: number; dy: number };
   onBack: () => void;
   onNavigateSection: (id: SectionId) => void;
 }
@@ -24,6 +28,8 @@ interface SectionViewProps {
  */
 export function SectionView({
   sectionId,
+  transitionMode = "from-card",
+  enterOffset = { dx: 0, dy: 0 },
   onBack,
   onNavigateSection,
 }: SectionViewProps) {
@@ -34,7 +40,7 @@ export function SectionView({
   // Gesto reutilizable "Adiós ×3" para volver al menú principal
   useWaveGoodbye(onBack);
 
-  const { ref: backRef, isHovered: backHovered } =
+  const { ref: backRef, isHovered: backHovered, fistProgress: backFist } =
     useGestureTarget<HTMLButtonElement>({
       id: "section-back-btn",
       onSelect: onBack,
@@ -47,15 +53,23 @@ export function SectionView({
     "--accent-color": theme.accentColor,
     "--border-color": theme.borderColor,
     "--glow-color": theme.glowColor,
+    "--enter-dx": `${enterOffset.dx}px`,
+    "--enter-dy": `${enterOffset.dy}px`,
   } as CSSProperties;
 
   return (
-    <main className="section-view" style={style}>
+    <main className={`section-view enter-${transitionMode}`} style={style}>
       {/* Barra superior con botón de regreso */}
       <div className="section-view-topbar">
         <button
           ref={backRef}
           type="button"
+          style={
+            {
+              "--btn-press": backHovered ? `${(backFist * 3).toFixed(1)}px` : "0px",
+              "--btn-bevel": backHovered ? `${(4 - backFist * 3).toFixed(1)}px` : "4px",
+            } as CSSProperties
+          }
           className={`back-pill-btn ${backHovered ? "is-hovered" : ""}`}
           onClick={onBack}
         >

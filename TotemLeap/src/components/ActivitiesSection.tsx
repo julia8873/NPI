@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useAccessibility } from "../context/AccessibilityContext";
 import {
   FILTROS_ACTIVIDAD,
@@ -12,13 +12,18 @@ import {
   usePinch,
   useVerticalSwipe,
 } from "../gestures/hooks";
+import { useCardTilt3D } from "../gestures/useCardTilt3D";
 import type { Language, TranslationDictionary } from "../i18n/translations";
 import { BotonGesto } from "./BotonGesto";
 import { QrPatternSvg } from "./QrCode";
 import "./ActivitiesSection.css";
 
 /** Hacia dónde entra el cartel nuevo (para la animación). */
-type Entrada = "desde-derecha" | "desde-izquierda" | "desde-abajo" | "desde-arriba";
+type Entrada =
+  | "desde-derecha"
+  | "desde-izquierda"
+  | "desde-abajo"
+  | "desde-arriba";
 
 /**
  * Tablón de actividades (Miguel).
@@ -37,6 +42,12 @@ export function ActivitiesSection() {
   const [qrAbierto, setQrAbierto] = useState(false);
   // Cambia en cada movimiento para reiniciar la animación aunque se repita el mismo cartel
   const [paso, setPaso] = useState(0);
+  const cartelRef = useRef<HTMLElement | null>(null);
+  const tiltHandlers = useCardTilt3D(cartelRef, {
+    enabled: !qrAbierto,
+    maxTiltX: 3.5,
+    maxTiltY: 4.5,
+  });
 
   const filtro = FILTROS_ACTIVIDAD[filtroIdx];
   const lista = useMemo(() => actividadesDe(filtro), [filtro]);
@@ -60,7 +71,11 @@ export function ActivitiesSection() {
 
   const irAFiltro = useCallback(
     (nuevo: number) => {
-      if (nuevo < 0 || nuevo >= FILTROS_ACTIVIDAD.length || nuevo === filtroIdx) {
+      if (
+        nuevo < 0 ||
+        nuevo >= FILTROS_ACTIVIDAD.length ||
+        nuevo === filtroIdx
+      ) {
         return;
       }
       setQrAbierto(false);
@@ -122,18 +137,19 @@ export function ActivitiesSection() {
 
         {actual ? (
           <article
+            ref={cartelRef}
             key={`${filtro}-${actual.id}-${paso}`}
-            className={`tablon-cartel tipo-${actual.tipo} ${entrada}`}
+            className={`tablon-cartel tilt-3d-surface tipo-${actual.tipo} ${entrada}`}
+            {...tiltHandlers}
           >
-            <CartelActividad
-              actividad={actual}
-              language={language}
-              ui={ui}
-            />
+            <CartelActividad actividad={actual} language={language} ui={ui} />
 
             {qrAbierto && (
               <div className="tablon-qr" role="dialog" aria-label={ui.qrTitle}>
-                <QrPatternSvg seed={qrDeActividad(actual)} className="tablon-qr-svg" />
+                <QrPatternSvg
+                  seed={qrDeActividad(actual)}
+                  className="tablon-qr-svg"
+                />
                 <p className="tablon-qr-titulo">{ui.qrTitle}</p>
                 <p className="tablon-qr-como">{ui.qrHow}</p>
                 <p className="tablon-qr-cerrar">{ui.qrClose}</p>
@@ -157,7 +173,10 @@ export function ActivitiesSection() {
 
       {/* Posición dentro del filtro */}
       {lista.length > 0 && (
-        <div className="tablon-puntos" aria-label={`${indice + 1} / ${lista.length}`}>
+        <div
+          className="tablon-puntos"
+          aria-label={`${indice + 1} / ${lista.length}`}
+        >
           {lista.map((a, i) => (
             <span key={a.id} className={i === indice ? "activo" : ""} />
           ))}
@@ -208,7 +227,8 @@ function CartelActividad({ actividad: a, language, ui }: CartelProps) {
         <div>
           <dt>📅</dt>
           <dd>
-            <span className="cartel-cuando">{cuando}</span> · {a.horaInicio} – {a.horaFin}
+            <span className="cartel-cuando">{cuando}</span> · {a.horaInicio} –{" "}
+            {a.horaFin}
           </dd>
         </div>
         <div>
@@ -231,7 +251,11 @@ function CartelActividad({ actividad: a, language, ui }: CartelProps) {
           <span>{ui.noLimit}</span>
         ) : (
           <>
-            <span>{completo ? ui.full : ui.placesLeft.replace("{n}", String(libres))}</span>
+            <span>
+              {completo
+                ? ui.full
+                : ui.placesLeft.replace("{n}", String(libres))}
+            </span>
             <span className="cartel-barra">
               <span style={{ width: `${ocupacion * 100}%` }} />
             </span>

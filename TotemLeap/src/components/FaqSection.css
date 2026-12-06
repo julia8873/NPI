@@ -79,7 +79,9 @@
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .faq-flecha.is-hovered,
@@ -110,34 +112,74 @@
   box-shadow: 0 14px 34px var(--glow-color);
   animation-duration: 0.36s;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-  animation-fill-mode: both;
+  animation-fill-mode: backwards;
 }
 
-.faq-tarjeta.cat-ti { --cat-color: #0284c7; }
-.faq-tarjeta.cat-tramites { --cat-color: #d97706; }
-.faq-tarjeta.cat-biblioteca { --cat-color: #0d9488; }
-.faq-tarjeta.cat-campus { --cat-color: #2563eb; }
+.faq-tarjeta.cat-ti {
+  --cat-color: #0284c7;
+}
+.faq-tarjeta.cat-tramites {
+  --cat-color: #d97706;
+}
+.faq-tarjeta.cat-biblioteca {
+  --cat-color: #0d9488;
+}
+.faq-tarjeta.cat-campus {
+  --cat-color: #2563eb;
+}
 
-.faq-tarjeta.desde-derecha { animation-name: faq-desde-derecha; }
-.faq-tarjeta.desde-izquierda { animation-name: faq-desde-izquierda; }
-.faq-tarjeta.desde-abajo { animation-name: faq-desde-abajo; }
-.faq-tarjeta.desde-arriba { animation-name: faq-desde-arriba; }
+.faq-tarjeta.desde-derecha {
+  animation-name: faq-desde-derecha;
+}
+.faq-tarjeta.desde-izquierda {
+  animation-name: faq-desde-izquierda;
+}
+.faq-tarjeta.desde-abajo {
+  animation-name: faq-desde-abajo;
+}
+.faq-tarjeta.desde-arriba {
+  animation-name: faq-desde-arriba;
+}
 
 @keyframes faq-desde-derecha {
-  from { opacity: 0; transform: translateX(56px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateX(56px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes faq-desde-izquierda {
-  from { opacity: 0; transform: translateX(-56px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateX(-56px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes faq-desde-abajo {
-  from { opacity: 0; transform: translateY(44px) scale(0.97); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(44px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes faq-desde-arriba {
-  from { opacity: 0; transform: translateY(-44px) scale(0.97); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(-44px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .faq-tarjeta-cabecera {
@@ -221,7 +263,10 @@
   font-size: calc(0.95rem * var(--font-scale));
   font-weight: 800;
   cursor: pointer;
-  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .faq-ir-btn:hover,
@@ -265,7 +310,9 @@
   height: 8px;
   border-radius: 50%;
   background: rgba(100, 116, 139, 0.3);
-  transition: width 0.2s ease, background-color 0.2s ease;
+  transition:
+    width 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .faq-puntos-nav > span.activo {

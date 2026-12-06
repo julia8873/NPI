@@ -21,8 +21,14 @@ export function TotemHeader({
   sectionId?: SectionId | null;
   onOpenScreensaver?: () => void;
 }) {
-  const { language, toggleLanguage, fontScale, cycleFontScale, decreaseFontScale, t } =
-    useAccessibility();
+  const {
+    language,
+    toggleLanguage,
+    fontScale,
+    cycleFontScale,
+    decreaseFontScale,
+    t,
+  } = useAccessibility();
   const {
     connected,
     handsCount,
@@ -39,9 +45,7 @@ export function TotemHeader({
 
   // Cambiar idioma con swipe hacia abajo (activo donde el swipe vertical no navega filtros/plantas)
   const canSwipeLanguage =
-    sectionId !== "actividades" &&
-    sectionId !== "faq" &&
-    sectionId !== "mapa";
+    sectionId !== "actividades" && sectionId !== "faq" && sectionId !== "mapa";
 
   useVerticalSwipe((direction) => {
     if (direction === "down") {
@@ -145,8 +149,15 @@ export function TotemHeader({
           aria-label={t.accessibility.languageLabel}
           title={t.accessibility.languageLabel}
         >
+          <span
+            key={`ring-lang-${language}`}
+            className="pill-pulse-ring"
+            aria-hidden="true"
+          />
           <GlobeGlyph className="pill-globe-svg" />
-          <span className="pill-label">{language.toUpperCase()}</span>
+          <span key={language} className="pill-label pill-flip-anim">
+            {language.toUpperCase()}
+          </span>
         </button>
 
         <button
@@ -157,7 +168,14 @@ export function TotemHeader({
           aria-label={`${t.accessibility.fontScaleLabel}: ${t.accessibility.fontScaleNames[fontScale]}`}
           title={`${t.accessibility.fontScaleLabel}: ${t.accessibility.fontScaleNames[fontScale]}`}
         >
-          <span className="pill-label">{fontBadgeLabel}</span>
+          <span
+            key={`ring-font-${fontScale}`}
+            className="pill-pulse-ring"
+            aria-hidden="true"
+          />
+          <span key={fontScale} className="pill-label pill-pop-anim">
+            {fontBadgeLabel}
+          </span>
         </button>
 
         <div className="sensor-popover-anchor">
@@ -173,7 +191,11 @@ export function TotemHeader({
           </button>
 
           {popoverOpen && (
-            <div className="sensor-popover" role="dialog" aria-label={t.simulator.title}>
+            <div
+              className="sensor-popover"
+              role="dialog"
+              aria-label={t.simulator.title}
+            >
               <div className="sensor-popover-header">
                 <strong>{t.simulator.title}</strong>
                 <button

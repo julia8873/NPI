@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAccessibility } from "../context/AccessibilityContext";
 import { useGestureTarget } from "../gestures/hooks";
+import { useCardTilt3D } from "../gestures/useCardTilt3D";
 import { QrPatternSvg } from "./QrCode";
 
 /**
@@ -28,13 +29,16 @@ export function NewsBanner() {
       onSelect: nextSlide,
     });
 
+  const tiltHandlers = useCardTilt3D(bannerRef, { maxTiltX: 3.2, maxTiltY: 4 });
+
   const activeSlide = slides[index % slides.length];
 
   return (
     <section
       ref={bannerRef}
-      className={`news-banner ${bannerHovered ? "gesture-hovered" : ""}`}
+      className={`news-banner tilt-3d-surface ${bannerHovered ? "gesture-hovered" : ""}`}
       onClick={nextSlide}
+      {...tiltHandlers}
       aria-label={activeSlide.badge}
     >
       <div key={activeSlide.id} className="news-content news-slide-anim">

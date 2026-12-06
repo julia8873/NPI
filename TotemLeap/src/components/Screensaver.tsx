@@ -5,6 +5,7 @@ import { QrPatternSvg } from "./QrCode";
 import "./Screensaver.css";
 
 interface ScreensaverProps {
+  closing?: boolean;
   onWake: () => void;
 }
 
@@ -16,7 +17,7 @@ const SLIDE_DURATION_MS = 6_500;
  * Cada noticia o actividad ocupa toda la pantalla y va rotando automáticamente cada cierto tiempo.
  * En cuanto se detecta presencia en el Leap Motion (o se toca la pantalla), vuelve al menú principal.
  */
-export function Screensaver({ onWake }: ScreensaverProps) {
+export function Screensaver({ closing = false, onWake }: ScreensaverProps) {
   const { language, t } = useAccessibility();
   const ui = t.screensaverUi;
   const [index, setIndex] = useState(0);
@@ -35,10 +36,11 @@ export function Screensaver({ onWake }: ScreensaverProps) {
   }, []);
 
   useEffect(() => {
+    if (closing) return;
     const handleKeyDown = () => onWake();
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onWake]);
+  }, [closing, onWake]);
 
   const locale = language === "es" ? "es-ES" : "en-GB";
   const timeText = new Intl.DateTimeFormat(locale, {
@@ -58,8 +60,8 @@ export function Screensaver({ onWake }: ScreensaverProps) {
 
   return (
     <div
-      className="screensaver-fullscreen"
-      onPointerDown={onWake}
+      className={`screensaver-fullscreen ${closing ? "is-closing" : ""}`}
+      onPointerDown={closing ? undefined : onWake}
       role="region"
       aria-label={ui.headline}
     >

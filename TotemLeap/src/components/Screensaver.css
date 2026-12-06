@@ -7,15 +7,33 @@
   overflow: hidden;
   background: #0f172a;
   cursor: pointer;
-  animation: ss-mount-fade 0.45s ease both;
+  animation: ss-mount-fade 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.screensaver-fullscreen.is-closing {
+  pointer-events: none;
+  animation: ss-unmount-fade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes ss-mount-fade {
   from {
     opacity: 0;
+    transform: scale(1.03);
   }
   to {
     opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ss-unmount-fade {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.045);
   }
 }
 
