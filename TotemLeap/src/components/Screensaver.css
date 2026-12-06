@@ -46,7 +46,7 @@
 @keyframes ss-slide-enter {
   from {
     opacity: 0;
-    transform: scale(1.035);
+    transform: scale(1.03);
   }
   to {
     opacity: 1;
@@ -54,62 +54,28 @@
   }
 }
 
-/* Cartel gráfico a pantalla completa */
-.ss-poster-full {
+/* Cartel tipográfico e ilustrado a pantalla completa */
+.ss-cartel-full {
   position: relative;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: clamp(72px, 10vh, 110px) clamp(24px, 5vw, 64px) clamp(92px, 12vh, 130px);
+  color: #ffffff;
   overflow: hidden;
 }
 
-.ss-poster-backdrop {
-  position: absolute;
-  inset: -6%;
-  width: 112%;
-  height: 112%;
-  object-fit: cover;
-  filter: blur(28px) brightness(0.65) saturate(1.15);
-  transform: scale(1.05);
-  pointer-events: none;
-}
-
-.ss-poster-image {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.45));
-}
-
-/* En pantallas verticales (tótem), el cartel llena de borde a borde */
-@media (max-aspect-ratio: 4/5) {
-  .ss-poster-image {
-    object-fit: cover;
-  }
-}
-
-/* Cartel tipográfico a pantalla completa para noticias sin imagen */
-.ss-cartel-full {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(68px, 9vh, 104px) clamp(24px, 5vw, 64px);
-  color: #ffffff;
-}
-
 .ss-cartel-inner {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  max-width: 640px;
+  max-width: 660px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: clamp(16px, 2.8vh, 30px);
+  gap: clamp(14px, 2.4vh, 26px);
 }
 
 .ss-cartel-badge {
@@ -118,33 +84,35 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.18);
   border: 1.5px solid rgba(255, 255, 255, 0.34);
-  font-size: calc(clamp(0.8rem, 1.4vh, 0.98rem) * min(var(--font-scale), 1.15));
+  font-size: calc(clamp(0.78rem, 1.35vh, 0.96rem) * min(var(--font-scale), 1.15));
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  backdrop-filter: blur(8px);
 }
 
 .ss-cartel-title {
   margin: 0;
-  font-size: calc(clamp(2.1rem, 5.2vh, 3.6rem) * min(var(--font-scale), 1.15));
+  font-size: calc(clamp(2.2rem, 5.4vh, 3.8rem) * min(var(--font-scale), 1.15));
   font-weight: 900;
-  line-height: 1.06;
+  line-height: 1.04;
   letter-spacing: -0.025em;
-  color: #ffffff;
-  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  color: inherit;
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
 }
 
 .ss-cartel-subtitle {
   margin: 0;
-  font-size: calc(clamp(1.05rem, 2.2vh, 1.45rem) * min(var(--font-scale), 1.15));
+  font-size: calc(clamp(1.02rem, 2.1vh, 1.4rem) * min(var(--font-scale), 1.15));
   line-height: 1.42;
-  color: rgba(255, 255, 255, 0.9);
+  opacity: 0.92;
+  max-width: 54ch;
 }
 
 .ss-cartel-info-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 .ss-cartel-info-pill {
@@ -154,44 +122,344 @@
   padding: 10px 18px;
   border-radius: 16px;
   background: rgba(15, 23, 42, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  font-size: calc(clamp(0.9rem, 1.6vh, 1.12rem) * min(var(--font-scale), 1.15));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  font-size: calc(clamp(0.88rem, 1.55vh, 1.08rem) * min(var(--font-scale), 1.15));
   font-weight: 700;
 }
 
 .ss-cartel-qr-row {
-  margin-top: 8px;
+  margin-top: 4px;
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 16px 20px;
+  padding: 14px 20px;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 23, 42, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.26);
   backdrop-filter: blur(10px);
 }
 
 .ss-cartel-qr-box {
-  width: clamp(84px, 11vh, 116px);
-  height: clamp(84px, 11vh, 116px);
-  padding: 8px;
+  width: clamp(78px, 10vh, 108px);
+  height: clamp(78px, 10vh, 108px);
+  padding: 7px;
   border-radius: 16px;
   background: #ffffff;
   flex-shrink: 0;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
 }
 
 .ss-cartel-qr-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: calc(clamp(0.9rem, 1.6vh, 1.1rem) * min(var(--font-scale), 1.15));
-  color: rgba(255, 255, 255, 0.92);
+  gap: 3px;
+  font-size: calc(clamp(0.86rem, 1.5vh, 1.05rem) * min(var(--font-scale), 1.15));
 }
 
 .ss-cartel-qr-text strong {
-  font-size: 1.1em;
+  font-size: 1.08em;
+}
+
+.ss-cartel-qr-text small {
+  opacity: 0.78;
+  font-size: 0.85em;
+}
+
+/* ---------------- ILUSTRACIONES Y TEMAS POR CARTEL ---------------- */
+
+.ss-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 1. Torneo de Clash Royale */
+.ss-theme-clash-royale {
+  background: linear-gradient(135deg, #163a44 0%, #1c4c58 100%);
+}
+
+.ss-theme-clash-royale .ss-cartel-title {
+  color: #6ef3a5;
+  text-transform: uppercase;
+}
+
+.ss-theme-clash-royale .ss-cartel-badge {
+  background: rgba(110, 243, 165, 0.16);
+  border-color: rgba(110, 243, 165, 0.45);
+  color: #8df7b8;
+}
+
+.ss-clash-split {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 44%;
+  background: linear-gradient(180deg, #32b2d3 0%, #1e88a8 100%);
+  clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+  opacity: 0.92;
+}
+
+.ss-clash-svg {
+  position: absolute;
+  right: clamp(16px, 4vw, 64px);
+  bottom: clamp(72px, 11vh, 120px);
+  width: clamp(170px, 28vh, 270px);
+  opacity: 0.95;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.3));
+}
+
+/* 2. DEIITea */
+.ss-theme-deiitea {
+  background: #fbf6ea;
+  color: #1e293b;
+}
+
+.ss-theme-deiitea .ss-cartel-title {
+  color: #f9844a;
+  font-size: calc(clamp(2.8rem, 6.8vh, 4.8rem) * min(var(--font-scale), 1.15));
+  text-shadow: 0 6px 0 rgba(249, 132, 74, 0.18);
+}
+
+.ss-theme-deiitea .ss-cartel-badge {
+  background: rgba(249, 132, 74, 0.14);
+  border-color: rgba(249, 132, 74, 0.4);
+  color: #c2410c;
+}
+
+.ss-theme-deiitea .ss-cartel-subtitle {
+  color: #334155;
+}
+
+.ss-theme-deiitea .ss-cartel-info-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(30, 41, 59, 0.14);
+  color: #0f172a;
+}
+
+.ss-theme-deiitea .ss-cartel-qr-row {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(30, 41, 59, 0.14);
+  color: #0f172a;
+}
+
+.ss-tea-rays {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -10%;
+  height: 58%;
+  opacity: 0.55;
+  background: repeating-linear-gradient(
+    75deg,
+    #86efac 0 60px,
+    #fde047 60px 120px,
+    #f9a8d4 120px 180px,
+    #c4b5fd 180px 240px,
+    #7dd3fc 240px 300px
+  );
+  -webkit-mask-image: linear-gradient(to top, black 0%, transparent 92%);
+  mask-image: linear-gradient(to top, black 0%, transparent 92%);
+}
+
+.ss-tea-svg {
+  position: absolute;
+  right: clamp(18px, 4vw, 60px);
+  bottom: clamp(86px, 12vh, 130px);
+  width: clamp(150px, 24vh, 240px);
+  opacity: 0.92;
+  filter: drop-shadow(0 16px 28px rgba(30, 41, 59, 0.16));
+}
+
+/* 3. Game Jam */
+.ss-theme-game-jam {
+  background: linear-gradient(180deg, #2d3494 0%, #4b6cb7 48%, #7dd3fc 100%);
+  border: clamp(10px, 1.5vh, 18px) solid #232878;
+}
+
+.ss-theme-game-jam .ss-cartel-badge {
+  background: rgba(15, 23, 42, 0.45);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #fde047;
+}
+
+.ss-theme-game-jam .ss-cartel-title {
   color: #ffffff;
+  text-transform: uppercase;
+  text-shadow: 0 6px 0 #1e1b4b, 0 14px 28px rgba(0, 0, 0, 0.35);
+}
+
+.ss-jam-clouds {
+  position: absolute;
+  inset: 0;
+  opacity: 0.25;
+  background-image:
+    radial-gradient(circle at 18% 24%, #ffffff 0 42px, transparent 43px),
+    radial-gradient(circle at 24% 25%, #ffffff 0 32px, transparent 33px),
+    radial-gradient(circle at 78% 20%, #ffffff 0 48px, transparent 49px),
+    radial-gradient(circle at 84% 22%, #ffffff 0 34px, transparent 35px);
+}
+
+.ss-jam-hearts {
+  position: absolute;
+  top: clamp(72px, 10vh, 108px);
+  right: clamp(24px, 5vw, 56px);
+  font-size: clamp(1.1rem, 2.2vh, 1.6rem);
+  letter-spacing: 0.16em;
+  color: #f43f5e;
+  text-shadow: 0 3px 0 #1e1b4b;
+}
+
+.ss-jam-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 92px;
+  height: 22px;
+  background: linear-gradient(180deg, #22c55e 0 10px, #92400e 10px 22px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  padding-right: 48px;
+}
+
+.ss-jam-coin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #facc15;
+  border: 2px solid #854d0e;
+  transform: translateY(-20px);
+}
+
+.ss-jam-arcade-deck {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 92px;
+  background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+  border-top: 4px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(28px, 8vw, 90px);
+}
+
+.ss-jam-stick {
+  width: 36px;
+  height: 14px;
+  border-radius: 999px;
+  background: #1e293b;
+  position: relative;
+}
+
+.ss-jam-ball {
+  position: absolute;
+  left: 5px;
+  bottom: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fca5a5, #dc2626);
+  box-shadow: 0 4px 0 #475569;
+}
+
+.ss-jam-buttons {
+  display: flex;
+  gap: 14px;
+}
+
+.ss-arcade-btn {
+  width: 28px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: 0 4px 0 #334155;
+}
+.ss-arcade-btn.is-red { background: #ef4444; }
+.ss-arcade-btn.is-yellow { background: #facc15; }
+.ss-arcade-btn.is-blue { background: #3b82f6; }
+
+/* 4. Día de la ETSIIT */
+.ss-theme-dia-etsiit {
+  background: linear-gradient(145deg, #ea580c 0%, #f97316 55%, #fb923c 100%);
+}
+
+.ss-theme-dia-etsiit .ss-cartel-title {
+  text-transform: uppercase;
+  text-shadow: 0 6px 0 rgba(154, 52, 18, 0.35);
+}
+
+.ss-dia-binary {
+  position: absolute;
+  inset: 0;
+  font-family: monospace;
+  font-size: 1.5rem;
+  line-height: 2.2;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.08);
+  word-break: break-all;
+  padding: 20px;
+}
+
+.ss-dia-sat {
+  position: absolute;
+  top: clamp(56px, 8vh, 90px);
+  left: clamp(16px, 4vw, 48px);
+  width: clamp(110px, 18vh, 170px);
+}
+
+.ss-dia-drone {
+  position: absolute;
+  top: clamp(64px, 9vh, 96px);
+  right: clamp(16px, 4vw, 48px);
+  width: clamp(110px, 18vh, 170px);
+}
+
+/* 5 & 6. Jornadas IA y Prácticas */
+.ss-theme-jornadas-ia {
+  background: linear-gradient(145deg, #1b2a68 0%, #3d2994 48%, #923980 82%, #dc6a3c 100%);
+}
+
+.ss-theme-practicas {
+  background: linear-gradient(145deg, #0f172a 0%, #0369a1 52%, #0d9488 100%);
+}
+
+.ss-tech-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.14;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.4) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.ss-tech-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(42px);
+  opacity: 0.45;
+}
+
+.ss-orb-1 {
+  width: 280px;
+  height: 280px;
+  top: -60px;
+  right: -40px;
+  background: #38bdf8;
+}
+
+.ss-orb-2 {
+  width: 240px;
+  height: 240px;
+  bottom: 40px;
+  left: -50px;
+  background: #a855f7;
 }
 
 /* HUD flotante discreto sobre la pantalla completa */
