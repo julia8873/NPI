@@ -28,9 +28,11 @@ function dedosEstirados(frame: LeapFrame): number | null {
 export function useContarDedos(max: number, onContar: (dedos: number) => void, activo = true) {
   const { simulatorEnabled } = useLeap();
   const onContarRef = useRef(onContar);
-  onContarRef.current = onContar;
   const activoRef = useRef(activo);
-  activoRef.current = activo;
+  useEffect(() => {
+    onContarRef.current = onContar;
+    activoRef.current = activo;
+  }, [onContar, activo]);
 
   useEffect(() => {
     if (simulatorEnabled) {

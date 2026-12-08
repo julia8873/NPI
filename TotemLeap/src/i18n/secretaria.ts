@@ -52,6 +52,9 @@ export interface TextosSecretaria {
   pistaDeshacer: string;
   deshacer: string;
   salirAsistente: string;
+  barraTramite: string;
+  barraPuno: string;
+  barraPinza: string;
 }
 
 /** Textos de Secretaria por idioma; se leen con el `language` de `useAccessibility()`. */
@@ -106,12 +109,15 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     pistaDeshacer: "Dos manos a la izquierda: deshacer",
     deshacer: "Deshacer",
     salirAsistente: "Ver todos",
+    barraTramite: "Palma ↔: trámite",
+    barraPuno: "Puño: elegir",
+    barraPinza: "Pinza: QR",
   },
   en: {
     pideCita: "Book an appointment",
     subtituloCita: "No queues: pick a day and time",
     pistaElegir: "Close your fist to pick a day",
-    pistaSinTui: "No TUI? Pinch",
+    pistaSinTui: "No student card? Pinch",
     mantenPrimerHueco: "Hold your fist: first free slot",
     semanaLlena: "No free slots this week",
     huecoYaNoLibre: "That time is no longer free: the appointment was not saved. Pick another one",
@@ -137,7 +143,7 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     volver: "Back",
     pistaVolver: "Swipe your hand left to go back",
     qrCigesTitulo: "Book on CIGES",
-    qrCigesAyuda: "Scan it with your phone to book without your TUI",
+    qrCigesAyuda: "Scan it with your phone to book without your student card",
     tramitesTitulo: "Procedures",
     pistaDeslizar: "Swipe your hand to browse",
     pistaQrTramite: "Pinch: take it to your phone",
@@ -149,7 +155,7 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     sinPlazo: "All year round",
     noSabesCual: "Not sure which one?",
     asistenteSubtitulo: "A few yes/no questions will tell you",
-    qrTramiteAyuda: "Scan it with your phone to do it on the e-office",
+    qrTramiteAyuda: "Scan it with your phone to do it online",
     respuestaSi: "Yes",
     respuestaNo: "No",
     pistaSi: "Swipe right: yes",
@@ -157,6 +163,9 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     pistaDeshacer: "Both hands left: undo",
     deshacer: "Undo",
     salirAsistente: "See all",
+    barraTramite: "Palm ↔: procedure",
+    barraPuno: "Fist: select",
+    barraPinza: "Pinch: QR",
   },
 };
 

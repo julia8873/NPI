@@ -1,6 +1,8 @@
 import { useAccessibility } from "../context/AccessibilityContext";
 import { useLeap } from "../gestures/hooks";
+import { TEXTOS_BIBLIOTECA } from "../i18n/biblioteca";
 import { TEXTOS_COMEDOR } from "../i18n/comedor";
+import { TEXTOS_SECRETARIA } from "../i18n/secretaria";
 import type { SectionId } from "../i18n/translations";
 import {
   FistGlyph,
@@ -43,6 +45,8 @@ export function GestureGuideBar({
   const isAsignaturas = sectionId === "asignaturas";
   const isFaq = sectionId === "faq";
   const isComedor = sectionId === "comedor";
+  const isSecretaria = sectionId === "secretaria";
+  const isBiblioteca = sectionId === "biblioteca";
 
   return (
     <footer className="gesture-guide-bar" aria-live="polite">
@@ -276,6 +280,38 @@ export function GestureGuideBar({
           <div className="gesture-hint">
             <span className="gesture-icon-wrap"><HandGlyph className="gesture-svg" /></span>
             <span>{TEXTOS_COMEDOR[language].barraDedos}</span>
+          </div>
+        </>
+      ) : isSecretaria ? (
+        /* Ayuda gestual de Secretaría (Izaro) */
+        <>
+          <div className={`gesture-hint ${lastGestureFeedback === "swipe" ? "hint-active" : ""}`}>
+            <span className="gesture-icon-wrap"><SwipeGlyph className="gesture-svg" /></span>
+            <span>{TEXTOS_SECRETARIA[language].barraTramite}</span>
+          </div>
+          <div className={`gesture-hint ${lastGestureFeedback === "fist" ? "hint-active" : ""}`}>
+            <span className="gesture-icon-wrap"><FistGlyph className="gesture-svg" /></span>
+            <span>{TEXTOS_SECRETARIA[language].barraPuno}</span>
+          </div>
+          <div className={`gesture-hint ${lastGestureFeedback === "pinch" ? "hint-active" : ""}`}>
+            <span className="gesture-icon-wrap"><PinchGlyph className="gesture-svg" /></span>
+            <span>{TEXTOS_SECRETARIA[language].barraPinza}</span>
+          </div>
+        </>
+      ) : isBiblioteca ? (
+        /* Ayuda gestual de Biblioteca (Izaro) */
+        <>
+          <div className={`gesture-hint ${lastGestureFeedback === "swipe" ? "hint-active" : ""}`}>
+            <span className="gesture-icon-wrap"><SwipeGlyph className="gesture-svg" /></span>
+            <span>{TEXTOS_BIBLIOTECA[language].barraLibro}</span>
+          </div>
+          <div className={`gesture-hint ${lastGestureFeedback === "fist" ? "hint-active" : ""}`}>
+            <span className="gesture-icon-wrap"><FistGlyph className="gesture-svg" /></span>
+            <span>{TEXTOS_BIBLIOTECA[language].barraPuno}</span>
+          </div>
+          <div className="gesture-hint">
+            <span className="gesture-icon-wrap"><HandGlyph className="gesture-svg" /></span>
+            <span>{TEXTOS_BIBLIOTECA[language].barraAbrirDedos}</span>
           </div>
         </>
       ) : isProfesorado ? (

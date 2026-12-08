@@ -25,13 +25,13 @@ export const TEXTOS_TUI: Record<Language, TextosTui> = {
     pistaCancelar: "Desliza las dos manos a la izquierda para cancelar",
   },
   en: {
-    titulo: "Confirm with your TUI",
-    pasaTuTui: "Hold your TUI to the reader",
+    titulo: "Confirm with your student card",
+    pasaTuTui: "Hold your student card (TUI) to the reader",
     leyendo: "Reading card…",
     confirmada: (titular) => `Done, ${titular}!`,
-    noReconocida: "TUI not recognised. Try again",
+    noReconocida: "Card not recognised. Try again",
     cancelar: "Cancel",
-    simular: "Simulate TUI",
+    simular: "Simulate card",
     pistaCancelar: "Swipe both hands left to cancel",
   },
 };

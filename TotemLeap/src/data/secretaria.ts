@@ -115,7 +115,7 @@ export const TRAMITES: Tramite[] = [
       en: "Get subjects from other university or vocational studies recognised.",
     },
     documentos: [
-      { es: "Certificado académico de origen", en: "Academic transcript from origin" },
+      { es: "Certificado académico de origen", en: "Transcript from your previous studies" },
       { es: "Programas de las asignaturas sellados", en: "Stamped subject syllabi" },
       DNI,
     ],

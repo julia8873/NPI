@@ -53,6 +53,9 @@ export interface TextosBiblioteca {
   renovar: (dias: number) => string;
   renovado: (dias: number) => string;
   sinRenovaciones: string;
+  barraLibro: string;
+  barraPuno: string;
+  barraAbrirDedos: string;
 }
 
 /** Hora entera como "14:00". */
@@ -115,6 +118,9 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     renovar: (dias) => `Renovar ${dias} días`,
     renovado: (dias) => `Renovado: ${dias} días más`,
     sinRenovaciones: "Ya no se puede renovar más",
+    barraLibro: "Palma ↔: libro",
+    barraPuno: "Puño: elegir",
+    barraAbrirDedos: "Abrir dedos: más",
   },
   en: {
     aulasTitulo: "Study rooms",
@@ -168,5 +174,8 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     renovar: (dias) => `Renew for ${dias} days`,
     renovado: (dias) => `Renewed: ${dias} more days`,
     sinRenovaciones: "No renewals left",
+    barraLibro: "Palm ↔: book",
+    barraPuno: "Fist: select",
+    barraAbrirDedos: "Open fingers: more",
   },
 };

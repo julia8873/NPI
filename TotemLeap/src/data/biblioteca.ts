@@ -33,7 +33,7 @@ export interface AulaEstudio {
 
 const PIZARRA: Texto = { es: "Pizarra", en: "Whiteboard" };
 const PANTALLA: Texto = { es: "Pantalla", en: "Screen" };
-const ENCHUFES: Texto = { es: "Enchufes", en: "Power outlets" };
+const ENCHUFES: Texto = { es: "Enchufes", en: "Power sockets" };
 
 /** Id del marcador de la biblioteca en el mapa: salas y libros están dentro. */
 export const DESTINO_BIBLIOTECA = "biblioteca";
