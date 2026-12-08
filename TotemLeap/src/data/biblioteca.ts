@@ -35,6 +35,9 @@ const PIZARRA: Texto = { es: "Pizarra", en: "Whiteboard" };
 const PANTALLA: Texto = { es: "Pantalla", en: "Screen" };
 const ENCHUFES: Texto = { es: "Enchufes", en: "Power outlets" };
 
+/** Id del marcador de la biblioteca en el mapa: salas y libros están dentro. */
+export const DESTINO_BIBLIOTECA = "biblioteca";
+
 function aula(numero: number, plazas: number, equipamiento: Texto[], posicion: PosicionPlano): AulaEstudio {
   return {
     id: `aula-estudio-${numero}`,
@@ -42,7 +45,7 @@ function aula(numero: number, plazas: number, equipamiento: Texto[], posicion: P
     planta: 1,
     plazas,
     equipamiento,
-    destinoMapa: "biblioteca",
+    destinoMapa: DESTINO_BIBLIOTECA,
     posicion,
   };
 }
@@ -179,14 +182,16 @@ export type IdDepartamento = (typeof IDS_DEPARTAMENTO)[number];
 export interface Departamento {
   id: IdDepartamento;
   nombre: Texto;
+  /** Nombre corto para la pestaña de su estante. */
+  tema: Texto;
 }
 
 export const DEPARTAMENTOS: Departamento[] = [
-  { id: "ccia", nombre: { es: "Ciencias de la Computación e IA", en: "Computer Science and AI" } },
-  { id: "lsi", nombre: { es: "Lenguajes y Sistemas Informáticos", en: "Software Engineering" } },
-  { id: "atc", nombre: { es: "Arquitectura de Computadores", en: "Computer Architecture" } },
-  { id: "tstc", nombre: { es: "Telemática y Comunicaciones", en: "Telematics and Communications" } },
-  { id: "matematicas", nombre: { es: "Matemáticas", en: "Mathematics" } },
+  { id: "ccia", nombre: { es: "Ciencias de la Computación e IA", en: "Computer Science and AI" }, tema: { es: "Computación e IA", en: "Computing & AI" } },
+  { id: "lsi", nombre: { es: "Lenguajes y Sistemas Informáticos", en: "Software Engineering" }, tema: { es: "Software", en: "Software" } },
+  { id: "atc", nombre: { es: "Arquitectura de Computadores", en: "Computer Architecture" }, tema: { es: "Arquitectura", en: "Architecture" } },
+  { id: "tstc", nombre: { es: "Telemática y Comunicaciones", en: "Telematics and Communications" }, tema: { es: "Redes y señal", en: "Networks & signals" } },
+  { id: "matematicas", nombre: { es: "Matemáticas", en: "Mathematics" }, tema: { es: "Matemáticas", en: "Maths" } },
 ];
 
 export interface Libro {
@@ -197,7 +202,7 @@ export interface Libro {
   editorial: string;
   anio: number;
   departamento: IdDepartamento;
-  /** Color de la portada (con las iniciales del título) y del lomo en la estantería. */
+  /** Color del lomo: el dominante de su portada, oscurecido para que se lea el título en blanco. */
   color: string;
   ejemplaresTotales: number;
   ejemplaresDisponibles: number;
@@ -206,59 +211,52 @@ export interface Libro {
   estanteria: number;
 }
 
-/** Paleta sobria de lomos: se reparte por libro para que la estantería no quede monocolor. */
-const COLORES_LOMO = ["#7a2e2e", "#2e4a7a", "#2e6b4f", "#8a6a1f", "#5a3a72", "#3a6670", "#8a4b2a", "#44506a"];
-
-type DatosLibro = Omit<Libro, "color" | "departamento">;
+type DatosLibro = Omit<Libro, "departamento">;
 
 function librosDe(departamento: IdDepartamento, datos: DatosLibro[]): Libro[] {
-  return datos.map((libro) => ({
-    ...libro,
-    departamento,
-    color: COLORES_LOMO[hashTexto(libro.isbn) % COLORES_LOMO.length],
-  }));
+  return datos.map((libro) => ({ ...libro, departamento }));
 }
 
 // prettier-ignore
 export const LIBROS: Libro[] = [
   ...librosDe("ccia", [
-    { isbn: "9780262033848", titulo: "Introduction to Algorithms", autores: "Cormen, Leiserson, Rivest, Stein", editorial: "MIT Press", anio: 2009, ejemplaresTotales: 6, ejemplaresDisponibles: 2, signatura: "004.421 COR int", planta: 1, estanteria: 12 },
-    { isbn: "9780321573513", titulo: "Algorithms", autores: "Robert Sedgewick, Kevin Wayne", editorial: "Addison-Wesley", anio: 2011, ejemplaresTotales: 4, ejemplaresDisponibles: 0, signatura: "004.421 SED alg", planta: 1, estanteria: 12 },
-    { isbn: "9780201896831", titulo: "The Art of Computer Programming, Vol. 1", autores: "Donald E. Knuth", editorial: "Addison-Wesley", anio: 1997, ejemplaresTotales: 2, ejemplaresDisponibles: 1, signatura: "004.421 KNU art", planta: 1, estanteria: 12 },
-    { isbn: "9780136042594", titulo: "Artificial Intelligence: A Modern Approach", autores: "Stuart Russell, Peter Norvig", editorial: "Prentice Hall", anio: 2010, ejemplaresTotales: 6, ejemplaresDisponibles: 1, signatura: "004.8 RUS art", planta: 2, estanteria: 3 },
-    { isbn: "9780387310732", titulo: "Pattern Recognition and Machine Learning", autores: "Christopher M. Bishop", editorial: "Springer", anio: 2006, ejemplaresTotales: 3, ejemplaresDisponibles: 1, signatura: "004.85 BIS pat", planta: 2, estanteria: 3 },
-    { isbn: "9780262035613", titulo: "Deep Learning", autores: "Goodfellow, Bengio, Courville", editorial: "MIT Press", anio: 2016, ejemplaresTotales: 3, ejemplaresDisponibles: 0, signatura: "004.85 GOO dee", planta: 2, estanteria: 3 },
-    { isbn: "9780321455369", titulo: "Introduction to Automata Theory, Languages, and Computation", autores: "Hopcroft, Motwani, Ullman", editorial: "Pearson", anio: 2006, ejemplaresTotales: 4, ejemplaresDisponibles: 2, signatura: "004.4 HOP int", planta: 2, estanteria: 5 },
+    { isbn: "9780262033848", color: "#5a6d76", titulo: "Introduction to Algorithms", autores: "Cormen, Leiserson, Rivest, Stein", editorial: "MIT Press", anio: 2009, ejemplaresTotales: 6, ejemplaresDisponibles: 2, signatura: "004.421 COR int", planta: 1, estanteria: 12 },
+    { isbn: "9780321573513", color: "#da172a", titulo: "Algorithms", autores: "Robert Sedgewick, Kevin Wayne", editorial: "Addison-Wesley", anio: 2011, ejemplaresTotales: 4, ejemplaresDisponibles: 0, signatura: "004.421 SED alg", planta: 1, estanteria: 12 },
+    { isbn: "9780201896831", color: "#6b6b6b", titulo: "The Art of Computer Programming, Vol. 1", autores: "Donald E. Knuth", editorial: "Addison-Wesley", anio: 1997, ejemplaresTotales: 2, ejemplaresDisponibles: 1, signatura: "004.421 KNU art", planta: 1, estanteria: 12 },
+    { isbn: "9780136042594", color: "#373638", titulo: "Artificial Intelligence: A Modern Approach", autores: "Stuart Russell, Peter Norvig", editorial: "Prentice Hall", anio: 2010, ejemplaresTotales: 6, ejemplaresDisponibles: 1, signatura: "004.8 RUS art", planta: 2, estanteria: 3 },
+    { isbn: "9780387310732", color: "#826645", titulo: "Pattern Recognition and Machine Learning", autores: "Christopher M. Bishop", editorial: "Springer", anio: 2006, ejemplaresTotales: 3, ejemplaresDisponibles: 1, signatura: "004.85 BIS pat", planta: 2, estanteria: 3 },
+    { isbn: "9780262035613", color: "#566e78", titulo: "Deep Learning", autores: "Goodfellow, Bengio, Courville", editorial: "MIT Press", anio: 2016, ejemplaresTotales: 3, ejemplaresDisponibles: 0, signatura: "004.85 GOO dee", planta: 2, estanteria: 3 },
+    { isbn: "9780321455369", color: "#9c1e21", titulo: "Introduction to Automata Theory, Languages, and Computation", autores: "Hopcroft, Motwani, Ullman", editorial: "Pearson", anio: 2006, ejemplaresTotales: 4, ejemplaresDisponibles: 2, signatura: "004.4 HOP int", planta: 2, estanteria: 5 },
   ]),
   ...librosDe("lsi", [
-    { isbn: "9780131103627", titulo: "The C Programming Language", autores: "Brian W. Kernighan, Dennis M. Ritchie", editorial: "Prentice Hall", anio: 1988, ejemplaresTotales: 5, ejemplaresDisponibles: 3, signatura: "004.438C KER cpr", planta: 1, estanteria: 14 },
-    { isbn: "9780321563842", titulo: "The C++ Programming Language", autores: "Bjarne Stroustrup", editorial: "Addison-Wesley", anio: 2013, ejemplaresTotales: 5, ejemplaresDisponibles: 2, signatura: "004.438C++ STR cpp", planta: 1, estanteria: 14 },
-    { isbn: "9780134685991", titulo: "Effective Java", autores: "Joshua Bloch", editorial: "Addison-Wesley", anio: 2018, ejemplaresTotales: 3, ejemplaresDisponibles: 3, signatura: "004.438JAV BLO eff", planta: 1, estanteria: 14 },
-    { isbn: "9780132350884", titulo: "Clean Code", autores: "Robert C. Martin", editorial: "Prentice Hall", anio: 2008, ejemplaresTotales: 4, ejemplaresDisponibles: 1, signatura: "004.41 MAR cle", planta: 1, estanteria: 15 },
-    { isbn: "9780201633610", titulo: "Design Patterns", autores: "Gamma, Helm, Johnson, Vlissides", editorial: "Addison-Wesley", anio: 1994, ejemplaresTotales: 3, ejemplaresDisponibles: 0, signatura: "004.41 GAM des", planta: 1, estanteria: 15 },
-    { isbn: "9780133943030", titulo: "Software Engineering", autores: "Ian Sommerville", editorial: "Pearson", anio: 2015, ejemplaresTotales: 6, ejemplaresDisponibles: 4, signatura: "004.41 SOM sof", planta: 1, estanteria: 15 },
-    { isbn: "9780321486813", titulo: "Compilers: Principles, Techniques, and Tools", autores: "Aho, Lam, Sethi, Ullman", editorial: "Pearson", anio: 2006, ejemplaresTotales: 4, ejemplaresDisponibles: 3, signatura: "004.4 AHO com", planta: 2, estanteria: 5 },
-    { isbn: "9780133970777", titulo: "Fundamentals of Database Systems", autores: "Ramez Elmasri, Shamkant B. Navathe", editorial: "Pearson", anio: 2016, ejemplaresTotales: 5, ejemplaresDisponibles: 2, signatura: "004.65 ELM fun", planta: 1, estanteria: 19 },
+    { isbn: "9780131103627", color: "#6b6b6b", titulo: "The C Programming Language", autores: "Brian W. Kernighan, Dennis M. Ritchie", editorial: "Prentice Hall", anio: 1988, ejemplaresTotales: 5, ejemplaresDisponibles: 3, signatura: "004.438C KER cpr", planta: 1, estanteria: 14 },
+    { isbn: "9780321563842", color: "#567191", titulo: "The C++ Programming Language", autores: "Bjarne Stroustrup", editorial: "Addison-Wesley", anio: 2013, ejemplaresTotales: 5, ejemplaresDisponibles: 2, signatura: "004.438C++ STR cpp", planta: 1, estanteria: 14 },
+    { isbn: "9780134685991", color: "#6b6b6b", titulo: "Effective Java", autores: "Joshua Bloch", editorial: "Addison-Wesley", anio: 2018, ejemplaresTotales: 3, ejemplaresDisponibles: 3, signatura: "004.438JAV BLO eff", planta: 1, estanteria: 14 },
+    { isbn: "9780132350884", color: "#0a0b10", titulo: "Clean Code", autores: "Robert C. Martin", editorial: "Prentice Hall", anio: 2008, ejemplaresTotales: 4, ejemplaresDisponibles: 1, signatura: "004.41 MAR cle", planta: 1, estanteria: 15 },
+    { isbn: "9780201633610", color: "#6b6b6b", titulo: "Design Patterns", autores: "Gamma, Helm, Johnson, Vlissides", editorial: "Addison-Wesley", anio: 1994, ejemplaresTotales: 3, ejemplaresDisponibles: 0, signatura: "004.41 GAM des", planta: 1, estanteria: 15 },
+    { isbn: "9780133943030", color: "#3c7189", titulo: "Software Engineering", autores: "Ian Sommerville", editorial: "Pearson", anio: 2015, ejemplaresTotales: 6, ejemplaresDisponibles: 4, signatura: "004.41 SOM sof", planta: 1, estanteria: 15 },
+    { isbn: "9780321486813", color: "#75625e", titulo: "Compilers: Principles, Techniques, and Tools", autores: "Aho, Lam, Sethi, Ullman", editorial: "Pearson", anio: 2006, ejemplaresTotales: 4, ejemplaresDisponibles: 3, signatura: "004.4 AHO com", planta: 2, estanteria: 5 },
+    { isbn: "9780133970777", color: "#905e4a", titulo: "Fundamentals of Database Systems", autores: "Ramez Elmasri, Shamkant B. Navathe", editorial: "Pearson", anio: 2016, ejemplaresTotales: 5, ejemplaresDisponibles: 2, signatura: "004.65 ELM fun", planta: 1, estanteria: 19 },
   ]),
   ...librosDe("atc", [
-    { isbn: "9780133591620", titulo: "Modern Operating Systems", autores: "Andrew S. Tanenbaum, Herbert Bos", editorial: "Pearson", anio: 2014, ejemplaresTotales: 5, ejemplaresDisponibles: 2, signatura: "004.451 TAN mod", planta: 1, estanteria: 16 },
-    { isbn: "9781118063330", titulo: "Operating System Concepts", autores: "Silberschatz, Galvin, Gagne", editorial: "Wiley", anio: 2012, ejemplaresTotales: 4, ejemplaresDisponibles: 1, signatura: "004.451 SIL ope", planta: 1, estanteria: 16 },
-    { isbn: "9780124077263", titulo: "Computer Organization and Design", autores: "David A. Patterson, John L. Hennessy", editorial: "Morgan Kaufmann", anio: 2013, ejemplaresTotales: 5, ejemplaresDisponibles: 3, signatura: "004.2 PAT com", planta: 1, estanteria: 17 },
-    { isbn: "9780128119051", titulo: "Computer Architecture: A Quantitative Approach", autores: "John L. Hennessy, David A. Patterson", editorial: "Morgan Kaufmann", anio: 2017, ejemplaresTotales: 3, ejemplaresDisponibles: 1, signatura: "004.2 HEN com", planta: 1, estanteria: 17 },
-    { isbn: "9780465050659", titulo: "The Design of Everyday Things", autores: "Donald A. Norman", editorial: "Basic Books", anio: 2013, ejemplaresTotales: 3, ejemplaresDisponibles: 2, signatura: "004.5 NOR des", planta: 1, estanteria: 20 },
-    { isbn: "9780134380384", titulo: "Designing the User Interface", autores: "Shneiderman, Plaisant, Cohen, Jacobs, Elmqvist", editorial: "Pearson", anio: 2016, ejemplaresTotales: 2, ejemplaresDisponibles: 0, signatura: "004.5 SHN des", planta: 1, estanteria: 20 },
+    { isbn: "9780133591620", color: "#6b3b3f", titulo: "Modern Operating Systems", autores: "Andrew S. Tanenbaum, Herbert Bos", editorial: "Pearson", anio: 2014, ejemplaresTotales: 5, ejemplaresDisponibles: 2, signatura: "004.451 TAN mod", planta: 1, estanteria: 16 },
+    { isbn: "9781118063330", color: "#456a7d", titulo: "Operating System Concepts", autores: "Silberschatz, Galvin, Gagne", editorial: "Wiley", anio: 2012, ejemplaresTotales: 4, ejemplaresDisponibles: 1, signatura: "004.451 SIL ope", planta: 1, estanteria: 16 },
+    { isbn: "9780124077263", color: "#6b6b6b", titulo: "Computer Organization and Design", autores: "David A. Patterson, John L. Hennessy", editorial: "Morgan Kaufmann", anio: 2013, ejemplaresTotales: 5, ejemplaresDisponibles: 3, signatura: "004.2 PAT com", planta: 1, estanteria: 17 },
+    { isbn: "9780128119051", color: "#463133", titulo: "Computer Architecture: A Quantitative Approach", autores: "John L. Hennessy, David A. Patterson", editorial: "Morgan Kaufmann", anio: 2017, ejemplaresTotales: 3, ejemplaresDisponibles: 1, signatura: "004.2 HEN com", planta: 1, estanteria: 17 },
+    { isbn: "9780465050659", color: "#7c6e17", titulo: "The Design of Everyday Things", autores: "Donald A. Norman", editorial: "Basic Books", anio: 2013, ejemplaresTotales: 3, ejemplaresDisponibles: 2, signatura: "004.5 NOR des", planta: 1, estanteria: 20 },
+    { isbn: "9780134380384", color: "#3a2634", titulo: "Designing the User Interface", autores: "Shneiderman, Plaisant, Cohen, Jacobs, Elmqvist", editorial: "Pearson", anio: 2016, ejemplaresTotales: 2, ejemplaresDisponibles: 0, signatura: "004.5 SHN des", planta: 1, estanteria: 20 },
   ]),
   ...librosDe("tstc", [
-    { isbn: "9780133594140", titulo: "Computer Networking: A Top-Down Approach", autores: "James F. Kurose, Keith W. Ross", editorial: "Pearson", anio: 2016, ejemplaresTotales: 6, ejemplaresDisponibles: 0, signatura: "004.7 KUR com", planta: 1, estanteria: 18 },
-    { isbn: "9780134444284", titulo: "Cryptography and Network Security", autores: "William Stallings", editorial: "Pearson", anio: 2017, ejemplaresTotales: 3, ejemplaresDisponibles: 2, signatura: "004.056 STA cry", planta: 1, estanteria: 18 },
-    { isbn: "9780132126953", titulo: "Computer Networks", autores: "Andrew S. Tanenbaum, David J. Wetherall", editorial: "Pearson", anio: 2011, ejemplaresTotales: 4, ejemplaresDisponibles: 2, signatura: "004.7 TAN com", planta: 1, estanteria: 18 },
-    { isbn: "9780138147570", titulo: "Signals and Systems", autores: "Alan V. Oppenheim, Alan S. Willsky", editorial: "Prentice Hall", anio: 1997, ejemplaresTotales: 4, ejemplaresDisponibles: 1, signatura: "621.391 OPP sig", planta: 2, estanteria: 8 },
+    { isbn: "9780133594140", color: "#432f21", titulo: "Computer Networking: A Top-Down Approach", autores: "James F. Kurose, Keith W. Ross", editorial: "Pearson", anio: 2016, ejemplaresTotales: 6, ejemplaresDisponibles: 0, signatura: "004.7 KUR com", planta: 1, estanteria: 18 },
+    { isbn: "9780134444284", color: "#505687", titulo: "Cryptography and Network Security", autores: "William Stallings", editorial: "Pearson", anio: 2017, ejemplaresTotales: 3, ejemplaresDisponibles: 2, signatura: "004.056 STA cry", planta: 1, estanteria: 18 },
+    { isbn: "9780132126953", color: "#3d60ac", titulo: "Computer Networks", autores: "Andrew S. Tanenbaum, David J. Wetherall", editorial: "Pearson", anio: 2011, ejemplaresTotales: 4, ejemplaresDisponibles: 2, signatura: "004.7 TAN com", planta: 1, estanteria: 18 },
+    { isbn: "9780138147570", color: "#826777", titulo: "Signals and Systems", autores: "Alan V. Oppenheim, Alan S. Willsky", editorial: "Prentice Hall", anio: 1997, ejemplaresTotales: 4, ejemplaresDisponibles: 1, signatura: "621.391 OPP sig", planta: 2, estanteria: 8 },
   ]),
   ...librosDe("matematicas", [
-    { isbn: "9781259676512", titulo: "Discrete Mathematics and Its Applications", autores: "Kenneth H. Rosen", editorial: "McGraw-Hill", anio: 2018, ejemplaresTotales: 5, ejemplaresDisponibles: 2, signatura: "519.1 ROS dis", planta: 2, estanteria: 10 },
-    { isbn: "9780321982384", titulo: "Linear Algebra and Its Applications", autores: "David C. Lay, Steven R. Lay, Judi J. McDonald", editorial: "Pearson", anio: 2016, ejemplaresTotales: 6, ejemplaresDisponibles: 4, signatura: "512.64 LAY lin", planta: 2, estanteria: 10 },
-    { isbn: "9780914098911", titulo: "Calculus", autores: "Michael Spivak", editorial: "Publish or Perish", anio: 2008, ejemplaresTotales: 3, ejemplaresDisponibles: 1, signatura: "517 SPI cal", planta: 2, estanteria: 11 },
-    { isbn: "9780201558029", titulo: "Concrete Mathematics", autores: "Graham, Knuth, Patashnik", editorial: "Addison-Wesley", anio: 1994, ejemplaresTotales: 2, ejemplaresDisponibles: 1, signatura: "519.1 GRA con", planta: 2, estanteria: 11 },
+    { isbn: "9781259676512", color: "#712c26", titulo: "Discrete Mathematics and Its Applications", autores: "Kenneth H. Rosen", editorial: "McGraw-Hill", anio: 2018, ejemplaresTotales: 5, ejemplaresDisponibles: 2, signatura: "519.1 ROS dis", planta: 2, estanteria: 10 },
+    { isbn: "9780321982384", color: "#163f8e", titulo: "Linear Algebra and Its Applications", autores: "David C. Lay, Steven R. Lay, Judi J. McDonald", editorial: "Pearson", anio: 2016, ejemplaresTotales: 6, ejemplaresDisponibles: 4, signatura: "512.64 LAY lin", planta: 2, estanteria: 10 },
+    { isbn: "9780914098911", color: "#2a2a29", titulo: "Calculus", autores: "Michael Spivak", editorial: "Publish or Perish", anio: 2008, ejemplaresTotales: 3, ejemplaresDisponibles: 1, signatura: "517 SPI cal", planta: 2, estanteria: 11 },
+    { isbn: "9780201558029", color: "#0d0c0a", titulo: "Concrete Mathematics", autores: "Graham, Knuth, Patashnik", editorial: "Addison-Wesley", anio: 1994, ejemplaresTotales: 2, ejemplaresDisponibles: 1, signatura: "519.1 GRA con", planta: 2, estanteria: 11 },
   ]),
 ];
 
@@ -286,13 +284,25 @@ export function librosDelDepartamento(departamento: IdDepartamento): Libro[] {
   return LIBROS.filter((libro) => libro.departamento === departamento);
 }
 
-/** Iniciales del título para la portada sin imagen ("Clean Code" → "CC"), saltando artículos. */
-export function inicialesLibro(libro: Libro): string {
-  const palabras = libro.titulo.split(/[\s:,]+/).filter((palabra) => !/^(the|of|and|a|an)$/i.test(palabra));
-  return palabras
-    .slice(0, 2)
-    .map((palabra) => palabra[0].toUpperCase())
-    .join("");
+/** Estantes de la sección, en el orden en que se recorren: destacados y luego un departamento cada uno. */
+export const ESTANTES = ["destacados", ...IDS_DEPARTAMENTO] as const;
+export type IdEstante = (typeof ESTANTES)[number];
+
+export function librosDelEstante(estante: IdEstante): Libro[] {
+  return estante === "destacados" ? librosDestacados() : librosDelDepartamento(estante);
+}
+
+/** Si no quedan ejemplares, día laborable ("AAAA-MM-DD") en que se devuelve el primero; null si hay disponibles. */
+export function proximaDevolucion(libro: Libro, hoy: Date): string | null {
+  if (libro.ejemplaresDisponibles > 0) return null;
+  let dia = sumarDias(hoy, 2 + (hashTexto(libro.isbn) % 10));
+  while (!esLaborable(dia)) dia = sumarDias(dia, 1);
+  return fechaIso(dia);
+}
+
+/** Imagen de la portada, guardada en el proyecto: el tótem no depende de internet. */
+export function urlPortada(libro: Libro): string {
+  return `/portadas/${libro.isbn}.jpg`;
 }
 
 /** Búsqueda del libro en Granatensis (catálogo de la Biblioteca UGR), para el QR de la ficha. */

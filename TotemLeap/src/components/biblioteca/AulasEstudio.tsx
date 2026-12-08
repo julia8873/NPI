@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAccessibility } from "../../context/AccessibilityContext";
 import {
   AULAS_ESTUDIO,
@@ -42,6 +42,8 @@ function motivoFallo(horaInicio: number, momento: Date): Aviso["motivo"] {
 interface AulasEstudioProps {
   /** "Llévame a la sala": recibe el destino del mapa del aula. */
   onLlevame: (destino: string) => void;
+  /** Avisa de cuándo hay una ficha de sala abierta (la sección oculta los libros y apaga sus gestos). */
+  onFichaAbierta: (abierta: boolean) => void;
 }
 
 /**
@@ -50,7 +52,7 @@ interface AulasEstudioProps {
  * La sala reservada sale como "tuya" solo para quien la reservó: al reiniciarse la sección
  * por inactividad, el siguiente usuario la ve ocupada.
  */
-export function AulasEstudio({ onLlevame }: AulasEstudioProps) {
+export function AulasEstudio({ onLlevame, onFichaAbierta }: AulasEstudioProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_BIBLIOTECA[language];
   const { vista, abrir, volver } = usePilaVistas(VISTA_INICIAL);
@@ -59,6 +61,9 @@ export function AulasEstudio({ onLlevame }: AulasEstudioProps) {
   const [reservasPropias, setReservasPropias] = useState<ReservaAula[]>([]);
   const [pendiente, setPendiente] = useState<ReservaPendiente | null>(null);
   const [aviso, setAviso] = useState<Aviso | null>(null);
+
+  const fichaAbierta = vista.tipo === "ficha";
+  useEffect(() => onFichaAbierta(fichaAbierta), [fichaAbierta, onFichaAbierta]);
 
   /** Reservas propias de la sala que no han acabado, por hora. */
   const propiasDe = (aula: AulaEstudio) =>

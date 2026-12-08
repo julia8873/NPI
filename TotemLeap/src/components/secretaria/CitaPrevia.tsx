@@ -43,13 +43,14 @@ interface CitaPreviaProps {
 export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_SECRETARIA[language];
-  const { vista, abrir, volver, reiniciar } = usePilaVistas(VISTA_INICIAL);
+  const [qrAbierto, setQrAbierto] = useState(false);
+  // Con el QR encima, los gestos de volver no mueven la pantalla que tapa.
+  const { vista, abrir, volver, reiniciar } = usePilaVistas(VISTA_INICIAL, !qrAbierto);
   const ahora = useAhora();
   const reservadas = citasReservadas.useValor();
   const dias = useMemo(() => franjasDeLaSemana(ahora, reservadas), [ahora, reservadas]);
   const [huecoPendiente, setHuecoPendiente] = useState<Hueco | null>(null);
   const [citaConfirmada, setCitaConfirmada] = useState<CitaReservada | null>(null);
-  const [qrAbierto, setQrAbierto] = useState(false);
   const [citaRechazada, setCitaRechazada] = useState(false);
 
   // El panel entero es objetivo de prioridad baja para que la pinza sepa que el cursor está en esta mitad.
@@ -77,7 +78,7 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
   };
 
   const eligiendo = !citaConfirmada && vista.tipo !== "inicio";
-  useHorizontalSwipe((direccion) => direccion === "left" && volver(), eligiendo);
+  useHorizontalSwipe((direccion) => direccion === "left" && volver(), eligiendo && !qrAbierto);
   useEffect(() => onEligiendo(eligiendo), [eligiendo, onEligiendo]);
 
   const diaAbierto = vista.tipo === "hora" ? dias.find((d) => d.fecha === vista.fecha) : undefined;
@@ -120,7 +121,13 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
 
       {citaRechazada && !citaConfirmada && <p className="secre-aviso">{textos.huecoYaNoLibre}</p>}
 
-      <PanelQr abierto={qrAbierto} semilla={URL_CIGES} titulo={textos.qrCigesTitulo} ayuda={textos.qrCigesAyuda} />
+      <PanelQr
+        id={`${PREFIJO_CITA}-qr`}
+        abierto={qrAbierto}
+        semilla={URL_CIGES}
+        titulo={textos.qrCigesTitulo}
+        ayuda={textos.qrCigesAyuda}
+      />
 
       <ConfirmarConTui
         abierto={huecoPendiente !== null}

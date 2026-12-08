@@ -37,7 +37,7 @@ export function CarruselTramites({ activo }: CarruselTramitesProps) {
   const navegacion = useNavegacionCiclica(fichas.length);
   const fichaActual = fichas[navegacion.indice];
   const tramiteActual = fichaActual === FICHA_ASISTENTE ? null : fichaActual;
-  // Trámite cuyo QR está abierto. Con el puño en las flechas se cambia de ficha con el QR abierto: entonces se cierra.
+  // Trámite cuyo QR está abierto. Si cambia la ficha de debajo (p. ej. se reordenan por plazo), se cierra.
   const [qrDe, setQrDe] = useState<IdTramite | null>(null);
   if (qrDe !== null && qrDe !== tramiteActual?.id) setQrDe(null);
   const [asistenteAbierto, setAsistenteAbierto] = useState(false);
@@ -102,6 +102,7 @@ export function CarruselTramites({ activo }: CarruselTramitesProps) {
 
       {tramiteActual && (
         <PanelQr
+          id={`${PREFIJO_TRAMITE}-qr`}
           abierto={qrVisible}
           semilla={tramiteActual.qr}
           titulo={tramiteActual.nombre[language]}

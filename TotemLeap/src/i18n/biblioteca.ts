@@ -32,6 +32,16 @@ export interface TextosBiblioteca {
   llevame: string;
   volver: string;
   pistaVolver: string;
+  destacadosTitulo: string;
+  destacadosPestana: string;
+  pistaDeslizarLibros: string;
+  pistaAbrirLibro: string;
+  pistaMasLibros: string;
+  ejemplares: (disponibles: number, totales: number) => string;
+  prestadoHasta: (dia: string) => string;
+  estanteria: (numero: number) => string;
+  signatura: (signatura: string) => string;
+  llevameLibro: string;
 }
 
 /** Hora entera como "14:00". */
@@ -72,6 +82,16 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     llevame: "Llévame a la sala",
     volver: "Volver",
     pistaVolver: "Desliza las dos manos a la izquierda para volver",
+    destacadosTitulo: "Destacados de la semana",
+    destacadosPestana: "Destacados",
+    pistaDeslizarLibros: "Desliza la mano para pasar",
+    pistaAbrirLibro: "Cierra el puño sobre un libro",
+    pistaMasLibros: "Junta y abre los dedos para ver más libros",
+    ejemplares: (disponibles, totales) => `Disponible: ${disponibles} de ${totales}`,
+    prestadoHasta: (dia) => `Prestado hasta el ${dia}`,
+    estanteria: (numero) => `Estantería ${numero}`,
+    signatura: (signatura) => `Signatura ${signatura}`,
+    llevameLibro: "Llévame a la biblioteca",
   },
   en: {
     aulasTitulo: "Study rooms",
@@ -104,5 +124,15 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     llevame: "Take me to the room",
     volver: "Back",
     pistaVolver: "Swipe both hands left to go back",
+    destacadosTitulo: "This week's picks",
+    destacadosPestana: "Picks",
+    pistaDeslizarLibros: "Swipe your hand to browse",
+    pistaAbrirLibro: "Close your fist over a book",
+    pistaMasLibros: "Pinch and open your fingers to see more books",
+    ejemplares: (disponibles, totales) => `Available: ${disponibles} of ${totales}`,
+    prestadoHasta: (dia) => `On loan until ${dia}`,
+    estanteria: (numero) => `Shelf ${numero}`,
+    signatura: (signatura) => `Call number ${signatura}`,
+    llevameLibro: "Take me to the library",
   },
 };

@@ -9,17 +9,28 @@
 }
 
 /* Cada mitad es una tarjeta con el fondo y el borde del tema de la sección */
-.biblio-aulas {
+.biblio-aulas,
+.biblio-libros {
   position: relative;
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1.6vh, 18px);
-  padding: clamp(12px, 2vh, 28px) clamp(16px, 2vw, 24px);
+  gap: clamp(8px, 1.4vh, 18px);
+  padding: clamp(10px, 1.6vh, 28px) clamp(16px, 2vw, 24px);
   border-radius: 24px;
   border: 2px solid var(--border-color);
   background: var(--card-bg);
   box-shadow: 0 8px 20px var(--glow-color);
+}
+
+/* Los libros ocupan lo justo: el alto que sobre es para las salas */
+.biblio-libros {
+  flex-grow: 0;
+}
+
+/* Con la ficha de una sala abierta, los libros se ocultan y la ficha ocupa toda la sección */
+.biblio.is-sala-abierta .biblio-libros {
+  display: none;
 }
 
 /* Botón secundario de Biblioteca (Volver, Llévame) */

@@ -24,15 +24,19 @@ interface EstadoPuno {
   armado: boolean;
   isHovered: boolean;
   fistProgress: number;
+  unaMano: boolean;
 }
+
+type EntradasPuno = Pick<EstadoPuno, "isHovered" | "fistProgress" | "unaMano">;
 
 /**
  * El puño solo cuenta si se cierra ENCIMA del botón (llegar con él ya cerrado no) y solo se da por soltado
  * al abrirse de verdad: histéresis, porque el grabStrength oscila cerca del umbral con el puño mantenido.
+ * Si entra otra mano, el núcleo deja de medir el puño: se cancela y hay que abrirlo para volver a empezar.
  */
-function siguienteEstadoPuno(previo: EstadoPuno, isHovered: boolean, fistProgress: number): EstadoPuno {
-  const entradas = { isHovered, fistProgress };
-  if (!isHovered) return { cerrado: false, armado: false, ...entradas };
+function siguienteEstadoPuno(previo: EstadoPuno, entradas: EntradasPuno): EstadoPuno {
+  const { isHovered, fistProgress, unaMano } = entradas;
+  if (!isHovered || !unaMano) return { cerrado: false, armado: false, ...entradas };
   if (fistProgress <= PROGRESO_PUNO_ABIERTO) return { cerrado: false, armado: true, ...entradas };
   if (fistProgress >= 1 && previo.armado) return { cerrado: true, armado: false, ...entradas };
   return { ...previo, ...entradas };
@@ -54,15 +58,16 @@ export function ConfirmarManteniendo({
   onPulsacionCorta,
 }: ConfirmarManteniendoProps) {
   const { language } = useAccessibility();
-  const { simulatorEnabled } = useLeap();
+  const { simulatorEnabled, handsCount } = useLeap();
+  const unaMano = simulatorEnabled || handsCount === 1;
   const { ref, isHovered, fistProgress } = useGestureTarget<HTMLButtonElement>({
     id,
     onSelect: sinAccion,
   });
   const [pulsado, setPulsado] = useState(false);
-  const [puno, setPuno] = useState<EstadoPuno>({ cerrado: false, armado: false, isHovered, fistProgress });
-  if (puno.isHovered !== isHovered || puno.fistProgress !== fistProgress) {
-    setPuno(siguienteEstadoPuno(puno, isHovered, fistProgress));
+  const [puno, setPuno] = useState<EstadoPuno>({ cerrado: false, armado: false, isHovered, fistProgress, unaMano });
+  if (puno.isHovered !== isHovered || puno.fistProgress !== fistProgress || puno.unaMano !== unaMano) {
+    setPuno(siguienteEstadoPuno(puno, { isHovered, fistProgress, unaMano }));
   }
   const punoCerrado = puno.cerrado;
   const llenando = pulsado || punoCerrado;
@@ -71,7 +76,7 @@ export function ConfirmarManteniendo({
   const onPulsacionCortaRef = useRef(onPulsacionCorta);
   useEffect(() => { onPulsacionCortaRef.current = onPulsacionCorta; }, [onPulsacionCorta]);
 
-  /** Ratón, teclado o tecla F del simulador (la mano real va por `fistProgress`, abajo). */
+  /** Ratón o teclado (la mano y la tecla F del simulador van por `fistProgress`, abajo). */
   const empezar = useCallback(() => {
     confirmadoRef.current = false;
     pulsadoRef.current = true;
@@ -83,28 +88,15 @@ export function ConfirmarManteniendo({
     setPulsado(false);
   }, []);
 
-  // Con la mano: solo cuenta como corta si el puño se abre encima (salir del botón con él cerrado no).
+  // Con la mano: solo cuenta como corta si el puño se abre encima (salir del botón con él cerrado o que entre otra mano, no).
   const punoCerradoAntesRef = useRef(false);
   useEffect(() => {
     if (punoCerrado) confirmadoRef.current = false;
-    else if (punoCerradoAntesRef.current && isHovered && !confirmadoRef.current) onPulsacionCortaRef.current?.();
+    else if (punoCerradoAntesRef.current && isHovered && unaMano && !confirmadoRef.current) {
+      onPulsacionCortaRef.current?.();
+    }
     punoCerradoAntesRef.current = punoCerrado;
-  }, [punoCerrado, isHovered]);
-
-  // La F del simulador es un puño instantáneo sin progreso: aquí se escucha cuánto se mantiene.
-  useEffect(() => {
-    if (!simulatorEnabled || !isHovered) return;
-    const esF = (e: KeyboardEvent) => e.key.toLowerCase() === "f";
-    const bajar = (e: KeyboardEvent) => esF(e) && !e.repeat && empezar();
-    const subir = (e: KeyboardEvent) => esF(e) && soltar(true);
-    window.addEventListener("keydown", bajar);
-    window.addEventListener("keyup", subir);
-    return () => {
-      window.removeEventListener("keydown", bajar);
-      window.removeEventListener("keyup", subir);
-      soltar(false);
-    };
-  }, [simulatorEnabled, isHovered, empezar, soltar]);
+  }, [punoCerrado, isHovered, unaMano]);
 
   const confirmar = () => {
     confirmadoRef.current = true;

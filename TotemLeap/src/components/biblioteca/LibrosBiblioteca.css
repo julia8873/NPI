@@ -1,0 +1,306 @@
+/* ---------- Pestañas de estante ---------- */
+
+.biblio-pestanas {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+/* En el tótem (vertical) hay alto de sobra: dos filas de pestañas grandes */
+@media (min-height: 1800px) {
+  /* Mismo alto con el estante que con la ficha, para que las salas no se muevan */
+  .biblio-libros {
+    min-height: 29vh;
+  }
+
+  .biblio-pestanas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.biblio-pestana {
+  min-height: clamp(2.4rem, 4.4vh, 3.75rem);
+  padding: 0.2rem 0.3rem;
+  border-radius: 14px;
+  border: 2px solid var(--border-color);
+  background: #fff;
+  color: #0f172a;
+  font-size: calc(clamp(0.8rem, 1.4vh, 1.05rem) * var(--font-scale));
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.biblio-pestana.is-hovered,
+.biblio-pestana:hover {
+  transform: scale(1.06);
+  box-shadow: 0 6px 16px var(--glow-color);
+}
+
+.biblio-pestana.is-active {
+  border-color: var(--accent-color);
+  background: var(--accent-color);
+  color: #fff;
+}
+
+/* ---------- Estante ---------- */
+
+/* Alto de la portada en la ficha; el estante pone el suyo en cada libro */
+.biblio-libros {
+  --portada-alto: 19rem;
+}
+
+.biblio-libros .comun-carrusel {
+  flex: 1 0 auto;
+}
+
+/* Contenedor de tamaño: los libros se miden con él (cqw/cqh). La balda es el borde de abajo */
+.biblio-estante {
+  container-type: size;
+  position: relative;
+  /* Alto fijo, el de los libros: si creciera con la pantalla quedaría hueco encima */
+  flex: 0 0 12rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: clamp(8px, 1.1vh, 16px) solid #8b5e34;
+  border-radius: 0 0 6px 6px;
+  animation: biblio-estante-entra 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes biblio-estante-entra {
+  from { opacity: 0; transform: translateY(40px); }
+}
+
+.biblio-estante > li {
+  --portada-alto: min(96cqh, 38cqw);
+  --lomo-ancho: min(7.8cqw, calc(var(--portada-alto) * 0.3));
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  /* Los lomos van seguidos; --lado deja a cada lado del centro el hueco de la portada */
+  transform: translateX(
+    calc(
+      -50% + var(--puesto) * (var(--lomo-ancho) + 0.3cqw) + var(--lado) *
+        (var(--portada-alto) * 0.44 - var(--lomo-ancho) * 0.4)
+    )
+  );
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.biblio-estante > li.is-extremo {
+  transition: none;
+  animation: biblio-extremo-entra 0.4s ease;
+}
+
+@keyframes biblio-extremo-entra {
+  from { opacity: 0; }
+}
+
+.biblio-libro {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  transform-origin: bottom;
+  transition: transform 0.18s ease;
+}
+
+.biblio-libro.is-hovered,
+.biblio-libro:hover {
+  transform: scale(1.05);
+}
+
+.biblio-lomo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lomo-ancho);
+  height: calc(var(--portada-alto) * 0.9);
+  padding: 0.6rem 0;
+  border-radius: 4px 4px 0 0;
+  box-shadow: inset 5px 0 6px rgba(255, 255, 255, 0.18), inset -5px 0 8px rgba(0, 0, 0, 0.28);
+}
+
+/* Título de abajo arriba, en dos líneas como mucho */
+.biblio-lomo > span {
+  max-width: 2.3em;
+  max-height: 100%;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font-size: calc(clamp(0.75rem, 1.35vh, 1.15rem) * min(var(--font-scale), 1.15));
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+/* ---------- Portada en 3D (estante y ficha) ---------- */
+
+.biblio-portada {
+  --portada-canto: calc(var(--portada-alto) * 0.13);
+  position: relative;
+  display: block;
+  width: calc(var(--portada-alto) * 0.76);
+  height: var(--portada-alto);
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateY(24deg);
+  box-shadow: 10px 6px 18px rgba(15, 23, 42, 0.35);
+  animation: biblio-portada-sale 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Sale del estante: empieza de canto, como un lomo más */
+@keyframes biblio-portada-sale {
+  from { transform: perspective(900px) rotateY(80deg); }
+}
+
+.biblio-portada-canto {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: var(--portada-canto);
+  height: 100%;
+  filter: brightness(0.7);
+  transform-origin: right;
+  transform: rotateY(-90deg);
+}
+
+/* Todas al mismo tamaño: las proporciones reales varían poco y así el estante queda parejo */
+.biblio-portada > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+}
+
+/* ---------- Ficha de libro ---------- */
+
+.biblio-ficha-libro {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.biblio-ficha-libro > .biblio-portada {
+  flex-shrink: 0;
+  margin-left: var(--portada-canto);
+}
+
+.biblio-ficha-libro-datos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(4px, 1vh, 14px);
+}
+
+.biblio-ficha-libro-datos h2 {
+  margin: 0;
+  color: var(--accent-color);
+  font-size: calc(clamp(1.2rem, 2.4vh, 2rem) * var(--font-scale));
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.biblio-ficha-libro-datos .biblio-estado {
+  margin: 0;
+  font-size: calc(clamp(1rem, 1.8vh, 1.3rem) * var(--font-scale));
+}
+
+/* ---------- Pantallas bajas (portátil): pestañas a la izquierda y estante pequeño a la derecha ---------- */
+
+@media (max-height: 1799px) {
+  .biblio > .biblio-libros {
+    padding-block: 8px;
+  }
+
+  .biblio-libros:has(.biblio-estante) {
+    display: grid;
+    grid-template: 1fr auto / 2fr 3fr;
+    gap: 4px 1rem;
+  }
+
+  /* No caben las dos mitades con una ficha de libro abierta */
+  .biblio:has(.biblio-ficha-libro) .biblio-aulas {
+    display: none;
+  }
+
+  .biblio > .biblio-libros:has(.biblio-ficha-libro) {
+    flex-grow: 1;
+    --portada-alto: 36vh;
+  }
+
+  .biblio-pestanas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .biblio-pestana {
+    min-height: 2.1rem;
+    font-size: calc(0.78rem * min(var(--font-scale), 1.15));
+  }
+
+  .biblio-libros .comun-carrusel {
+    position: relative;
+    gap: 4px;
+  }
+
+  /* Sin fila de título (ya lo dice la pestaña): las flechas van a los lados de los libros */
+  .biblio-libros .comun-carrusel-cabecera {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .biblio-libros .comun-carrusel-cabecera > button {
+    pointer-events: auto;
+  }
+
+  .biblio-libros :is(.comun-carrusel-cabecera > h3, .comun-carrusel-contador, .comun-carrusel-puntos) {
+    display: none;
+  }
+
+  .biblio-libros .comun-carrusel-pie {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: calc(0.75rem * min(var(--font-scale), 1.15));
+    line-height: 1.1;
+  }
+
+  .biblio-estante {
+    flex-basis: clamp(5.5rem, 11.5vh, 7.3rem);
+  }
+
+  .biblio-estante > li {
+    --portada-alto: min(96cqh, 30cqw);
+    --lomo-ancho: min(6cqw, calc(var(--portada-alto) * 0.27));
+  }
+
+  .biblio-lomo {
+    padding: 0.2rem 0;
+  }
+
+  /* Lomo estrecho: una sola línea */
+  .biblio-lomo > span {
+    max-width: 1.15em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.75rem;
+  }
+
+  /* La pista pierde el marco para dejar alto al plano */
+  .biblio-libros > .comun-pista {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: calc(0.85rem * min(var(--font-scale), 1.15));
+    line-height: 1.1;
+  }
+}

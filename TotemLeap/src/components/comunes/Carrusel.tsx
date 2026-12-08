@@ -13,7 +13,10 @@ interface CarruselProps<T> {
   /** Estado de `useNavegacionCiclica(elementos.length)`; lo tiene el padre para saber qué ficha se ve. */
   navegacion: NavegacionCiclica;
   clave: (elemento: T) => string;
-  pintar: (elemento: T) => ReactNode;
+  /** Pinta la ficha actual; no hace falta si se pasa `children`. */
+  pintar?: (elemento: T) => ReactNode;
+  /** Vista propia de todos los elementos a la vez (p. ej. una estantería) en lugar de una ficha cada vez. */
+  children?: ReactNode;
   titulo: string;
   /** Botón opcional de la cabecera, junto al título, a mano desde cualquier ficha. */
   accion?: ReactNode;
@@ -33,6 +36,7 @@ export function Carrusel<T>({
   navegacion,
   clave,
   pintar,
+  children,
   titulo,
   accion,
   pistas,
@@ -76,7 +80,8 @@ export function Carrusel<T>({
         </BotonGesto>
       </div>
 
-      {actual !== undefined && (
+      {children}
+      {pintar && actual !== undefined && (
         <div key={`${clave(actual)}-${paso}`} className={`comun-carrusel-ficha entra-${sentido}`}>
           {pintar(actual)}
         </div>

@@ -1,0 +1,133 @@
+import { useEffect, useState } from "react";
+import { useAccessibility } from "../../context/AccessibilityContext";
+import {
+  buscarLibro,
+  DEPARTAMENTOS,
+  DESTINO_BIBLIOTECA,
+  ESTANTES,
+  librosDelEstante,
+  type IdEstante,
+} from "../../data/biblioteca";
+import { useGestureTarget, useLeap } from "../../gestures/hooks";
+import { TEXTOS_BIBLIOTECA } from "../../i18n/biblioteca";
+import type { Language } from "../../i18n/translations";
+import { BotonGesto } from "../BotonGesto";
+import { Carrusel } from "../comunes/Carrusel";
+import { PistaGesto } from "../comunes/PistaGesto";
+import { useAbrirDedos } from "../comunes/useAbrirDedos";
+import { useNavegacionCiclica } from "../comunes/useNavegacionCiclica";
+import { usePilaVistas } from "../comunes/usePilaVistas";
+import { Estanteria } from "./Estanteria";
+import { FichaLibro } from "./FichaLibro";
+import "./LibrosBiblioteca.css";
+
+/** Todo lo que empiece así cuenta como "mano en la mitad de libros". */
+const PREFIJO_LIBRO = "biblio-libro";
+/** Cada cuánto pasan solos los destacados. */
+const MS_ROTACION = 6000;
+const sinAccion = () => {};
+
+type VistaLibros = { tipo: "estante" } | { tipo: "ficha"; isbn: string };
+const VISTA_INICIAL: VistaLibros = { tipo: "estante" };
+
+function nombresEstante(estante: IdEstante, language: Language): { titulo: string; pestana: string } {
+  const departamento = DEPARTAMENTOS.find(({ id }) => id === estante);
+  if (departamento) return { titulo: departamento.nombre[language], pestana: departamento.tema[language] };
+  const textos = TEXTOS_BIBLIOTECA[language];
+  return { titulo: textos.destacadosTitulo, pestana: textos.destacadosPestana };
+}
+
+interface LibrosBibliotecaProps {
+  /** False mientras la sección los oculta: no escuchan gestos. */
+  activo: boolean;
+  onLlevame: (destino: string) => void;
+}
+
+/**
+ * Mitad inferior de Biblioteca: un estante de libros cada vez. Swipe horizontal o flechas pasan libros; juntar y abrir
+ * los dedos (gesto propio) pasa al siguiente estante, y las pestañas van directas con el puño. Puño sobre un libro →
+ * ficha. Los destacados pasan solos mientras no haya una mano en esta mitad.
+ */
+export function LibrosBiblioteca({ activo, onLlevame }: LibrosBibliotecaProps) {
+  const { language } = useAccessibility();
+  const textos = TEXTOS_BIBLIOTECA[language];
+  const { hoveredTargetId } = useLeap();
+  const { vista, abrir, volver } = usePilaVistas(VISTA_INICIAL, activo);
+  const [estante, setEstante] = useState<IdEstante>("destacados");
+  const libros = librosDelEstante(estante);
+  const navegacion = useNavegacionCiclica(libros.length);
+  const { paso, mover, irA } = navegacion;
+  const viendoEstante = activo && vista.tipo === "estante";
+
+  const cambiarEstante = (nuevo: IdEstante) => {
+    setEstante(nuevo);
+    irA(0);
+  };
+
+  const { ref } = useGestureTarget<HTMLElement>({ id: `${PREFIJO_LIBRO}-panel`, onSelect: sinAccion, priority: 0 });
+  useAbrirDedos((idObjetivo) => {
+    if (!idObjetivo?.startsWith(PREFIJO_LIBRO)) return;
+    cambiarEstante(ESTANTES[(ESTANTES.indexOf(estante) + 1) % ESTANTES.length]);
+  }, viendoEstante);
+
+  const manoEncima = hoveredTargetId?.startsWith(PREFIJO_LIBRO) ?? false;
+  const rotando = viendoEstante && estante === "destacados" && !manoEncima;
+  useEffect(() => {
+    if (!rotando) return;
+    const espera = window.setTimeout(() => mover("siguiente"), MS_ROTACION);
+    return () => window.clearTimeout(espera);
+    // `paso`: cada cambio de libro, también a mano, vuelve a empezar la espera.
+  }, [rotando, paso, mover]);
+
+  const abrirLibro = (indice: number) => {
+    irA(indice);
+    abrir({ tipo: "ficha", isbn: libros[indice].isbn });
+  };
+
+  return (
+    <section ref={ref} className="biblio-libros">
+      {vista.tipo === "ficha" ? (
+        <FichaLibro
+          idBase={PREFIJO_LIBRO}
+          libro={buscarLibro(vista.isbn)}
+          onLlevame={() => onLlevame(DESTINO_BIBLIOTECA)}
+          onVolver={volver}
+        />
+      ) : (
+        <>
+          <div className="biblio-pestanas">
+            {ESTANTES.map((id) => (
+              <BotonGesto
+                key={id}
+                id={`${PREFIJO_LIBRO}-estante-${id}`}
+                className="biblio-pestana"
+                active={id === estante}
+                onSelect={() => cambiarEstante(id)}
+              >
+                {nombresEstante(id, language).pestana}
+              </BotonGesto>
+            ))}
+          </div>
+          <Carrusel
+            idBase={PREFIJO_LIBRO}
+            titulo={nombresEstante(estante, language).titulo}
+            elementos={libros}
+            navegacion={navegacion}
+            clave={(libro) => libro.isbn}
+            pistas={[textos.pistaDeslizarLibros, textos.pistaAbrirLibro]}
+            activo={viendoEstante}
+          >
+            <Estanteria
+              key={estante}
+              idBase={PREFIJO_LIBRO}
+              libros={libros}
+              indice={navegacion.indice}
+              onAbrir={abrirLibro}
+            />
+          </Carrusel>
+          <PistaGesto texto={textos.pistaMasLibros} />
+        </>
+      )}
+    </section>
+  );
+}
