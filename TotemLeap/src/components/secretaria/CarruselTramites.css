@@ -108,12 +108,12 @@
 
 .secre-ficha-asistente.is-hovered,
 .secre-ficha-asistente:hover {
-  background: var(--accent-color);
+  background: var(--relleno-suave);
 }
 
 .secre-ficha-asistente.is-hovered > *,
 .secre-ficha-asistente:hover > * {
-  color: #fff;
+  color: var(--accent-color);
 }
 
 /* Entrada al asistente en la cabecera: siempre a mano, destacada sobre el resto de botones */

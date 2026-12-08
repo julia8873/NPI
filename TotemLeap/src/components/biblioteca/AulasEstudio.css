@@ -1,9 +1,9 @@
 /* Color de cada estado: el mismo en el plano, la leyenda y la ficha */
-.biblio-estado.is-libre, .biblio-sala.is-libre { --estado-color: #15803d; }
-.biblio-estado.is-pocoRato, .biblio-sala.is-pocoRato { --estado-color: #b45309; }
-.biblio-estado.is-ocupada, .biblio-sala.is-ocupada { --estado-color: #b91c1c; }
+.biblio-estado.is-libre, .biblio-sala.is-libre { --estado-color: #2f6f47; }
+.biblio-estado.is-pocoRato, .biblio-sala.is-pocoRato { --estado-color: #855a1c; }
+.biblio-estado.is-ocupada, .biblio-sala.is-ocupada { --estado-color: #9c4444; }
 .biblio-estado.is-tuya, .biblio-sala.is-tuya { --estado-color: var(--accent-color); }
-.biblio-estado.is-cerrada, .biblio-sala.is-cerrada { --estado-color: #64748b; }
+.biblio-estado.is-cerrada, .biblio-sala.is-cerrada { --estado-color: #556377; }
 
 .biblio-estado {
   display: inline-flex;
@@ -61,7 +61,7 @@
 
 .biblio-plano-suelo {
   fill: #f1f5f9;
-  stroke: #334155;
+  stroke: #94a3b8;
   stroke-width: 0.7;
   stroke-linejoin: round;
 }
@@ -134,12 +134,17 @@
   gap: 0.25rem;
   padding: 0.2rem;
   border-radius: 10px;
-  border: 2px solid #0f172a;
-  background: var(--estado-color);
-  color: #fff;
+  border: 2px solid var(--estado-color);
+  background: color-mix(in srgb, var(--estado-color) 18%, #fff);
+  color: var(--estado-color);
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* El verde azulado de "Tu reserva" se parece al de libre: el borde grueso la distingue */
+.biblio-sala.is-tuya {
+  border-width: 5px;
 }
 
 .biblio-sala .biblio-estado-simbolo {
@@ -151,7 +156,7 @@
 .biblio-sala.is-hovered,
 .biblio-sala:hover {
   transform: scale(1.12);
-  box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--estado-color), 0 10px 24px rgba(15, 23, 42, 0.3);
+  box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--estado-color), 0 10px 24px rgba(15, 23, 42, 0.18);
   z-index: 1;
 }
 
@@ -266,8 +271,8 @@
 
 .biblio-hora.is-active {
   border-color: var(--accent-color);
-  background: var(--accent-color);
-  color: #fff;
+  background: var(--relleno-suave);
+  color: var(--accent-color);
 }
 
 .biblio-hora:disabled {
@@ -331,8 +336,8 @@
 }
 
 .biblio-dedos li.is-elegida {
-  background: var(--accent-color);
-  color: #fff;
+  background: var(--relleno-suave);
+  color: var(--accent-color);
   transform: scale(1.05);
 }
 

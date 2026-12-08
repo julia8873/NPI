@@ -98,8 +98,8 @@
 }
 
 .secre-ventanilla.is-abierta .secre-ventanilla-punto {
-  background: #16a34a;
-  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2);
+  background: #5fa87a;
+  box-shadow: 0 0 0 4px rgba(95, 168, 122, 0.2);
 }
 
 /* ---------- Selectores de día y hora ---------- */
@@ -166,9 +166,9 @@
 
 .secre-dia.is-hovered,
 .secre-dia:hover:not(:disabled) {
-  background: var(--accent-color);
+  background: var(--relleno-suave);
   border-color: var(--accent-color);
-  color: #fff;
+  color: var(--accent-color);
   box-shadow: 0 10px 22px var(--glow-color);
 }
 
@@ -221,17 +221,17 @@
 .secre-dia.is-hovered .secre-dia-huecos,
 .secre-dia:hover:not(:disabled) small,
 .secre-dia:hover:not(:disabled) .secre-dia-huecos {
-  color: #fff;
+  color: var(--accent-color);
 }
 
 .secre-dia.is-hovered .secre-dia-medidor,
 .secre-dia:hover:not(:disabled) .secre-dia-medidor {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.7);
 }
 
 .secre-dia.is-hovered .secre-dia-medidor > span,
 .secre-dia:hover:not(:disabled) .secre-dia-medidor > span {
-  background: #fff;
+  background: var(--accent-color);
 }
 
 .secre-horas {
@@ -259,9 +259,9 @@
 }
 
 .secre-opcion.is-active {
-  background: var(--accent-color);
+  background: var(--relleno-suave);
   border-color: var(--accent-color);
-  color: #fff;
+  color: var(--accent-color);
 }
 
 .secre-opcion:disabled {

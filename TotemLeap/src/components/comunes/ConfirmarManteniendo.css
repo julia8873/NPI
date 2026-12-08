@@ -1,4 +1,4 @@
-/* Botón principal de la pantalla: relleno con el color de la sección, anillo a la izquierda y texto a la derecha */
+/* Botón principal de la pantalla: relleno con el color suave de la sección, anillo a la izquierda y texto a la derecha */
 .comun-confirmar {
   --confirmar-duracion: 1s;
   width: 100%;
@@ -9,9 +9,9 @@
   gap: 1rem;
   padding: 0.75rem 1.25rem;
   border-radius: 24px;
-  border: none;
-  background: var(--accent-color);
-  color: #fff;
+  border: 2px solid var(--accent-color);
+  background: var(--relleno-suave);
+  color: var(--accent-color);
   cursor: pointer;
   box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.9), 0 0 0 10px var(--glow-color), 0 12px 24px var(--glow-color);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
@@ -31,12 +31,12 @@
 
 .comun-confirmar-anillo circle {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.35);
+  stroke: rgba(255, 255, 255, 0.8);
   stroke-width: 4;
 }
 
 .comun-confirmar-anillo .comun-confirmar-progreso {
-  stroke: #fff;
+  stroke: var(--accent-color);
   stroke-linecap: round;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
@@ -66,5 +66,4 @@
 
 .comun-confirmar-ayuda {
   font-size: calc(0.9rem * var(--font-scale));
-  opacity: 0.9;
 }

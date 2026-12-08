@@ -40,8 +40,8 @@
 
 .biblio-pestana.is-active {
   border-color: var(--accent-color);
-  background: var(--accent-color);
-  color: #fff;
+  background: var(--relleno-suave);
+  color: var(--accent-color);
 }
 
 /* ---------- Estante ---------- */
@@ -64,7 +64,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: clamp(8px, 1.1vh, 16px) solid #8b5e34;
+  border-bottom: clamp(8px, 1.1vh, 16px) solid #c4a582;
   border-radius: 0 0 6px 6px;
   animation: biblio-estante-entra 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

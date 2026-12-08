@@ -74,14 +74,14 @@
   transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
 }
 
-.secre-asistente-respuesta.is-si { color: #166534; }
-.secre-asistente-respuesta.is-no { color: #9f1239; }
+.secre-asistente-respuesta.is-si { color: #2f6f47; }
+.secre-asistente-respuesta.is-no { color: #9c4444; }
 
 .secre-asistente-respuesta.is-hovered,
 .secre-asistente-respuesta:hover {
   transform: scale(1.05);
-  background: var(--accent-color);
-  color: #fff;
+  background: var(--relleno-suave);
+  color: var(--accent-color);
 }
 
 .secre-asistente-pistas {

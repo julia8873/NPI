@@ -1,4 +1,11 @@
 .biblio {
+  /* Versión suave del tema de la sección: solo cambia lo de dentro, la tarjeta del menú sigue igual */
+  --card-bg: linear-gradient(145deg, #f5fbfa 0%, #ecf6f4 100%);
+  --accent-color: #2f6b65;
+  --border-color: #a9d5ce;
+  --glow-color: rgba(47, 107, 101, 0.14);
+  /* Fondo de lo elegido y de los botones principales, con el texto en --accent-color */
+  --relleno-suave: #d3ebe6;
   flex: 1;
   min-height: 0;
   /* Último recurso en ventanas muy bajas: con el Leap no se puede hacer scroll */
