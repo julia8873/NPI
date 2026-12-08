@@ -141,6 +141,7 @@ export interface TranslationDictionary {
     noLimit: string;
     credits: string;
     pinchQr: string;
+    takeMe: string;
     qrTitle: string;
     qrHow: string;
     qrClose: string;
@@ -386,6 +387,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       noLimit: "Entrada libre",
       credits: "créditos AbiertaUGR",
       pinchQr: "Haz la pinza para ver el QR y apuntarte desde el móvil",
+      takeMe: "Llévame a {lugar}",
       qrTitle: "Escanéalo con tu móvil",
       qrHow: "ETSIIT Go → Actividades → Escanear",
       qrClose: "Pinza otra vez para cerrar",
@@ -626,6 +628,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       noLimit: "Free entry",
       credits: "AbiertaUGR credits",
       pinchQr: "Pinch to see the QR and sign up from your phone",
+      takeMe: "Take me to {lugar}",
       qrTitle: "Scan it with your phone",
       qrHow: "ETSIIT Go → Activities → Scan",
       qrClose: "Pinch again to close",

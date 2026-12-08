@@ -45,7 +45,10 @@ export function TotemHeader({
 
   // Cambiar idioma con swipe hacia abajo (activo donde el swipe vertical no navega filtros/plantas)
   const canSwipeLanguage =
-    sectionId !== "actividades" && sectionId !== "faq" && sectionId !== "mapa";
+    sectionId !== "actividades" &&
+    sectionId !== "faq" &&
+    sectionId !== "mapa" &&
+    sectionId !== "comedor";
 
   useVerticalSwipe((direction) => {
     if (direction === "down") {

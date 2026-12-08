@@ -1,5 +1,6 @@
 import { useAccessibility } from "../context/AccessibilityContext";
 import { useLeap } from "../gestures/hooks";
+import { TEXTOS_COMEDOR } from "../i18n/comedor";
 import type { SectionId } from "../i18n/translations";
 import {
   FistGlyph,
@@ -41,6 +42,7 @@ export function GestureGuideBar({
   const isProfesorado = sectionId === "profesorado";
   const isAsignaturas = sectionId === "asignaturas";
   const isFaq = sectionId === "faq";
+  const isComedor = sectionId === "comedor";
 
   return (
     <footer className="gesture-guide-bar" aria-live="polite">
@@ -233,11 +235,14 @@ export function GestureGuideBar({
 
           <div
             className={`gesture-hint ${
-              lastGestureFeedback === "swipe" ? "hint-active" : ""
+              lastGestureFeedback === "swipe-up" ||
+              lastGestureFeedback === "swipe-down"
+                ? "hint-active"
+                : ""
             }`}
           >
-            <span className="gesture-icon-wrap gesture-icon-vertical">
-              <SwipeGlyph className="gesture-svg" />
+            <span className="gesture-icon-wrap">
+              <VerticalSwipeGlyph className="gesture-svg" />
             </span>
             <span>{t.activitiesUi.barSwipeV}</span>
           </div>
@@ -251,6 +256,26 @@ export function GestureGuideBar({
               <PinchGlyph className="gesture-svg" />
             </span>
             <span>{t.activitiesUi.barPinch}</span>
+          </div>
+        </>
+      ) : isComedor ? (
+        /* Ayuda gestual del Comedor (Miguel) */
+        <>
+          <div className={`gesture-hint ${lastGestureFeedback === "swipe" ? "hint-active" : ""}`}>
+            <span className="gesture-icon-wrap"><SwipeGlyph className="gesture-svg" /></span>
+            <span>{TEXTOS_COMEDOR[language].barraDia}</span>
+          </div>
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "swipe-up" || lastGestureFeedback === "swipe-down" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap"><VerticalSwipeGlyph className="gesture-svg" /></span>
+            <span>{TEXTOS_COMEDOR[language].barraMenu}</span>
+          </div>
+          <div className="gesture-hint">
+            <span className="gesture-icon-wrap"><HandGlyph className="gesture-svg" /></span>
+            <span>{TEXTOS_COMEDOR[language].barraDedos}</span>
           </div>
         </>
       ) : isProfesorado ? (

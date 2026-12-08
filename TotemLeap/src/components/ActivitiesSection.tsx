@@ -13,9 +13,15 @@ import {
   useVerticalSwipe,
 } from "../gestures/hooks";
 import { useCardTilt3D } from "../gestures/useCardTilt3D";
-import type { Language, TranslationDictionary } from "../i18n/translations";
+import type {
+  Language,
+  SectionId,
+  TranslationDictionary,
+} from "../i18n/translations";
 import { BotonGesto } from "./BotonGesto";
 import { QrPatternSvg } from "./QrCode";
+import { ReinicioPorInactividad } from "./comunes/ReinicioPorInactividad";
+import { irAlMapa } from "./comunes/irAlMapa";
 import "./ActivitiesSection.css";
 
 /** Hacia dónde entra el cartel nuevo (para la animación). */
@@ -32,7 +38,20 @@ type Entrada =
  * - Pinza: despliega el QR del cartel para abrir la actividad en la app del móvil.
  * - Puño sobre las flechas o los filtros: lo mismo, para quien no haga los barridos.
  */
-export function ActivitiesSection() {
+interface ActivitiesSectionProps {
+  onNavigateSection: (id: SectionId) => void;
+}
+
+export function ActivitiesSection({ onNavigateSection }: ActivitiesSectionProps) {
+  // Si nadie lo usa, vuelve a "Todas" y al primer cartel (como Biblioteca y Comedor)
+  return (
+    <ReinicioPorInactividad>
+      <Tablon onNavigateSection={onNavigateSection} />
+    </ReinicioPorInactividad>
+  );
+}
+
+function Tablon({ onNavigateSection }: ActivitiesSectionProps) {
   const { t, language } = useAccessibility();
   const ui = t.activitiesUi;
 
@@ -142,7 +161,13 @@ export function ActivitiesSection() {
             className={`tablon-cartel tilt-3d-surface tipo-${actual.tipo} ${entrada}`}
             {...tiltHandlers}
           >
-            <CartelActividad actividad={actual} language={language} ui={ui} />
+            <CartelActividad
+              actividad={actual}
+              language={language}
+              ui={ui}
+              qrAbierto={qrAbierto}
+              onLlevame={(destino) => irAlMapa(onNavigateSection, destino)}
+            />
 
             {qrAbierto && (
               <div className="tablon-qr" role="dialog" aria-label={ui.qrTitle}>
@@ -193,10 +218,19 @@ interface CartelProps {
   actividad: Actividad;
   language: Language;
   ui: TranslationDictionary["activitiesUi"];
+  /** Con el QR abierto el botón queda tapado: no debe poder pulsarse. */
+  qrAbierto: boolean;
+  onLlevame: (destino: string) => void;
 }
 
 /** Contenido de un cartel: tipo, título, cuándo, dónde, plazas y aviso de la pinza. */
-function CartelActividad({ actividad: a, language, ui }: CartelProps) {
+function CartelActividad({
+  actividad: a,
+  language,
+  ui,
+  qrAbierto,
+  onLlevame,
+}: CartelProps) {
   const fecha = fechaDe(a);
   const cuando =
     a.enDias === 0
@@ -262,6 +296,18 @@ function CartelActividad({ actividad: a, language, ui }: CartelProps) {
           </>
         )}
       </div>
+
+      {a.idMapa && (
+        <BotonGesto
+          id={`tablon-llevame-${a.id}`}
+          className="cartel-llevame"
+          disabled={qrAbierto}
+          priority={3}
+          onSelect={() => a.idMapa && onLlevame(a.idMapa)}
+        >
+          🧭 {ui.takeMe.replace("{lugar}", a.lugar[language])}
+        </BotonGesto>
+      )}
 
       <p className="cartel-pinza">🤏 {ui.pinchQr}</p>
     </>

@@ -1,0 +1,300 @@
+/* ---------------- COMEDOR (Miguel) ---------------- */
+
+.comedor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vh, 16px);
+  /* En pantallas bajas se desplaza en vez de montar el menú encima de los botones */
+  overflow-y: auto;
+  padding: 4px 6px 8px;
+}
+
+.comedor > * {
+  flex-shrink: 0;
+}
+
+.comedor-dias {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 4px;
+  border-radius: 22px;
+  outline: 3px dashed transparent;
+  transition: outline-color 0.2s ease, background-color 0.2s ease;
+}
+
+/* Mano sobre los días: aquí cuentan los dedos */
+.comedor-dias.is-fijada {
+  outline-color: var(--border-color);
+  background: var(--glow-color);
+}
+
+.comedor-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 4px;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease,
+    border-color 0.18s ease, color 0.18s ease;
+}
+
+.comedor-dia-numero {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--glow-color);
+  color: var(--accent-color);
+  font-size: calc(0.78rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+}
+
+.comedor-dia.is-active .comedor-dia-numero {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+.comedor-dia-nombre {
+  font-size: calc(0.9rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+}
+
+.comedor-dia.is-active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+}
+
+.comedor-dia.is-hovered,
+.comedor-dia:hover {
+  transform: scale(1.06);
+  border-color: var(--border-color);
+}
+
+.comedor-hoy {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: calc(0.68rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.comedor-tipos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.comedor-tipo {
+  padding: 12px;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  font-size: calc(0.98rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.comedor-tipo.tipo-normal.is-active {
+  background: #ffe4e6;
+  border-color: #f43f5e;
+  color: #9f1239;
+}
+
+.comedor-tipo.tipo-vegetariano.is-active {
+  background: #dcfce7;
+  border-color: #22c55e;
+  color: #166534;
+}
+
+.comedor-tipo.is-hovered,
+.comedor-tipo:hover {
+  transform: scale(1.04);
+}
+
+.comedor-menu {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vh, 18px);
+  padding: clamp(18px, 2.6vh, 30px);
+  border-radius: 26px;
+  background: #fff;
+  border-top: 8px solid #f43f5e;
+  box-shadow: 0 14px 34px var(--glow-color);
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-fill-mode: both;
+}
+
+.comedor-menu.menu-vegetariano {
+  border-top-color: #22c55e;
+}
+
+.comedor-menu.entra-desde-derecha { animation-name: comedor-desde-derecha; }
+.comedor-menu.entra-desde-izquierda { animation-name: comedor-desde-izquierda; }
+.comedor-menu.entra-girar { animation-name: comedor-girar; }
+
+@keyframes comedor-desde-derecha {
+  from { opacity: 0; transform: translateX(50px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes comedor-desde-izquierda {
+  from { opacity: 0; transform: translateX(-50px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes comedor-girar {
+  from { opacity: 0; transform: perspective(900px) rotateX(-18deg) translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+.comedor-precio {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--glow-color);
+  color: var(--accent-color);
+  font-size: calc(1rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+}
+
+.comedor-menu-titulo {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: calc(clamp(1.35rem, 2.6vh, 1.8rem) * var(--font-scale));
+  font-weight: 800;
+  color: #181826;
+}
+
+.comedor-platos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.6vh, 28px);
+}
+
+.comedor-platos li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: clamp(8px, 1.2vh, 12px);
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.comedor-plato-etiqueta {
+  font-size: calc(0.75rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.comedor-plato {
+  font-size: calc(clamp(1.2rem, 2.5vh, 1.65rem) * var(--font-scale));
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.comedor-info {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: calc(0.9rem * var(--font-scale));
+  font-weight: 600;
+  color: #475569;
+}
+
+.comedor-llevame {
+  padding: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--accent-color);
+  background: var(--accent-color);
+  color: #fff;
+  font-size: calc(1.02rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px var(--glow-color);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.comedor-llevame.is-hovered,
+.comedor-llevame:hover {
+  transform: scale(1.04);
+  box-shadow: 0 12px 28px var(--glow-color);
+}
+
+/* Franja "Abierto ahora / Cerrado hasta el lunes" */
+.comedor-estado {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-size: calc(1rem * min(var(--font-scale), 1.15));
+  font-weight: 800;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.comedor-estado-punto {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.comedor-estado.estado-abierto {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.comedor-estado.estado-abierto .comedor-estado-punto {
+  background: #22c55e;
+  animation: comedor-latido 1.6s ease-in-out infinite;
+}
+
+.comedor-estado.estado-antes {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.comedor-estado.estado-antes .comedor-estado-punto {
+  background: #f59e0b;
+}
+
+@keyframes comedor-latido {
+  50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.25); }
+}
+
+/* Pantallas apaisadas o bajas (p. ej. un portátil): todo más compacto */
+@media (max-height: 1000px) {
+  .comedor-dia { padding: 6px 4px; }
+  .comedor-tipo { padding: 8px; }
+  .comedor-menu { gap: 8px; padding: 14px 20px; }
+  .comedor-platos { gap: 8px; }
+  .comedor-platos li { padding-bottom: 6px; }
+  .comedor-plato { font-size: calc(1.1rem * var(--font-scale)); }
+  .comedor-llevame { padding: 10px; }
+}

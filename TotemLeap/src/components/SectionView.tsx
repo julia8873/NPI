@@ -11,6 +11,7 @@ import { ProfesoradoSection } from "./ProfesoradoSection";
 import { SecretariaSection } from "./secretaria/SecretariaSection";
 import { BibliotecaSection } from "./biblioteca/BibliotecaSection";
 import { FaqSection } from "./FaqSection";
+import { ComedorSection } from "./comedor/ComedorSection";
 
 export type SectionTransitionMode = "from-card" | "between-sections";
 
@@ -95,7 +96,7 @@ export function SectionView({
       {sectionId === "mapa" ? (
         <MapSection onNavigateSection={onNavigateSection} />
       ) : sectionId === "actividades" ? (
-        <ActivitiesSection />
+        <ActivitiesSection onNavigateSection={onNavigateSection} />
       ) : sectionId === "profesorado" ? (
         <ProfesoradoSection onNavigateSection={onNavigateSection} />
       ) : sectionId === "asignaturas" ? (
@@ -104,6 +105,8 @@ export function SectionView({
         <SecretariaSection />
       ) : sectionId === "biblioteca" ? (
         <BibliotecaSection onNavigateSection={onNavigateSection} />
+      ) : sectionId === "comedor" ? (
+        <ComedorSection onNavigateSection={onNavigateSection} />
       ) : sectionId === "faq" ? (
         <FaqSection onNavigateSection={onNavigateSection} />
       ) : (

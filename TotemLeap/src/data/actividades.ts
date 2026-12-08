@@ -27,6 +27,8 @@ export interface Actividad {
   titulo: Texto;
   descripcion: Texto;
   lugar: Texto;
+  /** Id del marcador en el mapa de Julia (mapData.ts) para "Llévame"; sin él no sale el botón. */
+  idMapa?: string;
   /** Días a partir de hoy (0 = hoy), para que siempre haya actividades próximas en la demo. */
   enDias: number;
   horaInicio: string;
@@ -58,6 +60,7 @@ export const ACTIVIDADES: Actividad[] = [
       en: "Engineers from a Granada startup explain how they turn language models into real products. Q&A and coffee at the end.",
     },
     lugar: { es: "Aula 0.4", en: "Room 0.4" },
+    idMapa: "aula-04",
     enDias: 0,
     horaInicio: "12:00",
     horaFin: "13:30",
@@ -72,7 +75,8 @@ export const ACTIVIDADES: Actividad[] = [
       es: "Aprende a usar Git sin miedo: ramas, merge, conflictos y pull requests. Trae tu portátil con Git instalado.",
       en: "Learn Git without fear: branches, merges, conflicts and pull requests. Bring your laptop with Git installed.",
     },
-    lugar: { es: "Bibliomaker", en: "Bibliomaker" },
+    lugar: { es: "Bibliomaker (Biblioteca)", en: "Bibliomaker (Library)" },
+    idMapa: "biblioteca",
     enDias: 1,
     horaInicio: "17:00",
     horaFin: "19:00",
@@ -108,7 +112,8 @@ export const ACTIVIDADES: Actividad[] = [
       es: "Modela una pieza sencilla con Tinkercad y llévate tu llavero impreso. No hace falta experiencia.",
       en: "Model a simple part with Tinkercad and take home your printed keyring. No experience needed.",
     },
-    lugar: { es: "Bibliomaker", en: "Bibliomaker" },
+    lugar: { es: "Bibliomaker (Biblioteca)", en: "Bibliomaker (Library)" },
+    idMapa: "biblioteca",
     enDias: 3,
     horaInicio: "17:00",
     horaFin: "19:00",
@@ -126,7 +131,8 @@ export const ACTIVIDADES: Actividad[] = [
       es: "Curso AbiertaUGR de cuatro sesiones: pandas, gráficas y un pequeño proyecto final con datos abiertos de Granada.",
       en: "Four-session AbiertaUGR course: pandas, charts and a small final project with Granada open data.",
     },
-    lugar: { es: "Aula 1.6", en: "Room 1.6" },
+    lugar: { es: "Aula 1.4", en: "Room 1.4" },
+    idMapa: "aula-14",
     enDias: 4,
     horaInicio: "16:30",
     horaFin: "19:30",
@@ -178,7 +184,8 @@ export const ACTIVIDADES: Actividad[] = [
       es: "Curso AbiertaUGR para aprender lo básico de la LSE: saludos, presentaciones y conversaciones sencillas.",
       en: "AbiertaUGR course to learn basic Spanish Sign Language: greetings, introductions and simple conversations.",
     },
-    lugar: { es: "Aula 2.3", en: "Room 2.3" },
+    lugar: { es: "Aula 2.1", en: "Room 2.1" },
+    idMapa: "aula-21",
     enDias: 11,
     horaInicio: "17:00",
     horaFin: "19:00",
