@@ -38,6 +38,10 @@ interface FichaAulaProps {
 }
 
 const ID_RESERVAR = "biblio-aula-reservar";
+const ID_MENOS = "biblio-aula-menos";
+const ID_MAS = "biblio-aula-mas";
+/** Sobre estos botones se apunta con el índice: no cuenta como "1 hora". */
+const IDS_SIN_CONTAR_DEDOS: readonly (string | null)[] = [ID_RESERVAR, ID_MENOS, ID_MAS];
 
 function textoReserva({ horaInicio, horas }: ReservaAula, textos: TextosBiblioteca): string {
   return textos.tuya(formatearHora(horaInicio), formatearHora(horaInicio + horas));
@@ -85,8 +89,8 @@ export function FichaAula({
   const maximo = Math.min(horasLibres, MAX_HORAS_RESERVA);
   const horas = Math.min(horasElegidas, Math.max(maximo, 1));
 
-  // Con la mano sobre "Reservar" se apunta con el índice: no cuenta como "1 hora".
-  const contandoDedos = horaInicio !== null && !pausarDedos && hoveredTargetId !== ID_RESERVAR;
+  // Sobre las horas sí se cuenta: lo normal es enseñar los dedos ahí mismo, justo después de elegir una.
+  const contandoDedos = horaInicio !== null && !pausarDedos && !IDS_SIN_CONTAR_DEDOS.includes(hoveredTargetId);
   useContarDedos(MAX_HORAS_RESERVA, (dedos) => setHorasElegidas(Math.min(dedos, maximo)), contandoDedos);
   const [primeraPropia] = reservasPropias;
   /** Horas de hoy reservadas por quien usa el tótem: se marcan en las franjas en vez de listarlas. */
@@ -150,7 +154,7 @@ export function FichaAula({
               <h3>{textos.cuantasHoras}</h3>
               <div className="biblio-duracion">
                 <BotonGesto
-                  id="biblio-aula-menos"
+                  id={ID_MENOS}
                   className="biblio-boton biblio-paso"
                   ariaLabel={textos.unaHoraMenos}
                   disabled={horas <= 1}
@@ -166,7 +170,7 @@ export function FichaAula({
                   ))}
                 </ol>
                 <BotonGesto
-                  id="biblio-aula-mas"
+                  id={ID_MAS}
                   className="biblio-boton biblio-paso"
                   ariaLabel={textos.unaHoraMas}
                   disabled={horas >= maximo}

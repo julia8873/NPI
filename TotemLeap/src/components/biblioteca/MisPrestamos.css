@@ -1,0 +1,107 @@
+/* El título en una línea; la pista de volver ocupa lo que quede */
+.biblio-prestamos .biblio-cabecera h2 {
+  flex-shrink: 0;
+  font-size: calc(clamp(1.3rem, 2.4vh, 1.75rem) * min(var(--font-scale), 1.15));
+}
+
+.biblio-prestamos-lista {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vh, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Portada a la izquierda; a la derecha los datos y, debajo, renovar */
+.biblio-prestamo {
+  --portada-alto: 17rem;
+  flex: 1;
+  display: grid;
+  grid-template: auto auto / auto 1fr;
+  align-content: center;
+  align-items: center;
+  gap: clamp(10px, 1.4vh, 28px) 2.25rem;
+  padding: 1rem 1.75rem;
+  border-radius: 20px;
+  border: 2px solid var(--border-color);
+  background: #fff;
+}
+
+.biblio-prestamo.is-vence-pronto {
+  border-color: #b45309;
+}
+
+.biblio-prestamo > .biblio-portada {
+  grid-row: 1 / span 2;
+  margin-left: calc(var(--portada-canto) * 0.4);
+}
+
+.biblio-prestamo-datos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(4px, 0.8vh, 12px);
+  min-width: 0;
+}
+
+.biblio-prestamo-datos h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: calc(clamp(1.05rem, 2vh, 1.6rem) * var(--font-scale));
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.biblio-prestamo-datos .biblio-estado {
+  margin: 0;
+  font-size: calc(clamp(1rem, 1.8vh, 1.3rem) * var(--font-scale));
+}
+
+.biblio-prestamo-aviso {
+  margin: 0;
+  color: #334155;
+  font-size: calc(clamp(1rem, 1.8vh, 1.3rem) * var(--font-scale));
+  font-weight: 700;
+}
+
+/* ---------- Pantallas bajas (portátil): renovar a la derecha, para que quepan tres libros ---------- */
+
+@media (max-height: 1799px) {
+  .biblio > .biblio-prestamos {
+    padding-block: 8px;
+    gap: 8px;
+  }
+
+  .biblio-prestamos-lista {
+    gap: 8px;
+  }
+
+  .biblio-prestamo {
+    --portada-alto: clamp(5.5rem, 12vh, 11rem);
+    grid-template: auto / auto 1fr 15rem;
+    column-gap: 1.25rem;
+    padding: 6px 1.25rem 6px 1rem;
+  }
+
+  .biblio-prestamo > .biblio-portada {
+    grid-row: 1;
+  }
+
+  .biblio-prestamo-datos {
+    gap: 2px;
+  }
+
+  .biblio-prestamo-datos h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .biblio-prestamo .comun-confirmar {
+    gap: 0.6rem;
+    padding: 0.3rem 0.6rem;
+  }
+}

@@ -292,12 +292,88 @@ export function librosDelEstante(estante: IdEstante): Libro[] {
   return estante === "destacados" ? librosDestacados() : librosDelDepartamento(estante);
 }
 
-/** Si no quedan ejemplares, día laborable ("AAAA-MM-DD") en que se devuelve el primero; null si hay disponibles. */
-export function proximaDevolucion(libro: Libro, hoy: Date): string | null {
-  if (libro.ejemplaresDisponibles > 0) return null;
-  let dia = sumarDias(hoy, 2 + (hashTexto(libro.isbn) % 10));
+function primerLaborableDesde(fecha: Date): Date {
+  let dia = fecha;
   while (!esLaborable(dia)) dia = sumarDias(dia, 1);
-  return fechaIso(dia);
+  return dia;
+}
+
+/** Días laborables para recoger un libro prestado desde que lo devuelven. */
+const DIAS_PARA_RECOGER = 3;
+
+function sumarLaborables(fecha: Date, dias: number): Date {
+  let dia = fecha;
+  for (let i = 0; i < dias; i++) dia = primerLaborableDesde(sumarDias(dia, 1));
+  return dia;
+}
+
+/**
+ * Reserva de un libro. `estante`: había ejemplar y se guarda en el mostrador hasta `fecha`;
+ * `prestado`: se recoge a partir de `fecha`, cuando lo devuelven.
+ */
+export interface ReservaLibro {
+  isbn: string;
+  tui: string;
+  tipo: "estante" | "prestado";
+  /** "AAAA-MM-DD" */
+  fecha: string;
+  /** "AAAA-MM-DD": último día para recogerlo; después la reserva deja de contar. */
+  caduca: string;
+}
+
+/** Libros reservados en esta sesión del tótem. */
+export const reservasLibros = crearAlmacen<ReservaLibro[]>([]);
+
+export type DisponibilidadLibro =
+  | { tipo: "disponible"; ejemplares: number }
+  /** `devolucion`: día laborable ("AAAA-MM-DD") en que vuelve el primero; `reservado`: ya lo espera alguien. */
+  | { tipo: "prestado"; devolucion: string; reservado: boolean };
+
+function reservasVigentes(isbn: string, hoy: Date, reservas: readonly ReservaLibro[]): ReservaLibro[] {
+  return reservas.filter((reserva) => reserva.isbn === isbn && reserva.caduca >= fechaIso(hoy));
+}
+
+/** Ejemplares que quedan sin contar los guardados en el mostrador. Pasar `reservasLibros.useValor()`. */
+export function disponibilidadLibro(
+  libro: Libro,
+  hoy: Date,
+  reservas: readonly ReservaLibro[] = [],
+): DisponibilidadLibro {
+  const vigentes = reservasVigentes(libro.isbn, hoy, reservas);
+  const guardados = vigentes.filter(({ tipo }) => tipo === "estante").length;
+  const ejemplares = libro.ejemplaresDisponibles - guardados;
+  if (ejemplares > 0) return { tipo: "disponible", ejemplares };
+  const devolucion = primerLaborableDesde(sumarDias(hoy, 2 + (hashTexto(libro.isbn) % 10)));
+  return {
+    tipo: "prestado",
+    devolucion: fechaIso(devolucion),
+    reservado: vigentes.some(({ tipo }) => tipo === "prestado"),
+  };
+}
+
+/**
+ * Reserva el libro para esa TUI y devuelve la reserva; si ya tenía una, devuelve esa misma (no gasta otro ejemplar).
+ * Null si está prestado y otra persona lo espera ya.
+ */
+export function reservarLibro(libro: Libro, tui: Tui, hoy: Date): ReservaLibro | null {
+  const reservas = reservasLibros.leer();
+  const anterior = reservasVigentes(libro.isbn, hoy, reservas).find((reserva) => reserva.tui === tui.numero);
+  if (anterior) return anterior;
+  const disponibilidad = disponibilidadLibro(libro, hoy, reservas);
+  if (disponibilidad.tipo === "prestado" && disponibilidad.reservado) return null;
+  const base = { isbn: libro.isbn, tui: tui.numero };
+  const siguienteLaborable = fechaIso(sumarLaborables(hoy, 1));
+  const reserva: ReservaLibro =
+    disponibilidad.tipo === "disponible"
+      ? { ...base, tipo: "estante", fecha: siguienteLaborable, caduca: siguienteLaborable }
+      : {
+          ...base,
+          tipo: "prestado",
+          fecha: disponibilidad.devolucion,
+          caduca: fechaIso(sumarLaborables(desdeIso(disponibilidad.devolucion), DIAS_PARA_RECOGER)),
+        };
+  reservasLibros.actualizar((previas) => [...previas, reserva]);
+  return reserva;
 }
 
 /** Imagen de la portada, guardada en el proyecto: el tótem no depende de internet. */

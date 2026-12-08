@@ -39,9 +39,20 @@ export interface TextosBiblioteca {
   pistaMasLibros: string;
   ejemplares: (disponibles: number, totales: number) => string;
   prestadoHasta: (dia: string) => string;
+  prestadoYReservado: string;
+  reservarLibro: string;
+  resumenReservaLibro: (titulo: string) => string;
+  libroGuardado: (dia: string) => string;
+  libroEnEspera: (dia: string) => string;
   estanteria: (numero: number) => string;
   signatura: (signatura: string) => string;
   llevameLibro: string;
+  misPrestamos: string;
+  prestamosDe: (titular: string) => string;
+  devolverEn: (dias: number) => string;
+  renovar: (dias: number) => string;
+  renovado: (dias: number) => string;
+  sinRenovaciones: string;
 }
 
 /** Hora entera como "14:00". */
@@ -89,9 +100,21 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     pistaMasLibros: "Junta y abre los dedos para ver más libros",
     ejemplares: (disponibles, totales) => `Disponible: ${disponibles} de ${totales}`,
     prestadoHasta: (dia) => `Prestado hasta el ${dia}`,
+    prestadoYReservado: "Prestado y ya reservado",
+    reservarLibro: "Reservar libro",
+    resumenReservaLibro: (titulo) => `Reservar: ${titulo}`,
+    libroGuardado: (dia) => `Te lo guardamos en el mostrador hasta el ${dia}`,
+    libroEnEspera: (dia) => `Reservado para ti: recógelo a partir del ${dia}`,
     estanteria: (numero) => `Estantería ${numero}`,
     signatura: (signatura) => `Signatura ${signatura}`,
     llevameLibro: "Llévame a la biblioteca",
+    misPrestamos: "Mis préstamos",
+    prestamosDe: (titular) => `Préstamos de ${titular}`,
+    devolverEn: (dias) =>
+      dias <= 0 ? "Devuélvelo hoy" : dias === 1 ? "Devuélvelo mañana" : `Quedan ${dias} días`,
+    renovar: (dias) => `Renovar ${dias} días`,
+    renovado: (dias) => `Renovado: ${dias} días más`,
+    sinRenovaciones: "Ya no se puede renovar más",
   },
   en: {
     aulasTitulo: "Study rooms",
@@ -131,8 +154,19 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     pistaMasLibros: "Pinch and open your fingers to see more books",
     ejemplares: (disponibles, totales) => `Available: ${disponibles} of ${totales}`,
     prestadoHasta: (dia) => `On loan until ${dia}`,
+    prestadoYReservado: "On loan and already reserved",
+    reservarLibro: "Reserve book",
+    resumenReservaLibro: (titulo) => `Reserve: ${titulo}`,
+    libroGuardado: (dia) => `We'll keep it at the desk for you until ${dia}`,
+    libroEnEspera: (dia) => `Reserved for you: pick it up from ${dia}`,
     estanteria: (numero) => `Shelf ${numero}`,
     signatura: (signatura) => `Call number ${signatura}`,
     llevameLibro: "Take me to the library",
+    misPrestamos: "My loans",
+    prestamosDe: (titular) => `${titular}'s loans`,
+    devolverEn: (dias) => (dias <= 0 ? "Return it today" : dias === 1 ? "Return it tomorrow" : `${dias} days left`),
+    renovar: (dias) => `Renew for ${dias} days`,
+    renovado: (dias) => `Renewed: ${dias} more days`,
+    sinRenovaciones: "No renewals left",
   },
 };

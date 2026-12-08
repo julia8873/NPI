@@ -6,7 +6,10 @@ import {
   DESTINO_BIBLIOTECA,
   ESTANTES,
   librosDelEstante,
+  reservarLibro,
   type IdEstante,
+  type Libro,
+  type ReservaLibro,
 } from "../../data/biblioteca";
 import { useGestureTarget, useLeap } from "../../gestures/hooks";
 import { TEXTOS_BIBLIOTECA } from "../../i18n/biblioteca";
@@ -17,6 +20,7 @@ import { PistaGesto } from "../comunes/PistaGesto";
 import { useAbrirDedos } from "../comunes/useAbrirDedos";
 import { useNavegacionCiclica } from "../comunes/useNavegacionCiclica";
 import { usePilaVistas } from "../comunes/usePilaVistas";
+import { ConfirmarConTui, type Tui } from "../tui/ConfirmarConTui";
 import { Estanteria } from "./Estanteria";
 import { FichaLibro } from "./FichaLibro";
 import "./LibrosBiblioteca.css";
@@ -41,19 +45,22 @@ interface LibrosBibliotecaProps {
   /** False mientras la sección los oculta: no escuchan gestos. */
   activo: boolean;
   onLlevame: (destino: string) => void;
+  onMisPrestamos: () => void;
 }
 
 /**
  * Mitad inferior de Biblioteca: un estante de libros cada vez. Swipe horizontal o flechas pasan libros; juntar y abrir
  * los dedos (gesto propio) pasa al siguiente estante, y las pestañas van directas con el puño. Puño sobre un libro →
- * ficha. Los destacados pasan solos mientras no haya una mano en esta mitad.
+ * ficha, donde se reserva (puño mantenido + TUI). Los destacados pasan solos mientras no haya una mano en esta mitad.
  */
-export function LibrosBiblioteca({ activo, onLlevame }: LibrosBibliotecaProps) {
+export function LibrosBiblioteca({ activo, onLlevame, onMisPrestamos }: LibrosBibliotecaProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_BIBLIOTECA[language];
   const { hoveredTargetId } = useLeap();
   const { vista, abrir, volver } = usePilaVistas(VISTA_INICIAL, activo);
   const [estante, setEstante] = useState<IdEstante>("destacados");
+  const [libroPendiente, setLibroPendiente] = useState<Libro | null>(null);
+  const [reservasPropias, setReservasPropias] = useState<ReservaLibro[]>([]);
   const libros = librosDelEstante(estante);
   const navegacion = useNavegacionCiclica(libros.length);
   const { paso, mover, irA } = navegacion;
@@ -84,12 +91,22 @@ export function LibrosBiblioteca({ activo, onLlevame }: LibrosBibliotecaProps) {
     abrir({ tipo: "ficha", isbn: libros[indice].isbn });
   };
 
+  const confirmarReserva = (tui: Tui) => {
+    if (!libroPendiente) return;
+    setLibroPendiente(null);
+    // Si ya lo espera otra persona no hay reserva: la ficha lo muestra sola.
+    const reserva = reservarLibro(libroPendiente, tui, new Date());
+    if (reserva) setReservasPropias((previas) => [...previas, reserva]);
+  };
+
   return (
     <section ref={ref} className="biblio-libros">
       {vista.tipo === "ficha" ? (
         <FichaLibro
           idBase={PREFIJO_LIBRO}
           libro={buscarLibro(vista.isbn)}
+          reservaPropia={reservasPropias.find(({ isbn }) => isbn === vista.isbn)}
+          onReservar={() => setLibroPendiente(buscarLibro(vista.isbn))}
           onLlevame={() => onLlevame(DESTINO_BIBLIOTECA)}
           onVolver={volver}
         />
@@ -125,9 +142,21 @@ export function LibrosBiblioteca({ activo, onLlevame }: LibrosBibliotecaProps) {
               onAbrir={abrirLibro}
             />
           </Carrusel>
-          <PistaGesto texto={textos.pistaMasLibros} />
+          <div className="biblio-libros-pie">
+            <PistaGesto texto={textos.pistaMasLibros} />
+            <BotonGesto id={`${PREFIJO_LIBRO}-prestamos`} className="biblio-boton" onSelect={onMisPrestamos}>
+              {textos.misPrestamos}
+            </BotonGesto>
+          </div>
         </>
       )}
+
+      <ConfirmarConTui
+        abierto={libroPendiente !== null}
+        resumen={libroPendiente && textos.resumenReservaLibro(libroPendiente.titulo)}
+        onConfirmada={confirmarReserva}
+        onCancelar={() => setLibroPendiente(null)}
+      />
     </section>
   );
 }

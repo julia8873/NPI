@@ -15,6 +15,7 @@
 }
 
 .biblio-estado-simbolo {
+  flex-shrink: 0;
   display: inline-grid;
   place-items: center;
   width: 1.5em;
@@ -372,8 +373,8 @@
   .biblio-plano {
     grid-row: 1 / span 3;
     grid-column: 1;
-    /* Todo el alto que dejan los libros (276 px con 768 de pantalla), sin comerse la columna de texto */
-    width: min(60vh - 185px, 24rem);
+    /* Todo el alto que dejan los libros (258 px con 768 de pantalla), sin comerse la columna de texto */
+    width: min(60vh - 203px, 24rem);
   }
 
   .biblio-aulas-titulo,
