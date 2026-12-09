@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAccessibility } from "../../context/AccessibilityContext";
 import {
   ID_MAPA_COMEDOR,
@@ -10,11 +10,12 @@ import {
   type TipoMenu,
 } from "../../data/comedor";
 import {
-  useCursorPosition,
+  useFloorSelect,
   useHorizontalSwipe,
   useLeap,
   useVerticalSwipe,
 } from "../../gestures/hooks";
+import type { FloorSelectId } from "../../gestures/types";
 import { TEXTOS_COMEDOR, type TextosComedor } from "../../i18n/comedor";
 import type { SectionId } from "../../i18n/translations";
 import { BotonGesto } from "../BotonGesto";
@@ -22,12 +23,19 @@ import { PistaGesto } from "../comunes/PistaGesto";
 import { ReinicioPorInactividad } from "../comunes/ReinicioPorInactividad";
 import { irAlMapa } from "../comunes/irAlMapa";
 import { useAhora } from "../comunes/useAhora";
-import { useContarDedos } from "../comunes/useContarDedos";
 import "./ComedorSection.css";
 
 interface ComedorSectionProps {
   onNavigateSection: (id: SectionId) => void;
 }
+
+const DEDOS_A_DIA: Partial<Record<FloorSelectId, number>> = {
+  planta1: 0, // Índice solo -> Lunes (1)
+  planta2: 1, // Índice + corazón -> Martes (2)
+  planta3: 2, // Índice + corazón + anular -> Miércoles (3)
+  planta4: 3, // 4 dedos (sin pulgar) -> Jueves (4)
+  planta5: 4, // 5 dedos abiertos -> Viernes (5)
+};
 
 /** Hacia dónde entra la tarjeta del menú (para la animación). */
 type Entrada = "desde-derecha" | "desde-izquierda" | "girar";
@@ -53,7 +61,7 @@ export function ComedorSection({ onNavigateSection }: ComedorSectionProps) {
 
 function Comedor({ onNavigateSection }: ComedorSectionProps) {
   const { language } = useAccessibility();
-  const { simulatorEnabled } = useLeap();
+  const { simulatorEnabled, floorSelectorLocked } = useLeap();
   const ui = TEXTOS_COMEDOR[language];
   const ahora = useAhora();
 
@@ -88,39 +96,36 @@ function Comedor({ onNavigateSection }: ComedorSectionProps) {
   );
 
   useHorizontalSwipe((direction) => {
+    if (floorSelectorLocked) return;
     irADia(direction === "right" ? dia + 1 : dia - 1);
   });
-  useVerticalSwipe(() => cambiarTipo());
-
-  // ¿Está el cursor sobre la fila de días? (con un margen para no salirse por poco)
-  const filaDiasRef = useRef<HTMLDivElement>(null);
-  const [sobreDias, setSobreDias] = useState(false);
-  useCursorPosition(({ x, y }) => {
-    const caja = filaDiasRef.current?.getBoundingClientRect();
-    const dentro =
-      !!caja &&
-      x >= caja.left - 20 &&
-      x <= caja.right + 20 &&
-      y >= caja.top - 30 &&
-      y <= caja.bottom + 30;
-    setSobreDias((antes) => (antes === dentro ? antes : dentro));
+  useVerticalSwipe(() => {
+    if (floorSelectorLocked) return;
+    cambiarTipo();
   });
 
-  // Se llega a la fila con la mano abierta: ese primer "5" no cuenta (si no, siempre saltaría al viernes)
-  const recienLlegado = useRef(true);
+  // Reutilizamos el bloqueo y la detección de dedos del selector de plantas del mapa:
+  // al situar el puntero sobre la fila de días se fija en el centro, se elige día con 1–5 dedos
+  // y se sale deslizando la palma hacia la izquierda.
+  useFloorSelect((floorId) => {
+    const indiceDia = DEDOS_A_DIA[floorId];
+    if (indiceDia !== undefined) {
+      irADia(indiceDia);
+    }
+  }, floorSelectorLocked);
+
+  // En modo simulador, las teclas 1–5 siguen permitiendo cambiar de día directamente
   useEffect(() => {
-    if (!sobreDias) recienLlegado.current = true;
-  }, [sobreDias]);
-  useContarDedos(
-    MENU_SEMANAL.length,
-    (dedos) => {
-      const llegada = recienLlegado.current;
-      recienLlegado.current = false;
-      if (llegada && dedos === MENU_SEMANAL.length && !simulatorEnabled) return;
-      irADia(dedos - 1);
-    },
-    sobreDias || simulatorEnabled,
-  );
+    if (!simulatorEnabled) return;
+    const alPulsar = (evento: KeyboardEvent) => {
+      const numero = Number(evento.key);
+      if (!evento.repeat && Number.isInteger(numero) && numero >= 1 && numero <= MENU_SEMANAL.length) {
+        irADia(numero - 1);
+      }
+    };
+    window.addEventListener("keydown", alPulsar);
+    return () => window.removeEventListener("keydown", alPulsar);
+  }, [irADia, simulatorEnabled]);
 
   const platos: Array<[string, string]> = [
     [ui.primero, menu.primero[language]],
@@ -134,8 +139,7 @@ function Comedor({ onNavigateSection }: ComedorSectionProps) {
 
       {/* Días de la semana; el de hoy lleva la etiqueta "Hoy" */}
       <div
-        ref={filaDiasRef}
-        className={`comedor-dias ${sobreDias ? "is-fijada" : ""}`}
+        className={`comedor-dias ${floorSelectorLocked ? "is-fijada" : ""}`}
       >
         {MENU_SEMANAL.map((d, i) => (
           <BotonGesto
@@ -192,7 +196,7 @@ function Comedor({ onNavigateSection }: ComedorSectionProps) {
         </div>
       </article>
 
-      <PistaGesto icono="🖐️" texto={ui.pistaDedos} destacada={sobreDias} />
+      <PistaGesto icono="🖐️" texto={ui.pistaDedos} destacada={floorSelectorLocked} />
 
       <BotonGesto
         id="comedor-llevame"

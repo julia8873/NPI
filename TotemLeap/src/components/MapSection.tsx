@@ -135,7 +135,6 @@ function Building3DStage({
   return (
     <div
       className={`map-plan-card map-3d-stage ${locked ? "is-locked" : ""}`}
-      style={{ position: "relative", flex: 1, overflow: "hidden" }}
     >
       <Etsiit3DViewer />
       {overlay}

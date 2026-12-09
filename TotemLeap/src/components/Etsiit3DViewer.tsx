@@ -248,8 +248,12 @@ export function Etsiit3DViewer() {
   const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
 
   return (
-    <div style={{ width: "100%", height: "100%", minHeight: "480px" }}>
-      <Canvas shadows camera={{ position: [55, 30, 55], fov: 48, far: 5000 }}>
+    <div style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+      <Canvas
+        shadows
+        style={{ width: "100%", height: "100%", display: "block" }}
+        camera={{ position: [55, 30, 55], fov: 48, far: 5000 }}
+      >
         {/* Cielo luminoso y despejado */}
         <Sky
           distance={450000}

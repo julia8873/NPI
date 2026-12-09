@@ -329,14 +329,19 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         );
         const palmUp = isPalmFacingUp(hand, handPointables);
 
-        // Si estamos bloqueados dentro del selector de plantas:
+        // Si estamos bloqueados dentro del selector de plantas o días del comedor:
         // - El puntero queda centrado en el selector.
-        // - Dedos juntos + subir/bajar -> cambia 1 planta; dedos quietos (pulgar/índice..5 abiertos) -> planta directa.
+        // - Dedos juntos + subir/bajar -> cambia 1 planta; dedos quietos (pulgar/índice..5 abiertos) -> planta/día directo.
         // - Deslizar a la izquierda -> salir del selector.
         if (floorLockRef.current) {
-          const floorsEl = document.querySelector<HTMLElement>(".map-floors-bar");
-          if (floorsEl) {
-            const r = floorsEl.getBoundingClientRect();
+          const lockContainerEl =
+            document.querySelector<HTMLElement>(".map-floors-bar") ??
+            document.querySelector<HTMLElement>(".comedor-dias");
+          if (!lockContainerEl) {
+            floorLockRef.current = false;
+            setFloorSelectorLocked(false);
+          } else {
+            const r = lockContainerEl.getBoundingClientRect();
             const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
             smoothedPosRef.current = center;
             if (cursorRef.current) {
@@ -390,9 +395,12 @@ export function LeapProvider({ children }: { children: ReactNode }) {
                 floorLockCooldownUntilRef.current = now + 1100;
                 fistDetectorRef.current.reset();
                 floorFingerDetectorRef.current.reset();
-                const planEl = document.querySelector<HTMLElement>(".map-plan-card");
-                if (planEl) {
-                  const pr = planEl.getBoundingClientRect();
+                const exitEl =
+                  document.querySelector<HTMLElement>(".map-plan-card") ??
+                  document.querySelector<HTMLElement>(".comedor-tarjeta") ??
+                  document.querySelector<HTMLElement>(".comedor-tipos");
+                if (exitEl) {
+                  const pr = exitEl.getBoundingClientRect();
                   const exitPos = {
                     x: pr.left + pr.width / 2,
                     y: pr.top + pr.height / 2,
@@ -691,17 +699,23 @@ export function LeapProvider({ children }: { children: ReactNode }) {
 
         const qrModalOpen = Boolean(document.querySelector(".map-qr-modal"));
 
-        // Solo entra en el selector de plantas si el puntero está encima de un botón de planta >= 0.1s
+        // Entra en el selector de plantas (en mapa 2D) o en la fila de días (en comedor) si el puntero está encima >= 0.1s
         if (
-          mapGesturesOnlyRef.current &&
           !qrModalOpen &&
           !indexHorizontal &&
           now >= floorLockCooldownUntilRef.current
         ) {
           const hitEl = document.elementFromPoint(nextPos.x, nextPos.y);
-          const floorChipEl = hitEl?.closest<HTMLElement>(".map-floor-chip");
+          const floorChipEl = mapGesturesOnlyRef.current
+            ? hitEl?.closest<HTMLElement>(".map-floor-chip")
+            : null;
           const floorsEl = floorChipEl?.closest<HTMLElement>(".map-floors-bar");
-          if (floorChipEl && floorsEl) {
+          const comedorDiaEl = !mapGesturesOnlyRef.current
+            ? hitEl?.closest<HTMLElement>(".comedor-dia")
+            : null;
+          const comedorDiasEl = comedorDiaEl?.closest<HTMLElement>(".comedor-dias");
+          const targetBarEl = floorsEl ?? comedorDiasEl;
+          if (targetBarEl) {
             if (floorHoverStartRef.current === null) {
               floorHoverStartRef.current = now;
             } else if (now - floorHoverStartRef.current >= 100) {
@@ -712,7 +726,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
               verticalSwipeDetectorRef.current.reset();
               horizontalSwipeDetectorRef.current.reset();
               floorFingerDetectorRef.current.reset();
-              const r = floorsEl.getBoundingClientRect();
+              const r = targetBarEl.getBoundingClientRect();
               const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
               smoothedPosRef.current = center;
               if (cursorRef.current) {
