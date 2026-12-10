@@ -770,7 +770,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           const heldTargetId = mapMarkerHoldDetectorRef.current.update(
             hoveredEntry.id,
             now,
-            1500,
+            2000,
           );
           if (heldTargetId) {
             const target = targetsRef.current.get(heldTargetId);

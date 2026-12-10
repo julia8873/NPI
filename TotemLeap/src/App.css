@@ -1661,6 +1661,8 @@
 }
 
 .map-quick-chip {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1711,6 +1713,27 @@
   background: #e0f2fe;
   border-color: #0284c7;
   color: #0c4a6e;
+}
+
+.map-quick-chip.is-dwelling::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: #0284c7;
+  transform-origin: left center;
+  animation: map-dwell-fill 2s linear forwards;
+}
+
+@keyframes map-dwell-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* Trazado SVG de ruta sobre el plano 2D */

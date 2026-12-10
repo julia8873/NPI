@@ -38,6 +38,7 @@ interface GestureButtonProps {
   disabled?: boolean;
   priority?: number;
   ariaLabel?: string;
+  dwellMs?: number;
   children: ReactNode;
 }
 
@@ -49,6 +50,7 @@ function GestureButton({
   disabled = false,
   priority = 2,
   ariaLabel,
+  dwellMs,
   children,
 }: GestureButtonProps) {
   const { ref, isHovered } = useGestureTarget<HTMLButtonElement>({
@@ -57,6 +59,21 @@ function GestureButton({
     disabled,
     priority,
   });
+  const [mouseHovered, setMouseHovered] = useState(false);
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+  }, [onSelect]);
+
+  const effectiveHovered = (isHovered || mouseHovered) && !disabled;
+
+  useEffect(() => {
+    if (!dwellMs || !effectiveHovered || active) return;
+    const timer = window.setTimeout(() => {
+      onSelectRef.current();
+    }, dwellMs);
+    return () => window.clearTimeout(timer);
+  }, [dwellMs, effectiveHovered, active]);
 
   return (
     <button
@@ -66,8 +83,11 @@ function GestureButton({
       aria-label={ariaLabel}
       aria-pressed={active}
       disabled={disabled}
-      className={`${className} ${active ? "is-active" : ""} ${isHovered && !disabled ? "is-hovered" : ""
-        }`.trim()}
+      className={`${className} ${active ? "is-active" : ""} ${
+        effectiveHovered ? "is-hovered" : ""
+      } ${dwellMs && effectiveHovered && !active ? "is-dwelling" : ""}`.trim()}
+      onMouseEnter={() => setMouseHovered(true)}
+      onMouseLeave={() => setMouseHovered(false)}
       onClick={onSelect}
     >
       {children}
@@ -113,23 +133,43 @@ function FloorMarkerPin({
     priority: 3,
     selectionMode: "openPalmHold",
   });
+  const [mouseHovered, setMouseHovered] = useState(false);
+  const onSelectRef = useRef(onSelect);
+  const markerRef = useRef(marker);
+  useEffect(() => {
+    onSelectRef.current = onSelect;
+    markerRef.current = marker;
+  }, [onSelect, marker]);
+
+  const effectiveHovered = isHovered || mouseHovered;
+
+  useEffect(() => {
+    if (!effectiveHovered || selected) return;
+    const timer = window.setTimeout(() => {
+      onSelectRef.current(markerRef.current);
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [effectiveHovered, selected]);
 
   return (
     <button
       ref={ref}
       type="button"
       data-gesture-id={`map-pin-${marker.id}`}
-      className={`map-pin-btn ${selected ? "is-selected" : ""} ${isHovered ? "is-hovered" : ""
-        }`}
+      className={`map-pin-btn ${selected ? "is-selected" : ""} ${
+        effectiveHovered ? "is-hovered" : ""
+      } ${effectiveHovered && !selected ? "is-dwelling" : ""}`.trim()}
       style={{
         left: `${marker.xPct}%`,
         top: `${marker.yPct}%`,
       }}
+      onMouseEnter={() => setMouseHovered(true)}
+      onMouseLeave={() => setMouseHovered(false)}
       onClick={() => onSelect(marker)}
       title={title}
     >
       <span className="map-pin-dot" />
-      {(showLabel || isHovered || selected) && (
+      {(showLabel || effectiveHovered || selected) && (
         <span className="map-pin-label">
           {marker.icon} {title}
         </span>
@@ -301,6 +341,29 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
   // Planos 2D por plantas
   return (
     <div className="map-section">
+      {/* Selector horizontal de plantas encima del mapa con guía visual de dedos */}
+      <div
+        className={`map-floors-bar ${floorSelectorLocked ? "is-locked" : ""}`}
+        role="tablist"
+        aria-label={currentFloor.nameEs}
+      >
+        {FLOORS.map((floor) => {
+          const label = language === "es" ? floor.shortEs : floor.shortEn;
+          return (
+            <GestureButton
+              key={floor.id}
+              id={`map-floor-${floor.id}`}
+              className="map-floor-chip"
+              active={floorId === floor.id}
+              onSelect={() => setFloorId(floor.id)}
+              ariaLabel={language === "es" ? floor.nameEs : floor.nameEn}
+            >
+              <FloorHandPose floorId={floor.id} label={label} />
+            </GestureButton>
+          );
+        })}
+      </div>
+
       <div className="map-main-row">
       {/* Visor del plano 2D de la planta actual */}
       <div className={`map-plan-card ${mapLocked ? "is-locked" : ""}`}>
@@ -362,29 +425,6 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
           </div>
         </div>
         </div>
-      </div>
-
-      {/* Selector horizontal de plantas debajo del mapa con guía visual de dedos */}
-      <div
-        className={`map-floors-bar ${floorSelectorLocked ? "is-locked" : ""}`}
-        role="tablist"
-        aria-label={currentFloor.nameEs}
-      >
-        {FLOORS.map((floor) => {
-          const label = language === "es" ? floor.shortEs : floor.shortEn;
-          return (
-            <GestureButton
-              key={floor.id}
-              id={`map-floor-${floor.id}`}
-              className="map-floor-chip"
-              active={floorId === floor.id}
-              onSelect={() => setFloorId(floor.id)}
-              ariaLabel={language === "es" ? floor.nameEs : floor.nameEn}
-            >
-              <FloorHandPose floorId={floor.id} label={label} />
-            </GestureButton>
-          );
-        })}
       </div>
 
       {/* Zona inferior fija */}
@@ -494,6 +534,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
                     id={`map-quick-${marker.id}`}
                     className="map-quick-chip"
                     active={selectedMarker?.id === marker.id}
+                    dwellMs={2000}
                     onSelect={() => handleSelectMarker(marker)}
                   >
                     <span className="map-quick-chip-icon">{marker.icon}</span>

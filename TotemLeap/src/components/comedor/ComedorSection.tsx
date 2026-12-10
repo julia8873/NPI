@@ -19,7 +19,6 @@ import type { FloorSelectId } from "../../gestures/types";
 import { TEXTOS_COMEDOR, type TextosComedor } from "../../i18n/comedor";
 import type { SectionId } from "../../i18n/translations";
 import { BotonGesto } from "../BotonGesto";
-import { PistaGesto } from "../comunes/PistaGesto";
 import { ReinicioPorInactividad } from "../comunes/ReinicioPorInactividad";
 import { irAlMapa } from "../comunes/irAlMapa";
 import { useAhora } from "../comunes/useAhora";
@@ -149,9 +148,13 @@ function Comedor({ onNavigateSection }: ComedorSectionProps) {
             active={i === dia}
             onSelect={() => irADia(i)}
           >
-            <span className="comedor-dia-numero" aria-hidden="true">
-              {i + 1}
-            </span>
+            <img
+              src={`/hands/planta${i + 1}.jpg`}
+              alt=""
+              aria-hidden="true"
+              className="comedor-dia-mano"
+              draggable={false}
+            />
             <span className="comedor-dia-nombre">{ui.dias[i]}</span>
             {d.diaSemana === hoy && <span className="comedor-hoy">{ui.hoy}</span>}
           </BotonGesto>
@@ -195,8 +198,6 @@ function Comedor({ onNavigateSection }: ComedorSectionProps) {
           <span>💳 {ui.pago}</span>
         </div>
       </article>
-
-      <PistaGesto icono="🖐️" texto={ui.pistaDedos} destacada={floorSelectorLocked} />
 
       <BotonGesto
         id="comedor-llevame"
