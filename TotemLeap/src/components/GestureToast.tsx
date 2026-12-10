@@ -32,7 +32,6 @@ export function GestureToast() {
     lastGestureFeedback,
     floorSelectorLocked,
     mapLocked,
-    map3dLocked,
     fistProgress,
     pinchProgress,
     waveProgress,
@@ -58,11 +57,6 @@ export function GestureToast() {
       language === "es"
         ? "👍 Pulgar (moviendo mapa)"
         : "👍 Thumb (panning map)";
-  } else if (map3dLocked) {
-    label =
-      language === "es"
-        ? "🔒 Mapa 3D fijo (mueve mano · ✊ 2D · ← sale)"
-        : "🔒 3D map locked (move hand · ✊ 2D · ← exits)";
   } else if (mapLocked) {
     label =
       language === "es"

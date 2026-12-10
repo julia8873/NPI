@@ -47,7 +47,6 @@ export interface LeapContextValue {
   setMapGesturesOnly: (enabled: boolean) => void;
   floorSelectorLocked: boolean;
   mapLocked: boolean;
-  map3dLocked: boolean;
 
   // Registro de objetivos gestuales
   registerTarget: (entry: GestureTargetEntry) => () => void;

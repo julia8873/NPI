@@ -86,7 +86,7 @@ interface EdificioConSueloProps {
 
 function EdificioGiratorio({ controlsRef }: EdificioConSueloProps) {
   const { scene } = useGLTF("/etsiit.glb");
-  const { handsCount, telemetry, map3dLocked } = useLeap();
+  const { handsCount, telemetry } = useLeap();
   const groupRef = useRef<THREE.Group>(null);
 
   const pavimentoTex = useMemo(() => crearTexturaPavimento(), []);
@@ -110,7 +110,7 @@ function EdificioGiratorio({ controlsRef }: EdificioConSueloProps) {
   useFrame((state) => {
     if (!groupRef.current) return;
 
-    if (handsCount > 0 && map3dLocked) {
+    if (handsCount > 0) {
       // Mover la mano izquierda/derecha (telemetry.x) rota el edificio y su plaza 360º
       const targetRotY = (telemetry.x / 160) * Math.PI;
       groupRef.current.rotation.y = THREE.MathUtils.lerp(

@@ -24,7 +24,6 @@ import {
   useVerticalSwipe,
 } from "../gestures/hooks";
 import type { SectionId } from "../i18n/translations";
-import { Etsiit3DViewer } from "./Etsiit3DViewer";
 import { QrPatternSvg } from "./QrCode";
 
 interface MapSectionProps {
@@ -76,6 +75,23 @@ function GestureButton({
   );
 }
 
+function FloorHandPose({
+  floorId,
+  label,
+}: {
+  floorId: FloorId;
+  label: string;
+}) {
+  return (
+    <img
+      src={`/hands/${floorId}.jpg`}
+      alt={label}
+      className="map-floor-img-card"
+      draggable={false}
+    />
+  );
+}
+
 interface FloorMarkerPinProps {
   marker: MapMarkerDef;
   title: string;
@@ -121,48 +137,21 @@ function FloorMarkerPin({
   );
 }
 
-/**
- * Vista interactiva del visor 3D del edificio.
- * Cuando el puntero está centrado (`map3dLocked`), permite hacer puño para abrir los planos 2D.
- */
-function Building3DStage({
-  locked,
-  overlay,
-}: {
-  locked: boolean;
-  overlay: ReactNode;
-}) {
-  return (
-    <div
-      className={`map-plan-card map-3d-stage ${locked ? "is-locked" : ""}`}
-    >
-      <Etsiit3DViewer />
-      {overlay}
-    </div>
-  );
-}
-
 export function MapSection({ onNavigateSection }: MapSectionProps) {
   const { language, t } = useAccessibility();
   const {
     handsCount,
-    simulatorEnabled,
     telemetry,
     floorSelectorLocked,
     mapLocked,
-    map3dLocked,
     setMapGesturesOnly,
   } = useLeap();
   const ui = t.mapUi;
 
-  // Empieza mostrando el edificio en 3D; al hacer puño pasa a "2d"
-  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
-
   useEffect(() => {
-    // Activamos los gestos específicos de mapa solo cuando ya estamos en los planos 2D
-    setMapGesturesOnly(viewMode === "2d");
+    setMapGesturesOnly(true);
     return () => setMapGesturesOnly(false);
-  }, [viewMode, setMapGesturesOnly]);
+  }, [setMapGesturesOnly]);
 
   const [floorId, setFloorId] = useState<FloorId>("planta0");
   const [zoomLevel, setZoomLevel] = useState<number>(1);
@@ -176,76 +165,6 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
   const [detailMarker, setDetailMarker] = useState<MapMarkerDef | null>(null);
   const [qrExpanded, setQrExpanded] = useState(false);
   const [infoModalOpen, setInfoModalOpen] = useState(false);
-  const [fistHoldMs, setFistHoldMs] = useState(0);
-
-  const isHoldingFistForMode =
-    (handsCount === 1 || simulatorEnabled) &&
-    telemetry.grab >= 0.7 &&
-    !telemetry.indexHorizontal &&
-    (viewMode === "3d" ||
-      (!floorSelectorLocked && !mapLocked && !qrExpanded && !infoModalOpen));
-
-  useEffect(() => {
-    if (!isHoldingFistForMode) return;
-    const start = performance.now();
-    const timer = window.setInterval(() => {
-      const elapsed = performance.now() - start;
-      if (elapsed >= 1500) {
-        window.clearInterval(timer);
-        setFistHoldMs(0);
-        setViewMode((prev) => (prev === "2d" ? "3d" : "2d"));
-        return;
-      }
-      setFistHoldMs(elapsed);
-    }, 40);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [isHoldingFistForMode]);
-
-  const showFistModePrompt = isHoldingFistForMode && fistHoldMs >= 500;
-  const fistModeProgress = showFistModePrompt
-    ? Math.min(1, (fistHoldMs - 500) / 1000)
-    : 0;
-
-  const fistModeOverlay = showFistModePrompt ? (
-    <div className="map-fist-3d-overlay" role="status" aria-live="polite">
-      <div className="map-fist-3d-card">
-        <svg
-          className="comun-confirmar-anillo map-fist-3d-ring"
-          viewBox="0 0 36 36"
-          aria-hidden="true"
-        >
-          <circle cx="18" cy="18" r="15.9155" />
-          <circle
-            className="comun-confirmar-progreso"
-            cx="18"
-            cy="18"
-            r="15.9155"
-            style={{
-              strokeDashoffset: `${(1 - fistModeProgress) * 100}`,
-            }}
-          />
-        </svg>
-        <div className="map-fist-3d-texts">
-          <strong>
-            {viewMode === "2d"
-              ? language === "es"
-                ? "✊ Cierra el puño 1 s para acceder al mapa 3D"
-                : "✊ Hold fist 1 s to open 3D map"
-              : language === "es"
-                ? "✊ Cierra el puño 1 s para ver planos 2D"
-                : "✊ Hold fist 1 s to open 2D plans"}
-          </strong>
-          <span>
-            {language === "es"
-              ? "Mantén el puño cerrado..."
-              : "Keep fist closed..."}
-          </span>
-        </div>
-      </div>
-    </div>
-  ) : null;
 
   useHorizontalSwipe(
     (direction) => {
@@ -254,7 +173,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
         setInfoModalOpen(false);
       }
     },
-    viewMode === "2d" && (qrExpanded || infoModalOpen),
+    qrExpanded || infoModalOpen,
   );
   const [imgRatio, setImgRatio] = useState<number>(4 / 3);
   const [stageSize, setStageSize] = useState<{
@@ -274,7 +193,6 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
   } | null>(null);
 
   useEffect(() => {
-    if (viewMode !== "2d") return;
     const el = viewportRef.current;
     if (!el) return;
     const updateSize = () => {
@@ -291,7 +209,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     const ro = new ResizeObserver(updateSize);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [imgRatio, viewMode]);
+  }, [imgRatio]);
 
   const currentFloorIndex = useMemo(
     () => FLOORS.findIndex((f) => f.id === floorId),
@@ -304,11 +222,6 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     [floorId],
   );
 
-  const commonMarkers = useMemo(
-    () => MAP_MARKERS.filter((m) => m.kind === "service"),
-    [],
-  );
-
   const handleSelectMarker = useCallback((marker: MapMarkerDef) => {
     setFloorId(marker.floor);
     setSelectedMarker(marker);
@@ -317,9 +230,9 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     setInfoModalOpen(false);
   }, []);
 
-  // Swipe vertical con la palma para cambiar de planta (solo en 2D y dentro del selector de plantas)
+  // Swipe vertical con la palma para cambiar de planta (dentro del selector de plantas)
   useVerticalSwipe((direction) => {
-    if (viewMode !== "2d" || !floorSelectorLocked) return;
+    if (!floorSelectorLocked) return;
     setFloorId((prev) => {
       const idx = FLOORS.findIndex((f) => f.id === prev);
       if (idx === -1) return prev;
@@ -329,27 +242,27 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
           : Math.max(0, idx - 1);
       return FLOORS[nextIdx].id;
     });
-  }, viewMode === "2d" && floorSelectorLocked);
+  }, floorSelectorLocked);
 
-  // Selección directa de planta por combinación de dedos (solo en 2D dentro del selector)
+  // Selección directa de planta por combinación de dedos (dentro del selector)
   useFloorSelect((nextFloor) => {
-    if (viewMode !== "2d" || !floorSelectorLocked) return;
+    if (!floorSelectorLocked) return;
     setFloorId(nextFloor);
-  }, viewMode === "2d" && floorSelectorLocked);
+  }, floorSelectorLocked);
 
   // Zoom por número de dedos (1 = estándar 1.0× ... 5 = máximo) cuando el mapa está fijado
   useFingerZoom((fingers) => {
-    if (viewMode !== "2d" || !mapLocked) return;
+    if (!mapLocked) return;
     const nextZoom = Number((1 + (fingers - 1) * 0.35).toFixed(2));
     setZoomLevel(nextZoom);
     if (nextZoom === 1) {
       setPanOffset({ x: 0, y: 0 });
     }
-  }, viewMode === "2d" && mapLocked);
+  }, mapLocked);
 
-  // Mover el plano en 2D con el dedo índice
+  // Mover el plano en 2D con el pulgar
   useEffect(() => {
-    if (viewMode !== "2d" || handsCount !== 1 || !telemetry.indexHorizontal) {
+    if (handsCount !== 1 || !telemetry.indexHorizontal) {
       dragAnchorRef.current = null;
       return;
     }
@@ -377,7 +290,6 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
       y: Number(Math.max(-maxPan, Math.min(maxPan, prev.y + stepY)).toFixed(2)),
     }));
   }, [
-    viewMode,
     handsCount,
     telemetry.indexHorizontal,
     telemetry.x,
@@ -385,40 +297,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     zoomLevel,
   ]);
 
-  // MODO 1: Vista 3D exterior del edificio
-  if (viewMode === "3d") {
-    return (
-      <div className="map-section">
-        <Building3DStage locked={map3dLocked} overlay={fistModeOverlay} />
-
-        <div className="map-bottom-slot">
-          <div className="map-quick-bar">
-            <span className="map-quick-title">{ui.quickDestinations}</span>
-            <div className="map-quick-chips">
-              {commonMarkers.map((marker) => (
-                <GestureButton
-                  key={marker.id}
-                  id={`map-3d-quick-${marker.id}`}
-                  className="map-quick-chip"
-                  onSelect={() => {
-                    handleSelectMarker(marker);
-                    setViewMode("2d");
-                  }}
-                >
-                  <span className="map-quick-chip-icon">{marker.icon}</span>
-                  <span>
-                    {language === "es" ? marker.titleEs : marker.titleEn}
-                  </span>
-                </GestureButton>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // MODO 2: Planos 2D por plantas
+  // Planos 2D por plantas
   return (
     <div className="map-section">
       <div className="map-main-row">
@@ -429,8 +308,6 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
           {floorMarkers.length === 0 ? ` · ${ui.noMarkersFloor}` : ""}
           {telemetry.indexHorizontal ? ` · 👍 ${ui.indexPanActive}` : ""}
         </div>
-
-        {fistModeOverlay}
 
         <div ref={viewportRef} className="map-plan-viewport">
           <div
@@ -484,25 +361,29 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
           </div>
         </div>
         </div>
+      </div>
 
-        {/* Selector vertical de plantas en el lateral derecho */}
-        <div
-          className={`map-floors-bar ${floorSelectorLocked ? "is-locked" : ""}`}
-          role="tablist"
-          aria-label={currentFloor.nameEs}
-        >
-          {[...FLOORS].reverse().map((floor) => (
+      {/* Selector horizontal de plantas debajo del mapa con guía visual de dedos */}
+      <div
+        className={`map-floors-bar ${floorSelectorLocked ? "is-locked" : ""}`}
+        role="tablist"
+        aria-label={currentFloor.nameEs}
+      >
+        {FLOORS.map((floor) => {
+          const label = language === "es" ? floor.shortEs : floor.shortEn;
+          return (
             <GestureButton
               key={floor.id}
               id={`map-floor-${floor.id}`}
               className="map-floor-chip"
               active={floorId === floor.id}
               onSelect={() => setFloorId(floor.id)}
+              ariaLabel={language === "es" ? floor.nameEs : floor.nameEn}
             >
-              {language === "es" ? floor.shortEs : floor.shortEn}
+              <FloorHandPose floorId={floor.id} label={label} />
             </GestureButton>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
       {/* Zona inferior fija */}

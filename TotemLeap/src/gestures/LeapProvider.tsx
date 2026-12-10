@@ -80,15 +80,12 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const [simulatorEnabled, setSimulatorEnabled] = useState(false);
   const [floorSelectorLocked, setFloorSelectorLocked] = useState(false);
   const [mapLocked, setMapLocked] = useState(false);
-  const [map3dLocked, setMap3dLocked] = useState(false);
 
   const mapGesturesOnlyRef = useRef(false);
   const floorLockRef = useRef(false);
   const floorLockCooldownUntilRef = useRef(0);
   const mapLockRef = useRef(false);
   const mapLockCooldownUntilRef = useRef(0);
-  const map3dLockRef = useRef(false);
-  const map3dLockCooldownUntilRef = useRef(0);
   const twoHandCooldownUntilRef = useRef(0);
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const targetsRef = useRef<Map<string, GestureTargetEntry>>(new Map());
@@ -452,88 +449,6 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           extendedNonThumb.length === 0 &&
           hand.grabStrength >= 0.6;
 
-        // Si estamos bloqueados dentro del centro del mapa 3D:
-        // - El puntero queda centrado en `.map-3d-stage` mientras la mano gira el edificio.
-        // - Puño para pasar a planos 2D y palma a la izquierda para salir.
-        if (map3dLockRef.current) {
-          const stage3dEl = document.querySelector<HTMLElement>(".map-3d-stage");
-          if (!stage3dEl) {
-            map3dLockRef.current = false;
-            setMap3dLocked(false);
-          } else {
-            const r = stage3dEl.getBoundingClientRect();
-            const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-            smoothedPosRef.current = center;
-            if (cursorRef.current) {
-              cursorRef.current.style.transform = `translate3d(${center.x}px, ${center.y}px, 0)`;
-            }
-
-            updateHoveredTarget(hitTestTargets(center.x, center.y));
-            pinchDetectorRef.current.reset();
-            waveDetectorRef.current.resetSequence();
-            verticalSwipeDetectorRef.current.reset();
-            swipeDetectorRef.current.reset();
-            zoomDetectorRef.current.reset();
-
-            if (count === 1) {
-              fistDetectorRef.current.reset();
-
-              if (
-                extendedNonThumb.length >= 3 &&
-                hand.palmVelocity[0] <= -450 &&
-                Math.abs(hand.palmVelocity[0]) > Math.abs(hand.palmVelocity[1]) * 1.8
-              ) {
-                const hSwipe = horizontalSwipeDetectorRef.current.update(
-                  hand.palmVelocity,
-                  hand.grabStrength,
-                  now,
-                );
-                if (hSwipe.triggered && hSwipe.direction === "left") {
-                  flashGesture("swipe");
-                  map3dLockRef.current = false;
-                  setMap3dLocked(false);
-                  map3dLockCooldownUntilRef.current = now + 1100;
-                  fistDetectorRef.current.reset();
-                  const bottomEl =
-                    document.querySelector<HTMLElement>(".map-bottom-slot");
-                  if (bottomEl) {
-                    const br = bottomEl.getBoundingClientRect();
-                    const exitPos = {
-                      x: br.left + br.width / 2,
-                      y: br.top + br.height / 2,
-                    };
-                    smoothedPosRef.current = exitPos;
-                    if (cursorRef.current) {
-                      cursorRef.current.style.transform = `translate3d(${exitPos.x}px, ${exitPos.y}px, 0)`;
-                    }
-                  }
-                }
-              } else {
-                horizontalSwipeDetectorRef.current.reset();
-              }
-            } else {
-              fistDetectorRef.current.reset();
-              horizontalSwipeDetectorRef.current.reset();
-            }
-
-            if (now - lastTelemetryUpdateRef.current > 70) {
-              lastTelemetryUpdateRef.current = now;
-              setTelemetry({
-                x: Math.round(hand.palmPosition[0]),
-                y: Math.round(hand.palmPosition[1]),
-                z: Math.round(hand.palmPosition[2]),
-                pinch: Number(hand.pinchStrength.toFixed(2)),
-                grab: Number(hand.grabStrength.toFixed(2)),
-                vx: Math.round(hand.palmVelocity[0]),
-                vy: Math.round(hand.palmVelocity[1]),
-                palmUp,
-                indexHorizontal: false,
-              });
-            }
-            return;
-          }
-        }
-
         // Si estamos bloqueados dentro del centro del mapa 2D:
         // - El puntero queda centrado en `.map-plan-card`.
         // - Gestos activos: pulgar (mover mapa), 1–5 dedos quietos (zoom) y palma izq (salir).
@@ -668,35 +583,6 @@ export function LeapProvider({ children }: { children: ReactNode }) {
               window.innerWidth,
               window.innerHeight,
             );
-
-        // Si el puntero entra cerca del centro del mapa 3D (radio 50%), se centra y bloquea allí
-        if (
-          !mapGesturesOnlyRef.current &&
-          now >= map3dLockCooldownUntilRef.current
-        ) {
-          const stage3dEl = document.querySelector<HTMLElement>(".map-3d-stage");
-          if (stage3dEl) {
-            const r = stage3dEl.getBoundingClientRect();
-            const cx = r.left + r.width / 2;
-            const cy = r.top + r.height / 2;
-            const rx = Math.max(1, r.width * 0.25);
-            const ry = Math.max(1, r.height * 0.25);
-            const normDist = Math.hypot((nextPos.x - cx) / rx, (nextPos.y - cy) / ry);
-            if (normDist <= 1) {
-              map3dLockRef.current = true;
-              setMap3dLocked(true);
-              fistDetectorRef.current.reset();
-              horizontalSwipeDetectorRef.current.reset();
-              const center = { x: cx, y: cy };
-              smoothedPosRef.current = center;
-              if (cursorRef.current) {
-                cursorRef.current.style.transform = `translate3d(${center.x}px, ${center.y}px, 0)`;
-              }
-              updateHoveredTarget(hitTestTargets(center.x, center.y));
-              return;
-            }
-          }
-        }
 
         const qrModalOpen = Boolean(document.querySelector(".map-qr-modal"));
 
@@ -1104,8 +990,6 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     setFloorSelectorLocked(false);
     mapLockRef.current = false;
     setMapLocked(false);
-    map3dLockRef.current = false;
-    setMap3dLocked(false);
     lastIndexHorizontalRef.current = false;
     indexLockHoldStartRef.current = null;
     floorHoverStartRef.current = null;
@@ -1187,7 +1071,6 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       setMapGesturesOnly,
       floorSelectorLocked,
       mapLocked,
-      map3dLocked,
       registerTarget,
       openGestureLayer,
       isGestureLayerActive,
@@ -1216,7 +1099,6 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       setMapGesturesOnly,
       floorSelectorLocked,
       mapLocked,
-      map3dLocked,
       hoveredTargetId,
       fistProgress,
       pinchProgress,

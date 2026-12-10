@@ -35,11 +35,10 @@ export function GestureGuideBar({
     telemetry,
     floorSelectorLocked,
     mapLocked,
-    map3dLocked,
   } = useLeap();
 
   const isMap = sectionId === "mapa";
-  const isMapSubLock = isMap && (floorSelectorLocked || mapLocked || map3dLocked);
+  const isMapSubLock = isMap && (floorSelectorLocked || mapLocked);
   const isActivities = sectionId === "actividades";
   const isProfesorado = sectionId === "profesorado";
   const isAsignaturas = sectionId === "asignaturas";
@@ -139,47 +138,6 @@ export function GestureGuideBar({
             </span>
           </div>
         </>
-      ) : isMap && map3dLocked ? (
-        <>
-          <div className="gesture-hint">
-            <span className="gesture-icon-wrap">
-              <HandGlyph className="gesture-svg" />
-            </span>
-            <span>
-              {language === "es"
-                ? "Mueve mano: girar 3D"
-                : "Move hand: rotate 3D"}
-            </span>
-          </div>
-
-          <div
-            className={`gesture-hint ${
-              lastGestureFeedback === "fist" ? "hint-active" : ""
-            }`}
-          >
-            <span className="gesture-icon-wrap">
-              <FistGlyph className="gesture-svg" />
-            </span>
-            <span>
-              {language === "es"
-                ? "Mantén puño: planos 2D"
-                : "Hold fist: 2D plans"}
-            </span>
-          </div>
-
-          <div
-            className={`gesture-hint hint-emphasized ${
-              lastGestureFeedback === "swipe" ? "hint-active" : ""
-            }`}
-          >
-            <span className="gesture-icon-wrap">
-              <SwipeGlyph className="gesture-svg" />
-            </span>
-            <span>
-              {language === "es" ? "Palma izq.: salir" : "Swipe left: exit"}
-            </span>
-          </div>
-        </>
       ) : isMap ? (
         <>
           <div
@@ -191,21 +149,6 @@ export function GestureGuideBar({
               <FistGlyph className="gesture-svg" />
             </span>
             <span>{t.mapUi.barSelectFist}</span>
-          </div>
-
-          <div
-            className={`gesture-hint ${
-              lastGestureFeedback === "fist" ? "hint-active" : ""
-            }`}
-          >
-            <span className="gesture-icon-wrap">
-              <FistGlyph className="gesture-svg" />
-            </span>
-            <span>
-              {language === "es"
-                ? "Mantén puño: 2D / 3D"
-                : "Hold fist: 2D / 3D"}
-            </span>
           </div>
 
           <div
