@@ -11,7 +11,7 @@ interface SelectorHoraProps {
   onConfirmar: (hora: string) => void;
 }
 
-/** Franjas de un día: el puño marca una hora libre y mantenerlo sobre "Confirmar" la reserva. */
+/** Franjas de un día: el puño marca una hora libre y mantener la palma sobre "Confirmar" la reserva. */
 export function SelectorHora({ dia, onConfirmar }: SelectorHoraProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_SECRETARIA[language];
@@ -39,6 +39,7 @@ export function SelectorHora({ dia, onConfirmar }: SelectorHoraProps) {
         <ConfirmarManteniendo
           id="secre-cita-confirmar"
           texto={textos.confirmarHora(horaElegida)}
+          confirmarPorHover
           onConfirmar={() => onConfirmar(horaElegida)}
         />
       ) : (

@@ -118,6 +118,7 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
             textoVolver={textos.volver}
             pista={textos.pistaVolver}
             onVolver={volver}
+            mostrarBoton={false}
             titulo={vista.tipo === "dia" ? textos.eligeDia : textos.eligeHora(formatearDia(vista.fecha, language))}
           />
           {vista.tipo === "dia" ? (
@@ -149,6 +150,7 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
         resumen={huecoPendiente && textos.resumenCita(formatearDia(huecoPendiente.fecha, language), huecoPendiente.hora)}
         onConfirmada={confirmarCita}
         onCancelar={() => setHuecoPendiente(null)}
+        gestoCancelar="palma"
       />
     </section>
   );

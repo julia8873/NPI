@@ -14,11 +14,13 @@ interface CabeceraVolverProps {
   titulo?: ReactNode;
   /** Título y pista en una sola línea (pantallas con poco alto, como "Mis préstamos"). */
   enLinea?: boolean;
+  /** Oculta el botón cuando la pantalla se navega mediante un gesto de regreso. */
+  mostrarBoton?: boolean;
   /** Botón opcional a la derecha (p. ej. "Llévame a la sala"), para no gastar una fila más abajo. */
   accion?: ReactNode;
 }
 
-/** Cabecera de una pantalla interna: botón "Volver" (puño) y título con la pista del gesto de volver debajo. */
+/** Cabecera de una pantalla interna: botón opcional "Volver" (puño) y título con la pista del gesto debajo. */
 export function CabeceraVolver({
   id,
   textoVolver,
@@ -26,15 +28,18 @@ export function CabeceraVolver({
   onVolver,
   titulo,
   enLinea = false,
+  mostrarBoton = true,
   accion,
 }: CabeceraVolverProps) {
   const pistaVolver = <p className="comun-pista-volver">{pista}</p>;
 
   return (
     <div className={`comun-cabecera${enLinea ? " is-en-linea" : ""}`}>
-      <BotonGesto id={id} className="comun-boton" onSelect={onVolver}>
-        ‹ {textoVolver}
-      </BotonGesto>
+      {mostrarBoton && (
+        <BotonGesto id={id} className="comun-boton" onSelect={onVolver}>
+          ‹ {textoVolver}
+        </BotonGesto>
+      )}
       {titulo === undefined ? (
         pistaVolver
       ) : (
