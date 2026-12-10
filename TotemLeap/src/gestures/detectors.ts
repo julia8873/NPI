@@ -8,6 +8,20 @@ export interface ScreenPoint {
 - Convierte las coordenadas 3D en milímetros de Leap Motion a píxeles 2D de pantalla
 - y aplica un filtro paso bajo exponencial para eliminar el micro-temblor de la mano.
  */
+/**
+ * Zona del aire (en mm sobre el Leap) que se reparte por toda la pantalla.
+ * Cuanto más pequeña, menos hay que mover (y alejar) la mano para llegar a los bordes,
+ * y mejor detecta el Leap puño, pinza y dedos, porque la mano está más cerca.
+ * Si el cursor va demasiado sensible, se agranda; si cuesta llegar a los bordes, se achica.
+ */
+export const ZONA_MANO_MM = {
+  /** Medio ancho: de -130 mm (borde izquierdo) a +130 mm (borde derecho). */
+  medioAncho: 130,
+  /** Altura de la mano para el borde de abajo y para el de arriba de la pantalla. */
+  alturaAbajo: 80,
+  alturaArriba: 250,
+};
+
 export function mapLeapToScreen(
   palmPosition: [number, number, number],
   previous: ScreenPoint,
@@ -16,11 +30,14 @@ export function mapLeapToScreen(
   alpha = 0.32,
 ): ScreenPoint {
   const [rawX, rawY] = palmPosition;
-  // Caja de interacción útil de Leap Motion: X en [-180, 180] mm, Y en [100, 300] mm.
-  // Por encima de ~30 cm el Leap rastrea peor: con 390 mm no se llegaba bien a la parte de
-  // arriba de la pantalla vertical del tótem (cambio de Miguel tras probarlo en la pantalla grande).
-  const normX = Math.min(1, Math.max(0, (rawX + 180) / 360));
-  const normY = Math.min(1, Math.max(0, (rawY - 100) / 200));
+  // Antes era X en [-180, 180] y Y en [100, 390] mm: en la pantalla grande había que subir y
+  // abrir tanto la mano que el Leap la detectaba peor (ajuste de Miguel tras probarlo en clase).
+  const { medioAncho, alturaAbajo, alturaArriba } = ZONA_MANO_MM;
+  const normX = Math.min(1, Math.max(0, (rawX + medioAncho) / (2 * medioAncho)));
+  const normY = Math.min(
+    1,
+    Math.max(0, (rawY - alturaAbajo) / (alturaArriba - alturaAbajo)),
+  );
 
   const targetX = normX * viewportWidth;
   // En Leap, el eje Y crece hacia arriba; en pantalla crece hacia abajo (se invierte)
