@@ -1,16 +1,17 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAccessibility } from "../context/AccessibilityContext";
 import { CATEGORIAS_FAQ, preguntasDe, type PreguntaFaq } from "../data/faq";
 import {
   useHorizontalSwipe,
+  useLeap,
   usePinch,
-  useVerticalSwipe,
 } from "../gestures/hooks";
 import { useCardTilt3D } from "../gestures/useCardTilt3D";
 import type { SectionId } from "../i18n/translations";
 import { BotonGesto } from "./BotonGesto";
 import { PanelQr } from "./comunes/PanelQr";
 import { ReinicioPorInactividad } from "./comunes/ReinicioPorInactividad";
+import { useContarDedos } from "./comunes/useContarDedos";
 import "./FaqSection.css";
 
 type Entrada =
@@ -21,35 +22,44 @@ type Entrada =
 
 interface FaqSectionProps {
   onNavigateSection: (id: SectionId) => void;
+  onFilterModeChange: (active: boolean) => void;
 }
 
 /**
  * Sección de Preguntas Frecuentes (FAQ).
  * - Swipe horizontal / flechas ‹ ›: cambiar de pregunta.
- * - Swipe vertical / botones de tema: filtrar por categoría.
+ * - Mostrar de 1 a 5 dedos sobre el selector: elegir categoría.
  * - Pinza: mostrar u ocultar el QR del enlace oficial cuando la pregunta tiene recurso web.
  * - Puño sobre el botón de sección relacionada: saltar directo a Mapa, Secretaría, Biblioteca o Actividades.
  */
-export function FaqSection({ onNavigateSection }: FaqSectionProps) {
+export function FaqSection({ onNavigateSection, onFilterModeChange }: FaqSectionProps) {
   return (
     <ReinicioPorInactividad>
-      <FaqContenido onNavigateSection={onNavigateSection} />
+      <FaqContenido
+        onNavigateSection={onNavigateSection}
+        onFilterModeChange={onFilterModeChange}
+      />
     </ReinicioPorInactividad>
   );
 }
 
-function FaqContenido({ onNavigateSection }: FaqSectionProps) {
+function FaqContenido({ onNavigateSection, onFilterModeChange }: FaqSectionProps) {
   const { t, language } = useAccessibility();
+  const { floorSelectorLocked } = useLeap();
   const ui = t.faqUi;
 
+  const filterModeActive = floorSelectorLocked;
   const [categoriaIdx, setCategoriaIdx] = useState(0);
   const [indice, setIndice] = useState(0);
   const [entrada, setEntrada] = useState<Entrada>("desde-abajo");
   const [qrAbierto, setQrAbierto] = useState(false);
   const [paso, setPaso] = useState(0);
+  useEffect(() => {
+    onFilterModeChange(filterModeActive);
+  }, [filterModeActive, onFilterModeChange]);
   const tarjetaRef = useRef<HTMLElement | null>(null);
   const tiltHandlers = useCardTilt3D(tarjetaRef, {
-    enabled: !qrAbierto,
+    enabled: !qrAbierto && !filterModeActive,
     maxTiltX: 3.5,
     maxTiltY: 4.5,
   });
@@ -91,37 +101,44 @@ function FaqContenido({ onNavigateSection }: FaqSectionProps) {
     [categoriaIdx],
   );
 
-  useVerticalSwipe((direction) => {
-    irACategoria(direction === "down" ? categoriaIdx + 1 : categoriaIdx - 1);
-  });
-
+  useContarDedos(
+    CATEGORIAS_FAQ.length,
+    (dedos) => irACategoria(dedos - 1),
+    filterModeActive,
+  );
   useHorizontalSwipe((direction) => {
     pasar(direction === "right" ? "siguiente" : "anterior");
-  });
+  }, !filterModeActive);
 
   usePinch(() => {
     if (actual?.qrUrl) {
       setQrAbierto((abierto) => !abierto);
     }
-  });
+  }, !filterModeActive);
 
   const relatedSection = actual?.seccionRelacionada;
 
   return (
     <div className="faq-section">
       <div className="faq-filtros-barra">
-        <span className="faq-viendo">
-          {ui.viewing} <strong>{ui.categories[categoria]}</strong>
-        </span>
-        <div className="faq-filtros" role="tablist" aria-label={ui.viewing}>
+        <div
+          className={`faq-filtros ${filterModeActive ? "is-locked" : ""}`}
+          role="tablist"
+          aria-label={ui.viewing}
+        >
           {CATEGORIAS_FAQ.map((cat, i) => (
             <BotonGesto
               key={cat}
               id={`faq-cat-${cat}`}
               className="faq-filtro"
               active={i === categoriaIdx}
+              disabled={filterModeActive}
+              ariaLabel={`${i + 1}: ${ui.categories[cat]}`}
               onSelect={() => irACategoria(i)}
             >
+              <span className="faq-filtro-numero" aria-hidden="true">
+                {i + 1}
+              </span>
               {ui.categories[cat]}
             </BotonGesto>
           ))}
@@ -133,7 +150,7 @@ function FaqContenido({ onNavigateSection }: FaqSectionProps) {
           id="faq-anterior"
           className="faq-flecha"
           ariaLabel={ui.previous}
-          disabled={lista.length < 2}
+          disabled={filterModeActive || lista.length < 2}
           onSelect={() => pasar("anterior")}
         >
           ‹
@@ -171,6 +188,7 @@ function FaqContenido({ onNavigateSection }: FaqSectionProps) {
                 <BotonGesto
                   id="faq-ir-seccion"
                   className="faq-ir-btn"
+                  disabled={filterModeActive}
                   onSelect={() => onNavigateSection(relatedSection)}
                 >
                   {ui.openRelated.replace(
@@ -202,7 +220,7 @@ function FaqContenido({ onNavigateSection }: FaqSectionProps) {
           id="faq-siguiente"
           className="faq-flecha"
           ariaLabel={ui.next}
-          disabled={lista.length < 2}
+          disabled={filterModeActive || lista.length < 2}
           onSelect={() => pasar("siguiente")}
         >
           ›

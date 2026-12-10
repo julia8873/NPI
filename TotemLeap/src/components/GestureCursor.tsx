@@ -4,7 +4,7 @@ import { useLeap } from "../gestures/hooks";
  * Cursor virtual flotante controlado por la mano en Leap Motion (o por el simulador).
  * Se mueve directamente mediante `transform` en el DOM para mantener 60+ FPS sin re-renders.
  */
-export function GestureCursor() {
+export function GestureCursor({ hidden = false }: { hidden?: boolean }) {
   const {
     cursorRef,
     handActive,
@@ -20,6 +20,8 @@ export function GestureCursor() {
     <div
       ref={cursorRef}
       className={`leap-cursor ${handActive ? "visible" : ""} ${
+        hidden ? "is-hidden" : ""
+      } ${
         hoveredTargetId ? "hovering" : ""
       } ${lastGestureFeedback === "fist" ? "fist-flash" : ""}`}
       aria-hidden="true"

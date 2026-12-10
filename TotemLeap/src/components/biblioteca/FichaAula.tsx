@@ -60,7 +60,7 @@ function hastaCuando(ocupacion: OcupacionAula, textos: TextosBiblioteca): string
 
 /**
  * Ficha de una sala: estado, plazas y equipamiento; luego el puño elige la hora de inicio entre las libres de hoy
- * y las horas se eligen enseñando los dedos (gesto propio, con −/+ de alternativa). Puño mantenido → reservar
+ * y las horas se eligen enseñando los dedos (gesto propio, con −/+ de alternativa). Mantener la mano sobre reservar
  * (luego pide la TUI). "Llévame a la sala" abre el mapa. Atrás con el botón o con las dos manos.
  */
 export function FichaAula({
@@ -201,6 +201,7 @@ export function FichaAula({
           <ConfirmarManteniendo
             id={ID_RESERVAR}
             texto={textos.reservar(formatearHora(horaInicio), formatearHora(horaInicio + horas))}
+            confirmarPorHover
             onConfirmar={() => onReservar(horaInicio, horas)}
           />
         </div>

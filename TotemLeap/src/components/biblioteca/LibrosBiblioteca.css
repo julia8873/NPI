@@ -218,32 +218,61 @@
 .biblio-ficha-libro {
   flex: 1;
   display: flex;
-  /* Si no caben portada y datos en fila (pantalla estrecha), los datos bajan en vez de salirse */
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
+  gap: clamp(1rem, 2vh, 2rem);
 }
 
 .biblio-ficha-libro > .biblio-portada {
   flex-shrink: 0;
+  --portada-alto: clamp(10rem, 22vh, 18rem);
   margin-left: var(--portada-canto);
 }
 
 .biblio-ficha-libro-datos {
-  flex: 1 1 16rem;
-  max-width: 26rem;
+  flex: 0 1 auto;
+  width: min(100%, 32rem);
+  max-width: 32rem;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   gap: 6px;
 }
 
-/* Más bajo que en las salas: con un título de cuatro líneas, la ficha no debe crecer y mover el plano */
-.biblio-ficha-libro-datos .comun-confirmar {
-  min-height: 3.5rem;
+.biblio-ficha-acciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  width: 100%;
+}
+
+/* Acciones grandes y fáciles de pulsar al abrir la ficha del libro */
+.biblio-ficha-acciones > .biblio-ficha-accion {
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(7rem, 14vh, 10rem);
+  aspect-ratio: 1.45 / 1;
   margin-block: 8px;
-  padding-block: 0.4rem;
+  padding: 0.75rem;
+  font-size: calc(clamp(1.1rem, 2.1vh, 1.45rem) * min(var(--font-scale), 1.15));
+}
+
+.biblio-ficha-acciones > .biblio-ficha-accion:only-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 2.9 / 1;
+}
+
+.biblio-ficha-acciones .biblio-ficha-accion .comun-confirmar-anillo {
+  width: clamp(2.75rem, 5vh, 3.5rem);
+  height: clamp(2.75rem, 5vh, 3.5rem);
+}
+
+.biblio-ficha-acciones .biblio-ficha-accion .comun-confirmar-texto {
+  font-size: calc(clamp(1.2rem, 2.3vh, 1.55rem) * min(var(--font-scale), 1.15));
 }
 
 .biblio-ficha-libro-datos h2 {

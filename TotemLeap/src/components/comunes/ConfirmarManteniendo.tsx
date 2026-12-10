@@ -13,6 +13,8 @@ interface ConfirmarManteniendoProps {
   ayuda?: string;
   /** Clases extra (p. ej. para hacerlo cuadrado). */
   className?: string;
+  /** Confirma al mantener una mano quieta sobre el botón, sin cerrar el puño. */
+  confirmarPorHover?: boolean;
 }
 
 /** Por debajo de este progreso del puño (0..1) la mano cuenta como abierta. */
@@ -46,9 +48,8 @@ function siguienteEstadoPuno(previo: EstadoPuno, entradas: EntradasPuno): Estado
 /** El puño instantáneo no debe confirmar: solo se usa el hover del objetivo. */
 
 /**
- * Botón para acciones sin vuelta atrás (reservar, confirmar cita): un anillo se
- * llena mientras se mantiene el puño cerrado encima (~1 s, `--confirmar-duracion`)
- * y solo al completarse confirma. Con ratón o teclado, mantener pulsado; con el simulador, mantener la tecla F.
+ * Botón para acciones sin vuelta atrás: un anillo se llena mientras se mantiene el puño cerrado encima
+ * o, en modo hover, mientras una mano permanece sobre el botón. Con ratón o teclado, mantener pulsado.
  */
 export function ConfirmarManteniendo({
   id,
@@ -56,6 +57,7 @@ export function ConfirmarManteniendo({
   onConfirmar,
   ayuda,
   className = "",
+  confirmarPorHover = false,
 }: ConfirmarManteniendoProps) {
   const { language } = useAccessibility();
   const { simulatorEnabled, handsCount } = useLeap();
@@ -70,7 +72,11 @@ export function ConfirmarManteniendo({
     setPuno(siguienteEstadoPuno(puno, { isHovered, fistProgress, unaMano }));
   }
   const punoCerrado = puno.cerrado;
-  const llenando = pulsado || punoCerrado;
+  const manoSobreBoton = confirmarPorHover && isHovered && unaMano;
+  const llenando = pulsado || (confirmarPorHover ? manoSobreBoton : punoCerrado);
+  const textoAyuda = ayuda ?? (confirmarPorHover
+    ? TEXTOS_COMUNES[language].mantenerMano
+    : TEXTOS_COMUNES[language].mantenPuno);
 
   /** Ratón o teclado (la mano y la tecla F del simulador van por `fistProgress`). */
   const empezar = () => setPulsado(true);
@@ -81,7 +87,7 @@ export function ConfirmarManteniendo({
     <button
       ref={ref}
       type="button"
-      className={`comun-confirmar ${className} ${isHovered ? "is-hovered" : ""} ${llenando ? "is-llenando" : ""}`}
+      className={`comun-confirmar ${className} ${isHovered ? "is-hovered" : ""} ${llenando ? "is-llenando" : ""} ${manoSobreBoton ? "is-hover-confirmando" : ""}`}
       onPointerDown={empezar}
       onPointerUp={soltar}
       onPointerLeave={soltar}
@@ -103,7 +109,7 @@ export function ConfirmarManteniendo({
       </svg>
       <span className="comun-confirmar-textos">
         <span className="comun-confirmar-texto">{texto}</span>
-        <span className="comun-confirmar-ayuda">{ayuda ?? TEXTOS_COMUNES[language].mantenPuno}</span>
+        {textoAyuda && <span className="comun-confirmar-ayuda">{textoAyuda}</span>}
       </span>
     </button>
   );

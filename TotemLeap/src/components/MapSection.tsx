@@ -111,6 +111,7 @@ function FloorMarkerPin({
     id: `map-pin-${marker.id}`,
     onSelect: () => onSelect(marker),
     priority: 3,
+    selectionMode: "openPalmHold",
   });
 
   return (

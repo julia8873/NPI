@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAccessibility } from "../context/AccessibilityContext";
 import {
   FILTROS_ACTIVIDAD,
@@ -7,11 +7,7 @@ import {
   qrDeActividad,
   type Actividad,
 } from "../data/actividades";
-import {
-  useHorizontalSwipe,
-  usePinch,
-  useVerticalSwipe,
-} from "../gestures/hooks";
+import { useHorizontalSwipe, useLeap, usePinch } from "../gestures/hooks";
 import { useCardTilt3D } from "../gestures/useCardTilt3D";
 import type {
   Language,
@@ -21,6 +17,7 @@ import type {
 import { BotonGesto } from "./BotonGesto";
 import { QrPatternSvg } from "./QrCode";
 import { ReinicioPorInactividad } from "./comunes/ReinicioPorInactividad";
+import { useContarDedos } from "./comunes/useContarDedos";
 import { irAlMapa } from "./comunes/irAlMapa";
 import "./ActivitiesSection.css";
 
@@ -34,36 +31,48 @@ type Entrada =
 /**
  * Tablón de actividades (Miguel).
  * - Swipe horizontal con la palma: cartel siguiente / anterior.
- * - Swipe vertical con la palma: cambiar de filtro (Todas → Charlas → Talleres → Cursos → Deportes).
+ * - Mostrar de 1 a 5 dedos: seleccionar filtro (Todas → Charlas → Talleres → Cursos → Deportes).
  * - Pinza: despliega el QR del cartel para abrir la actividad en la app del móvil.
- * - Puño sobre las flechas o los filtros: lo mismo, para quien no haga los barridos.
+ * - Mostrar el cursor sobre los filtros activa el modo exclusivo de selección numérica.
  */
 interface ActivitiesSectionProps {
   onNavigateSection: (id: SectionId) => void;
+  onFilterModeChange: (active: boolean) => void;
 }
 
-export function ActivitiesSection({ onNavigateSection }: ActivitiesSectionProps) {
+export function ActivitiesSection({
+  onNavigateSection,
+  onFilterModeChange,
+}: ActivitiesSectionProps) {
   // Si nadie lo usa, vuelve a "Todas" y al primer cartel (como Biblioteca y Comedor)
   return (
     <ReinicioPorInactividad>
-      <Tablon onNavigateSection={onNavigateSection} />
+      <Tablon
+        onNavigateSection={onNavigateSection}
+        onFilterModeChange={onFilterModeChange}
+      />
     </ReinicioPorInactividad>
   );
 }
 
-function Tablon({ onNavigateSection }: ActivitiesSectionProps) {
+function Tablon({ onNavigateSection, onFilterModeChange }: ActivitiesSectionProps) {
   const { t, language } = useAccessibility();
+  const { floorSelectorLocked } = useLeap();
   const ui = t.activitiesUi;
 
   const [filtroIdx, setFiltroIdx] = useState(0);
   const [indice, setIndice] = useState(0);
   const [entrada, setEntrada] = useState<Entrada>("desde-abajo");
   const [qrAbierto, setQrAbierto] = useState(false);
+  const cursorEnFiltros = floorSelectorLocked;
   // Cambia en cada movimiento para reiniciar la animación aunque se repita el mismo cartel
   const [paso, setPaso] = useState(0);
+  useEffect(() => {
+    onFilterModeChange(cursorEnFiltros);
+  }, [cursorEnFiltros, onFilterModeChange]);
   const cartelRef = useRef<HTMLElement | null>(null);
   const tiltHandlers = useCardTilt3D(cartelRef, {
-    enabled: !qrAbierto,
+    enabled: !qrAbierto && !cursorEnFiltros,
     maxTiltX: 3.5,
     maxTiltY: 4.5,
   });
@@ -106,37 +115,42 @@ function Tablon({ onNavigateSection }: ActivitiesSectionProps) {
     [filtroIdx],
   );
 
-  // Palma hacia abajo = siguiente filtro; hacia arriba = vuelve hacia "Todas"
-  useVerticalSwipe((direction) => {
-    irAFiltro(direction === "down" ? filtroIdx + 1 : filtroIdx - 1);
-  });
+  // Mientras el selector está fijado, 1–5 dedos cambian la categoría.
+  useContarDedos(
+    FILTROS_ACTIVIDAD.length,
+    (dedos) => irAFiltro(dedos - 1),
+    cursorEnFiltros,
+  );
 
-  // Palma a un lado (gesto de Ramón): mismo sentido que Asignaturas y Profesorado
+  // Fuera del selector fijado, la palma a un lado pasa los carteles.
   useHorizontalSwipe((direction) => {
     pasar(direction === "right" ? "siguiente" : "anterior");
-  });
+  }, !cursorEnFiltros);
 
-  // Pinza: abre o cierra el QR del cartel que se está viendo
+  // Fuera del selector fijado, la pinza abre o cierra el QR.
   usePinch(() => {
     if (actual) setQrAbierto((abierto) => !abierto);
-  });
+  }, !cursorEnFiltros);
 
   return (
     <div className="tablon">
-      {/* Filtros: el actual resaltado; se cambian con la palma arriba/abajo o con el puño */}
+      {/* El proveedor fija el cursor en esta barra hasta recibir un swipe a la izquierda. */}
       <div className="tablon-filtros-barra">
-        <span className="tablon-viendo">
-          {ui.viewing} <strong>{ui.filters[filtro]}</strong>
-        </span>
-        <div className="tablon-filtros" role="tablist">
+        <div
+          className={`tablon-filtros ${cursorEnFiltros ? "is-locked" : ""}`}
+          role="tablist"
+        >
           {FILTROS_ACTIVIDAD.map((f, i) => (
             <BotonGesto
               key={f}
               id={`tablon-filtro-${f}`}
               className="tablon-filtro"
               active={i === filtroIdx}
+              disabled={cursorEnFiltros}
+              ariaLabel={`${i + 1}: ${ui.filters[f]}`}
               onSelect={() => irAFiltro(i)}
             >
+              <span className="tablon-filtro-numero" aria-hidden="true">{i + 1}</span>
               {ui.filters[f]}
             </BotonGesto>
           ))}
@@ -148,7 +162,7 @@ function Tablon({ onNavigateSection }: ActivitiesSectionProps) {
           id="tablon-anterior"
           className="tablon-flecha"
           ariaLabel={ui.previous}
-          disabled={lista.length < 2}
+          disabled={cursorEnFiltros || lista.length < 2}
           onSelect={() => pasar("anterior")}
         >
           ‹
@@ -166,6 +180,7 @@ function Tablon({ onNavigateSection }: ActivitiesSectionProps) {
               language={language}
               ui={ui}
               qrAbierto={qrAbierto}
+              gesturesEnabled={!cursorEnFiltros}
               onLlevame={(destino) => irAlMapa(onNavigateSection, destino)}
             />
 
@@ -189,7 +204,7 @@ function Tablon({ onNavigateSection }: ActivitiesSectionProps) {
           id="tablon-siguiente"
           className="tablon-flecha"
           ariaLabel={ui.next}
-          disabled={lista.length < 2}
+          disabled={cursorEnFiltros || lista.length < 2}
           onSelect={() => pasar("siguiente")}
         >
           ›
@@ -220,6 +235,8 @@ interface CartelProps {
   ui: TranslationDictionary["activitiesUi"];
   /** Con el QR abierto el botón queda tapado: no debe poder pulsarse. */
   qrAbierto: boolean;
+  /** Se bloquean los objetivos del cartel mientras se elige categoría con los dedos. */
+  gesturesEnabled: boolean;
   onLlevame: (destino: string) => void;
 }
 
@@ -229,6 +246,7 @@ function CartelActividad({
   language,
   ui,
   qrAbierto,
+  gesturesEnabled,
   onLlevame,
 }: CartelProps) {
   const fecha = fechaDe(a);
@@ -301,7 +319,7 @@ function CartelActividad({
         <BotonGesto
           id={`tablon-llevame-${a.id}`}
           className="cartel-llevame"
-          disabled={qrAbierto}
+          disabled={qrAbierto || !gesturesEnabled}
           priority={3}
           onSelect={() => a.idMapa && onLlevame(a.idMapa)}
         >

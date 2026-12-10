@@ -8,6 +8,7 @@ import type {
   FloorSelectId,
   FloorSelectListener,
   HorizontalSwipeListener,
+  LanguageFingerListener,
   PinchListener,
   SwipeDirection,
   TwoHandSwipeListener,
@@ -33,17 +34,19 @@ interface UseGestureTargetOptions {
   onSelect: () => void;
   disabled?: boolean;
   priority?: number;
+  selectionMode?: "openPalmHold";
 }
 
 /**
  * Hook reutilizable para que cualquier elemento DOM (tarjeta, botón, elemento de lista)
- * responda al desplazamiento de la mano (hover) y se active con el gesto "Cerrar puño".
+ * responda al hover y se active con puño o con el modo de selección configurado.
  */
 export function useGestureTarget<T extends HTMLElement>({
   id,
   onSelect,
   disabled = false,
   priority = 1,
+  selectionMode,
 }: UseGestureTargetOptions) {
   const ref = useRef<T | null>(null);
   const { registerTarget, hoveredTargetId, fistProgress } = useLeap();
@@ -61,9 +64,10 @@ export function useGestureTarget<T extends HTMLElement>({
       onSelect: () => onSelectRef.current(),
       disabled,
       priority,
+      selectionMode,
       layer,
     });
-  }, [id, disabled, priority, layer, registerTarget]);
+  }, [id, disabled, priority, selectionMode, layer, registerTarget]);
 
   const isHovered = hoveredTargetId === id && !disabled;
   return { ref, isHovered, fistProgress: isHovered ? fistProgress : 0 };
@@ -260,6 +264,24 @@ export function useFingerZoom(
       if (isGestureLayerActive(layer)) onZoomRef.current(fingers);
     });
   }, [enabled, subscribeFingerZoom, isGestureLayerActive, layer]);
+}
+
+/** Cambia el idioma manteniendo quietos 1 o 2 dedos. */
+export function useLanguageFinger(
+  onLanguageFinger: LanguageFingerListener,
+  enabled = true,
+) {
+  const { subscribeLanguageFinger, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
+  const onLanguageRef = useRef(onLanguageFinger);
+  useEffect(() => { onLanguageRef.current = onLanguageFinger; }, [onLanguageFinger]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeLanguageFinger((fingers) => {
+      if (isGestureLayerActive(layer)) onLanguageRef.current(fingers);
+    });
+  }, [enabled, subscribeLanguageFinger, isGestureLayerActive, layer]);
 }
 
 /**
