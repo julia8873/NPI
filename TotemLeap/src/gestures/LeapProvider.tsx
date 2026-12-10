@@ -33,6 +33,7 @@ import type {
   HorizontalSwipeListener,
   LeapFrame,
   LeapTelemetry,
+  LanguageFingerListener,
   PinchListener,
   SwipeDirection,
   TwoHandSwipeListener,
@@ -101,6 +102,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const horizontalSwipeListenersRef = useRef<Set<HorizontalSwipeListener>>(new Set());
   const floorSelectListenersRef = useRef<Set<FloorSelectListener>>(new Set());
   const fingerZoomListenersRef = useRef<Set<FingerZoomListener>>(new Set());
+  const languageFingerListenersRef = useRef<Set<LanguageFingerListener>>(new Set());
   const cursorListenersRef = useRef<Set<CursorPositionListener>>(new Set());
   // Capas de gestos abiertas (modales); solo la más alta recibe gestos
   const openLayersRef = useRef<number[]>([]);
@@ -133,6 +135,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const horizontalSwipeDetectorRef = useRef(new HorizontalSwipeDetector());
   const floorFingerDetectorRef = useRef(new SteadyValueDetector<FloorSelectId>());
   const fingerZoomDetectorRef = useRef(new SteadyValueDetector<number>());
+  const languageFingerDetectorRef = useRef(new SteadyValueDetector<1 | 2>());
 
   // Muestra un destello visual breve cuando se reconoce un gesto discreto
   const flashGesture = useCallback(
@@ -268,6 +271,14 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     [flashGesture],
   );
 
+  const fireLanguageFinger = useCallback(
+    (fingers: 1 | 2) => {
+      flashGesture("swipe");
+      for (const listener of languageFingerListenersRef.current) listener(fingers);
+    },
+    [flashGesture],
+  );
+
   // ─── Conexión WebSocket con reconexión automática ─────────────────────────
   useEffect(() => {
     let ws: WebSocket | null = null;
@@ -314,6 +325,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           swipeDetectorRef.current.reset();
           zoomDetectorRef.current.reset();
           horizontalSwipeDetectorRef.current.reset();
+          languageFingerDetectorRef.current.reset();
           if (!simulatorEnabled) updateHoveredTarget(null);
           if (lastFistBucketRef.current !== 0) { lastFistBucketRef.current = 0; setFistProgress(0); }
           if (lastPinchBucketRef.current !== 0) { lastPinchBucketRef.current = 0; setPinchProgress(0); }
@@ -329,6 +341,37 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           (p) => p.handId === hand.id,
         );
         const palmUp = isPalmFacingUp(hand, handPointables);
+
+        // Cambio directo de idioma: 1 dedo = espanol, 2 dedos = ingles.
+        if (
+          count === 1 &&
+          hand.grabStrength <= 0.4 &&
+          Math.hypot(...hand.palmVelocity) <= 180 &&
+          !floorLockRef.current &&
+          !mapLockRef.current &&
+          !map3dLockRef.current
+        ) {
+          const has = (type: number) =>
+            handPointables.some((pointable) => pointable.type === type && pointable.extended);
+          const index = has(1);
+          const middle = has(2);
+          const ring = has(3);
+          const pinky = has(4);
+          const candidateLanguage =
+            index && !middle && !ring && !pinky
+              ? (1 as const)
+              : index && middle && !ring && !pinky
+                ? (2 as const)
+                : null;
+          const languageFingers = languageFingerDetectorRef.current.update(
+            candidateLanguage,
+            now,
+            500,
+          );
+          if (languageFingers) fireLanguageFinger(languageFingers);
+        } else {
+          languageFingerDetectorRef.current.reset();
+        }
 
         // Si estamos bloqueados dentro del selector de plantas o días del comedor:
         // - El puntero queda centrado en el selector.
@@ -960,6 +1003,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     firePinch,
     fireTwoHandSwipe,
     fireTwoHandZoom,
+    fireLanguageFinger,
     fireVerticalSwipe,
     fireWaveGoodbye,
     flashGesture,
@@ -1011,6 +1055,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           break;
         case "arrowup": fireVerticalSwipe("up"); break;
         case "arrowdown": fireVerticalSwipe("down"); break;
+        case "1": fireLanguageFinger(1); break;
+        case "2": fireLanguageFinger(2); break;
         case "+":
         case "=":
           if (!mapGesturesOnlyRef.current) fireTwoHandZoom("in");
@@ -1039,6 +1085,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   }, [
     fireFistSelection,
     fireHorizontalSwipe,
+    fireLanguageFinger,
     firePinch,
     fireTwoHandSwipe,
     fireTwoHandZoom,
@@ -1113,6 +1160,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     swipeDetectorRef.current.reset();
     floorFingerDetectorRef.current.reset();
     fingerZoomDetectorRef.current.reset();
+    languageFingerDetectorRef.current.reset();
     if (enabled) {
       lastFistBucketRef.current = 0;
       setFistProgress(0);
@@ -1137,6 +1185,11 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const subscribeFingerZoom = useCallback((listener: FingerZoomListener) => {
     fingerZoomListenersRef.current.add(listener);
     return () => { fingerZoomListenersRef.current.delete(listener); };
+  }, []);
+
+  const subscribeLanguageFinger = useCallback((listener: LanguageFingerListener) => {
+    languageFingerListenersRef.current.add(listener);
+    return () => { languageFingerListenersRef.current.delete(listener); };
   }, []);
 
   const subscribeCursor = useCallback((listener: CursorPositionListener) => {
@@ -1200,6 +1253,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       subscribeHorizontalSwipe,
       subscribeFloorSelect,
       subscribeFingerZoom,
+      subscribeLanguageFinger,
       subscribeCursor,
       triggerSimulatedFist,
       setSimulatedFistHold,
@@ -1235,6 +1289,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       subscribeHorizontalSwipe,
       subscribeFloorSelect,
       subscribeFingerZoom,
+      subscribeLanguageFinger,
       subscribeCursor,
       triggerSimulatedFist,
       setSimulatedFistHold,

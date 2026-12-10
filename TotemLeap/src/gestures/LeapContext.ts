@@ -6,6 +6,7 @@ import type {
   FloorSelectListener,
   GestureTargetEntry,
   HorizontalSwipeListener,
+  LanguageFingerListener,
   LeapTelemetry,
   PinchListener,
   SwipeDirection,
@@ -66,6 +67,7 @@ export interface LeapContextValue {
   subscribeHorizontalSwipe: (listener: HorizontalSwipeListener) => () => void;
   subscribeFloorSelect: (listener: FloorSelectListener) => () => void;
   subscribeFingerZoom: (listener: FingerZoomListener) => () => void;
+  subscribeLanguageFinger: (listener: LanguageFingerListener) => () => void;
   subscribeCursor: (listener: CursorPositionListener) => () => void;
 
   // Disparadores del simulador de gestos

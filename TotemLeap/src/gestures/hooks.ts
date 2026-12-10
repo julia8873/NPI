@@ -8,6 +8,7 @@ import type {
   FloorSelectId,
   FloorSelectListener,
   HorizontalSwipeListener,
+  LanguageFingerListener,
   PinchListener,
   SwipeDirection,
   TwoHandSwipeListener,
@@ -260,6 +261,24 @@ export function useFingerZoom(
       if (isGestureLayerActive(layer)) onZoomRef.current(fingers);
     });
   }, [enabled, subscribeFingerZoom, isGestureLayerActive, layer]);
+}
+
+/** Cambia el idioma manteniendo quietos 1 o 2 dedos. */
+export function useLanguageFinger(
+  onLanguageFinger: LanguageFingerListener,
+  enabled = true,
+) {
+  const { subscribeLanguageFinger, isGestureLayerActive } = useLeap();
+  const layer = useContext(GestureLayerContext);
+  const onLanguageRef = useRef(onLanguageFinger);
+  useEffect(() => { onLanguageRef.current = onLanguageFinger; }, [onLanguageFinger]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    return subscribeLanguageFinger((fingers) => {
+      if (isGestureLayerActive(layer)) onLanguageRef.current(fingers);
+    });
+  }, [enabled, subscribeLanguageFinger, isGestureLayerActive, layer]);
 }
 
 /**

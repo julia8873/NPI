@@ -5,7 +5,7 @@ import {
   useGestureTarget,
   useLeap,
   useTwoHandZoom,
-  useVerticalSwipe,
+  useLanguageFinger,
 } from "../gestures/hooks";
 import type { SectionId } from "../i18n/translations";
 import { GlobeGlyph, SectionIcon } from "./SectionIcons";
@@ -23,6 +23,7 @@ export function TotemHeader({
 }) {
   const {
     language,
+    setLanguage,
     toggleLanguage,
     fontScale,
     cycleFontScale,
@@ -43,18 +44,16 @@ export function TotemHeader({
     telemetry,
   } = useLeap();
 
-  // Cambiar idioma con swipe hacia abajo (activo donde el swipe vertical no navega filtros/plantas)
-  const canSwipeLanguage =
+  // Cambiar idioma mostrando 1 dedo (espanol) o 2 dedos (ingles).
+  const canChangeLanguageByFingers =
     sectionId !== "actividades" &&
     sectionId !== "faq" &&
     sectionId !== "mapa" &&
     sectionId !== "comedor";
 
-  useVerticalSwipe((direction) => {
-    if (direction === "down") {
-      toggleLanguage();
-    }
-  }, canSwipeLanguage);
+  useLanguageFinger((fingers) => {
+    setLanguage(fingers === 1 ? "es" : "en");
+  }, canChangeLanguageByFingers);
 
   // Aumentar/reducir tamaño de letra con el gesto de dos manos (solo cuando hay 2 manos en el sensor)
   useTwoHandZoom((direction) => {

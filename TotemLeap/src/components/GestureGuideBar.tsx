@@ -61,7 +61,7 @@ export function GestureGuideBar({
             }`}
           >
             <span className="gesture-icon-wrap">
-              <VerticalSwipeGlyph className="gesture-svg" />
+              <HandGlyph className="gesture-svg" />
             </span>
             <span>
               {language === "es"

@@ -120,5 +120,8 @@ export type FloorSelectListener = (floorId: FloorSelectId) => void;
 /** Callback disparado al fijar el nivel de zoom con 1–5 dedos en el mapa. */
 export type FingerZoomListener = (fingers: number) => void;
 
+/** Callback disparado al mantener 1 o 2 dedos quietos para cambiar el idioma. */
+export type LanguageFingerListener = (fingers: 1 | 2) => void;
+
 /** Callback que recibe la posición suavizada (px) del cursor en tiempo real (60+ FPS). */
 export type CursorPositionListener = (pos: { x: number; y: number }) => void;
