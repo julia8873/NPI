@@ -11,13 +11,13 @@ import {
   renovar,
   type Prestamo,
 } from "../../data/biblioteca";
-import type { Tui } from "../../data/tui";
 import { useTwoHandSwipe } from "../../gestures/hooks";
 import { TEXTOS_BIBLIOTECA } from "../../i18n/biblioteca";
-import { formatearDia } from "../../i18n/secretaria";
-import { BotonGesto } from "../BotonGesto";
+import { formatearDia } from "../../i18n/comun";
+import { CabeceraVolver } from "../comunes/CabeceraVolver";
 import { ConfirmarManteniendo } from "../comunes/ConfirmarManteniendo";
 import { useAhora } from "../comunes/useAhora";
+import type { Tui } from "../tui/ConfirmarConTui";
 import { abreviarTitular } from "../tui/lectorTui";
 import { SimboloEstado } from "./EstadoSala";
 import { PortadaLibro } from "./PortadaLibro";
@@ -50,13 +50,14 @@ export function MisPrestamos({ tui, onVolver }: MisPrestamosProps) {
 
   return (
     <section className="biblio-prestamos">
-      <div className="biblio-cabecera">
-        <BotonGesto id="biblio-prestamos-volver" className="biblio-boton" onSelect={onVolver}>
-          ‹ {textos.volver}
-        </BotonGesto>
-        <h2>{textos.prestamosDe(abreviarTitular(tui.titular))}</h2>
-        <p className="biblio-pista-volver">{textos.pistaVolver}</p>
-      </div>
+      <CabeceraVolver
+        id="biblio-prestamos-volver"
+        textoVolver={textos.volver}
+        pista={textos.pistaVolver}
+        onVolver={onVolver}
+        titulo={textos.prestamosDe(abreviarTitular(tui.titular))}
+        enLinea
+      />
 
       <ul className="biblio-prestamos-lista">
         {prestamos.map((prestamo) => (
@@ -88,7 +89,7 @@ function FilaPrestamo({ prestamo, hoy, recienRenovado, onRenovar }: FilaPrestamo
   const dias = diasParaDevolver(prestamo, hoy);
   const estado = dias <= DIAS_AVISO_VENCIMIENTO ? "pocoRato" : "libre";
 
-  const renderRenovar = () => {
+  const pintarRenovar = () => {
     if (recienRenovado) {
       return <p className="biblio-prestamo-aviso" role="status">✓ {textos.renovado(DIAS_POR_RENOVACION)}</p>;
     }
@@ -111,9 +112,9 @@ function FilaPrestamo({ prestamo, hoy, recienRenovado, onRenovar }: FilaPrestamo
           <SimboloEstado estado={estado} />
           {textos.devolverEn(dias)}
         </p>
-        <p className="biblio-ficha-datos">{formatearDia(prestamo.devolucion, language)}</p>
+        <p className="biblio-ficha-datos biblio-prestamo-fecha">{formatearDia(prestamo.devolucion, language)}</p>
       </div>
-      <div className="biblio-prestamo-renovar">{renderRenovar()}</div>
+      <div>{pintarRenovar()}</div>
     </li>
   );
 }

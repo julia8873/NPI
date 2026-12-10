@@ -113,8 +113,16 @@ function ModalTui({ resumen, onConfirmada, onCancelar }: Omit<ConfirmarConTuiPro
         <div className="tui-resumen">{resumen}</div>
 
         <div className="tui-escena" aria-hidden="true">
-          <span className="tui-tarjeta">🪪</span>
-          <span className="tui-lector">📶</span>
+          {/* Dibujos en SVG (sin emojis): tarjeta con chip y lector con ondas */}
+          <svg className="tui-tarjeta" viewBox="0 0 64 42">
+            <rect x="1.5" y="1.5" width="61" height="39" rx="6" fill="#fff" stroke="currentColor" strokeWidth="3" />
+            <rect x="9" y="12" width="13" height="10" rx="2" fill="currentColor" />
+            <path d="M30 14h24M30 21h18M9 31h45" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+          </svg>
+          <svg className="tui-lector" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeLinecap="round">
+            <rect x="12" y="20" width="24" height="26" rx="4" strokeWidth="3" />
+            <path d="M16 12a12 12 0 0 1 16 0M10 6a20 20 0 0 1 28 0" strokeWidth="3" />
+          </svg>
         </div>
         <p className="tui-mensaje" role="status">{mensaje}</p>
 
@@ -125,7 +133,7 @@ function ModalTui({ resumen, onConfirmada, onCancelar }: Omit<ConfirmarConTuiPro
               className="tui-boton"
               onSelect={() => leer(TUI_SIMULADA.numero)}
             >
-              🪪 {textos.simular}
+              {textos.simular}
             </BotonGesto>
           )}
           {puedeLeer && (
@@ -138,7 +146,7 @@ function ModalTui({ resumen, onConfirmada, onCancelar }: Omit<ConfirmarConTuiPro
             </BotonGesto>
           )}
         </div>
-        <PistaGesto icono="🙌" texto={textos.pistaCancelar} />
+        <PistaGesto texto={textos.pistaCancelar} />
       </div>
 
       <span className="tui-flecha-lector" aria-hidden="true">↘</span>

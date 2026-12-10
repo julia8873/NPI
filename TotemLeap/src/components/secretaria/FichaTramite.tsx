@@ -1,7 +1,8 @@
 import { useAccessibility } from "../../context/AccessibilityContext";
 import { estadoPlazo, type EstadoPlazo, type Tramite } from "../../data/secretaria";
 import type { Language } from "../../i18n/translations";
-import { formatearFechaCorta, TEXTOS_SECRETARIA, type TextosSecretaria } from "../../i18n/secretaria";
+import { formatearFechaCorta } from "../../i18n/comun";
+import { TEXTOS_SECRETARIA, type TextosSecretaria } from "../../i18n/secretaria";
 
 /** A partir de cuántos días el cierre se cuenta hacia atrás ("Cierra en N días") en vez de dar la fecha. */
 const DIAS_AVISO_CIERRE = 7;

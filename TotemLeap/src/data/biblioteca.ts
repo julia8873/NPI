@@ -1,6 +1,6 @@
 import { crearAlmacen } from "../components/comunes/crearAlmacen";
 import type { Texto } from "./actividades";
-import { diasEntre, esLaborable, fechaIso, hashTexto, desdeIso, sumarDias } from "./simulacion";
+import { desdeIso, diasEntre, esLaborable, fechaIso, hashTexto, sumarDias } from "./simulacion";
 import type { Tui } from "./tui";
 
 /**
@@ -67,7 +67,10 @@ export function buscarAula(id: string): AulaEstudio {
   return encontrada;
 }
 
-/** Horario de las salas en días laborables, en horas enteras (las reservas van por horas; la biblioteca abre de 8:30 a 20:30). */
+/**
+ * Horario de las salas en días laborables, en horas enteras (las reservas van por horas; la biblioteca abre
+ * de 8:30 a 20:30).
+ */
 export const HORARIO_AULAS = { apertura: 9, cierre: 20 };
 /** Tope de la reserva, en horas. */
 export const MAX_HORAS_RESERVA = 3;
@@ -80,7 +83,8 @@ export interface ReservaAula {
   /** Hora entera de inicio: la franja en curso o una posterior de hoy. */
   horaInicio: number;
   horas: number;
-  tui: Tui;
+  /** Número de la TUI (sin el titular: el tótem no guarda nombres). */
+  tui: string;
 }
 
 /** Reservas confirmadas en esta sesión del tótem: sus horas pasan a ocupadas. */
@@ -340,15 +344,14 @@ export function disponibilidadLibro(
   reservas: readonly ReservaLibro[] = [],
 ): DisponibilidadLibro {
   const vigentes = reservasVigentes(libro.isbn, hoy, reservas);
-  const guardados = vigentes.filter(({ tipo }) => tipo === "estante").length;
-  const ejemplares = libro.ejemplaresDisponibles - guardados;
+  // Quien espera un libro prestado se queda el primer ejemplar que vuelva, aunque sea uno guardado que caducó.
+  const enEspera = vigentes.find(({ tipo }) => tipo === "prestado");
+  const apartados = vigentes.filter(({ tipo }) => tipo === "estante").length + (enEspera ? 1 : 0);
+  const ejemplares = libro.ejemplaresDisponibles - apartados;
   if (ejemplares > 0) return { tipo: "disponible", ejemplares };
-  const devolucion = primerLaborableDesde(sumarDias(hoy, 2 + (hashTexto(libro.isbn) % 10)));
-  return {
-    tipo: "prestado",
-    devolucion: fechaIso(devolucion),
-    reservado: vigentes.some(({ tipo }) => tipo === "prestado"),
-  };
+  // La fecha de la reserva en espera manda: si no, la devolución simulada cambiaría de un día a otro.
+  const devolucion = enEspera?.fecha ?? fechaIso(primerLaborableDesde(sumarDias(hoy, 2 + (hashTexto(libro.isbn) % 10))));
+  return { tipo: "prestado", devolucion, reservado: enEspera !== undefined };
 }
 
 /**
@@ -381,11 +384,6 @@ export function urlPortada(libro: Libro): string {
   return `/portadas/${libro.isbn}.jpg`;
 }
 
-/** Búsqueda del libro en Granatensis (catálogo de la Biblioteca UGR), para el QR de la ficha. */
-export function urlCatalogo(libro: Libro): string {
-  return `https://granatensis.ugr.es/discovery/search?vid=34CBUA_UGR:VU1&query=any,contains,${libro.isbn}`;
-}
-
 // ---------- Préstamos ----------
 
 export const DIAS_POR_RENOVACION = 15;
@@ -411,6 +409,11 @@ function clavePrestamo(tui: string, isbn: string): string {
 /** Días que faltan para devolver (negativo si ya ha vencido). */
 export function diasParaDevolver(prestamo: Prestamo, hoy: Date): number {
   return diasEntre(hoy, desdeIso(prestamo.devolucion));
+}
+
+/** True si esa TUI ya tiene el libro en préstamo: entonces no se puede reservar. */
+export function tienePrestado(tui: Tui, isbn: string, hoy: Date): boolean {
+  return prestamosDe(tui, hoy).some((prestamo) => prestamo.isbn === isbn);
 }
 
 export function puedeRenovar(prestamo: Prestamo): boolean {

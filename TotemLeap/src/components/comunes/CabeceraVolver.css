@@ -1,0 +1,62 @@
+.comun-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.comun-cabecera > .comun-boton {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* El título se lleva el ancho que sobre; la acción opcional queda a la derecha */
+.comun-cabecera-textos {
+  flex: 1;
+  min-width: 0;
+}
+
+.comun-cabecera h2 {
+  margin: 0;
+  color: var(--accent-color);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* Título en una línea; la pista ocupa lo que quede */
+.comun-cabecera.is-en-linea .comun-cabecera-textos {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.comun-cabecera.is-en-linea h2 {
+  flex-shrink: 0;
+}
+
+.comun-pista-volver {
+  margin: 2px 0 0;
+  color: var(--accent-color);
+  font-size: calc(clamp(0.95rem, 1.6vh, 1.15rem) * var(--font-scale));
+  font-weight: 700;
+}
+
+/* Letra grande: la pista baja a su propia línea, a todo el ancho, en vez de partirse en una columna estrecha */
+:root:not([data-font-scale="normal"]) .comun-cabecera {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+:root:not([data-font-scale="normal"]) .comun-cabecera-textos {
+  display: contents;
+}
+
+:root:not([data-font-scale="normal"]) .comun-cabecera h2 {
+  flex: 1;
+  min-width: 0;
+}
+
+:root:not([data-font-scale="normal"]) .comun-pista-volver {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0;
+}

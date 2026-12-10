@@ -1,4 +1,3 @@
-import { desdeIso } from "../data/simulacion";
 import type { Language } from "./translations";
 
 /** Textos de la sección Secretaria. */
@@ -7,7 +6,7 @@ export interface TextosSecretaria {
   subtituloCita: string;
   pistaElegir: string;
   pistaSinTui: string;
-  mantenPrimerHueco: string;
+  primerHueco: string;
   semanaLlena: string;
   huecoYaNoLibre: string;
   ventanillaAbierta: string;
@@ -19,7 +18,7 @@ export interface TextosSecretaria {
   etiquetaHorario: string;
   etiquetaEsperando: string;
   cierraPuno: string;
-  paraElegirDia: string;
+  elegirDia: string;
   eligeDia: string;
   huecos: (libres: number) => string;
   eligeHora: (dia: string) => string;
@@ -45,6 +44,8 @@ export interface TextosSecretaria {
   noSabesCual: string;
   asistenteSubtitulo: string;
   qrTramiteAyuda: string;
+  /** Ayuda del QR de un trámite presencial, cuyo QR lleva a CIGES. */
+  qrTramiteCigesAyuda: string;
   respuestaSi: string;
   respuestaNo: string;
   pistaSi: string;
@@ -64,19 +65,19 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     subtituloCita: "Sin colas: elige día y hora",
     pistaElegir: "Cierra el puño para elegir día",
     pistaSinTui: "¿Sin TUI? Pellizca",
-    mantenPrimerHueco: "Mantén el puño: primer hueco libre",
-    semanaLlena: "No quedan huecos esta semana",
-    huecoYaNoLibre: "Esa hora ya no está libre: no se ha guardado la cita. Elige otra",
+    primerHueco: "Primer hueco libre",
+    semanaLlena: "No quedan huecos en los próximos días",
+    huecoYaNoLibre: "Esa hora ya no está libre. Elige otra",
     ventanillaAbierta: "Abierta",
     ventanillaCerrada: "Cerrada",
     horario: (apertura, cierre) => `${apertura}–${cierre}`,
     hoyNoAbre: "Hoy no abre",
-    esperando: (personas) => `~${personas}`,
+    esperando: (personas) => (personas === 0 ? "Nadie" : `~${personas}`),
     etiquetaVentanilla: "ventanilla",
     etiquetaHorario: "horario de hoy",
     etiquetaEsperando: "esperando",
     cierraPuno: "Cierra el puño",
-    paraElegirDia: "para elegir día",
+    elegirDia: "Elegir día",
     eligeDia: "Elige el día",
     huecos: (libres) => (libres === 1 ? "1 hueco" : `${libres} huecos`),
     eligeHora: (dia) => `Elige la hora · ${dia}`,
@@ -102,6 +103,7 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     noSabesCual: "¿No sabes cuál es?",
     asistenteSubtitulo: "Te ayudo con unas preguntas de sí o no",
     qrTramiteAyuda: "Escanéalo con el móvil para hacerlo en la sede electrónica",
+    qrTramiteCigesAyuda: "Es presencial: escanéalo con el móvil para pedir cita en CIGES",
     respuestaSi: "Sí",
     respuestaNo: "No",
     pistaSi: "Desliza a la derecha: sí",
@@ -118,19 +120,19 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     subtituloCita: "No queues: pick a day and time",
     pistaElegir: "Close your fist to pick a day",
     pistaSinTui: "No student card? Pinch",
-    mantenPrimerHueco: "Hold your fist: first free slot",
-    semanaLlena: "No free slots this week",
-    huecoYaNoLibre: "That time is no longer free: the appointment was not saved. Pick another one",
+    primerHueco: "First free slot",
+    semanaLlena: "No free slots in the coming days",
+    huecoYaNoLibre: "That time is no longer free. Pick another one",
     ventanillaAbierta: "Open",
     ventanillaCerrada: "Closed",
     horario: (apertura, cierre) => `${apertura}–${cierre}`,
     hoyNoAbre: "Closed today",
-    esperando: (personas) => `~${personas}`,
+    esperando: (personas) => (personas === 0 ? "No one" : `~${personas}`),
     etiquetaVentanilla: "desk",
     etiquetaHorario: "today's hours",
     etiquetaEsperando: "waiting",
     cierraPuno: "Close your fist",
-    paraElegirDia: "to pick a day",
+    elegirDia: "Pick a day",
     eligeDia: "Pick a day",
     huecos: (libres) => (libres === 1 ? "1 slot" : `${libres} slots`),
     eligeHora: (dia) => `Pick a time · ${dia}`,
@@ -142,7 +144,7 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     hecho: "Done",
     volver: "Back",
     pistaVolver: "Swipe your hand left to go back",
-    qrCigesTitulo: "Book on CIGES",
+    qrCigesTitulo: "Book via CIGES",
     qrCigesAyuda: "Scan it with your phone to book without your student card",
     tramitesTitulo: "Procedures",
     pistaDeslizar: "Swipe your hand to browse",
@@ -156,6 +158,7 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     noSabesCual: "Not sure which one?",
     asistenteSubtitulo: "A few yes/no questions will tell you",
     qrTramiteAyuda: "Scan it with your phone to do it online",
+    qrTramiteCigesAyuda: "It is done in person: scan it with your phone to book via CIGES",
     respuestaSi: "Yes",
     respuestaNo: "No",
     pistaSi: "Swipe right: yes",
@@ -168,26 +171,3 @@ export const TEXTOS_SECRETARIA: Record<Language, TextosSecretaria> = {
     barraPinza: "Pinch: QR",
   },
 };
-
-/** "lunes, 7 dic" / "Monday, 7 Dec" a partir de "AAAA-MM-DD". */
-export function formatearDia(fechaIso: string, language: Language): string {
-  return new Intl.DateTimeFormat(language === "es" ? "es-ES" : "en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-  }).format(desdeIso(fechaIso));
-}
-
-/** Día de la semana abreviado y número ("Lun", "7") a partir de "AAAA-MM-DD", para las filas del selector. */
-export function partesDia(fechaIso: string, language: Language): { semana: string; numero: string } {
-  const fecha = desdeIso(fechaIso);
-  const semana = new Intl.DateTimeFormat(language === "es" ? "es-ES" : "en-GB", { weekday: "short" }).format(fecha);
-  return { semana: semana.replace(".", ""), numero: String(fecha.getDate()) };
-}
-
-/** "22 dic" / "22 Dec" a partir de "AAAA-MM-DD", para fechas que deben caber en una etiqueta. */
-export function formatearFechaCorta(fechaIso: string, language: Language): string {
-  return new Intl.DateTimeFormat(language === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "short" })
-    .format(desdeIso(fechaIso))
-    .replace(".", "");
-}

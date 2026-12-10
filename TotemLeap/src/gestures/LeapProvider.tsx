@@ -21,6 +21,7 @@ import {
   mapLeapToScreen,
   type ScreenPoint,
 } from "./detectors";
+import { atraerCursorAZonas } from "./imanCursor";
 import { LeapContext, type LeapContextValue } from "./LeapContext";
 import type {
   CursorPositionListener,
@@ -788,13 +789,15 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         }
 
         smoothedPosRef.current = nextPos;
+        // Zonas imán (p. ej. trámites): el suavizado sigue a la mano real; solo se pinta y se apunta dentro de la zona
+        const posCursor = indexHorizontal ? nextPos : atraerCursorAZonas(nextPos);
         if (cursorRef.current) {
-          cursorRef.current.style.transform = `translate3d(${nextPos.x}px, ${nextPos.y}px, 0)`;
+          cursorRef.current.style.transform = `translate3d(${posCursor.x}px, ${posCursor.y}px, 0)`;
         }
-        for (const listener of cursorListenersRef.current) listener(nextPos);
+        for (const listener of cursorListenersRef.current) listener(posCursor);
 
         // 2. Comprueba colisión (hover) con los elementos interactivos registrados
-        const hitId = indexHorizontal ? null : hitTestTargets(nextPos.x, nextPos.y);
+        const hitId = indexHorizontal ? null : hitTestTargets(posCursor.x, posCursor.y);
         updateHoveredTarget(hitId);
 
         // Si hay 2 o más manos, solo evaluamos gestos bimanuales para evitar falsos positivos

@@ -99,7 +99,7 @@ export const TRAMITES: Tramite[] = [
   },
   {
     id: "titulo-grado",
-    nombre: { es: "Título de grado y SET", en: "Degree certificate and DS" },
+    nombre: { es: "Título de grado y SET", en: "Degree certificate and Diploma Supplement" },
     descripcion: {
       es: "Pide tu título oficial y el Suplemento Europeo al Título.",
       en: "Request your official degree and the Diploma Supplement.",
@@ -147,8 +147,8 @@ export const TRAMITES: Tramite[] = [
     id: "convocatoria-especial",
     nombre: { es: "Convocatoria especial", en: "Special exam session" },
     descripcion: {
-      es: "Examen extra en diciembre si te quedan pocos créditos para terminar.",
-      en: "Extra exam in December if you have few credits left to finish.",
+      es: "Examen extra en diciembre si te quedan pocas asignaturas para terminar.",
+      en: "Extra exam in December if you have few subjects left to finish.",
     },
     documentos: [DNI],
     plazo: { inicio: "2026-11-16", fin: "2026-12-04" },
@@ -166,13 +166,7 @@ export const TRAMITES: Tramite[] = [
   },
 ];
 
-export function buscarTramite(id: IdTramite): Tramite {
-  const tramite = TRAMITES.find((t) => t.id === id);
-  if (!tramite) throw new Error(`Trámite desconocido: ${id}`);
-  return tramite;
-}
-
-/** Situación del plazo de un trámite en una fecha (para la etiqueta "⏳ Cierra en N días"). */
+/** Situación del plazo de un trámite en una fecha (para la etiqueta "Cierra en N días" de la ficha). */
 export type EstadoPlazo =
   | { tipo: "abierto"; diasParaCierre: number; fin: string }
   | { tipo: "proximo"; diasParaApertura: number; inicio: string }
@@ -328,7 +322,7 @@ export const ASISTENTE_TRAMITES: PreguntaAsistente = {
     texto: { es: "¿Quieres anularla o dejar asignaturas?", en: "Do you want to cancel it or drop subjects?" },
     si: "anulacion-matricula",
     no: {
-      texto: { es: "¿Ya estás matriculado este curso?", en: "Are you already enrolled this year?" },
+      texto: { es: "¿Ya tienes matrícula este curso?", en: "Are you already enrolled this year?" },
       si: {
         texto: { es: "¿Quieres cambiar de grupo?", en: "Do you want to change group?" },
         si: "cambio-grupo",

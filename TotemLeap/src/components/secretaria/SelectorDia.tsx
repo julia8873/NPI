@@ -1,6 +1,7 @@
 import { useAccessibility } from "../../context/AccessibilityContext";
 import type { DiaCita } from "../../data/secretaria";
-import { partesDia, TEXTOS_SECRETARIA } from "../../i18n/secretaria";
+import { partesDia } from "../../i18n/comun";
+import { TEXTOS_SECRETARIA } from "../../i18n/secretaria";
 import { BotonGesto } from "../BotonGesto";
 import { PistaGesto } from "../comunes/PistaGesto";
 

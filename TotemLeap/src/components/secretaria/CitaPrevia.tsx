@@ -10,8 +10,9 @@ import {
   type CitaReservada,
 } from "../../data/secretaria";
 import { useGestureTarget, useHorizontalSwipe, usePinch } from "../../gestures/hooks";
-import { formatearDia, TEXTOS_SECRETARIA } from "../../i18n/secretaria";
-import { BotonGesto } from "../BotonGesto";
+import { formatearDia } from "../../i18n/comun";
+import { TEXTOS_SECRETARIA } from "../../i18n/secretaria";
+import { CabeceraVolver } from "../comunes/CabeceraVolver";
 import { PanelQr } from "../comunes/PanelQr";
 import { useAhora } from "../comunes/useAhora";
 import { usePilaVistas } from "../comunes/usePilaVistas";
@@ -20,6 +21,7 @@ import { JustificanteCita } from "./JustificanteCita";
 import { SelectorDia } from "./SelectorDia";
 import { SelectorHora } from "./SelectorHora";
 import { TarjetaCita } from "./TarjetaCita";
+import { sinAccion } from "../comunes/sinAccion";
 import "./CitaPrevia.css";
 
 type VistaCita = { tipo: "inicio" } | { tipo: "dia" } | { tipo: "hora"; fecha: string };
@@ -28,18 +30,20 @@ type Hueco = Omit<CitaReservada, "tui">;
 const VISTA_INICIAL: VistaCita = { tipo: "inicio" };
 /** Todo lo que empiece así cuenta como "pinza en la mitad de la cita". */
 const PREFIJO_CITA = "secre-cita";
-const sinAccion = () => {};
+/** Prefijo de la mitad de trámites: su pinza abre el otro QR y este se cierra. */
+const PREFIJO_TRAMITE = "secre-tramite";
 
-/**
- * Mitad superior de Secretaría: tarjeta → día → hora → TUI → justificante.
- * En los selectores de día y hora, el swipe hacia atrás (izquierda, como "anterior" en el carrusel) vuelve un paso.
- * "Dos manos ←" o "Volver" retroceden un paso; la pinza en cualquier punto de la mitad abre/cierra el QR de CIGES.
- */
 interface CitaPreviaProps {
   /** Avisa de cuándo se está eligiendo día u hora (la sección oculta trámites y apaga su swipe). */
   onEligiendo: (eligiendo: boolean) => void;
 }
 
+/**
+ * Mitad superior de Secretaría: tarjeta → día → hora → TUI → justificante.
+ * En los selectores de día y hora, el swipe hacia atrás (izquierda, como "anterior" en el carrusel) vuelve un paso.
+ * "Dos manos ←" o "Volver" retroceden un paso; la pinza en cualquier punto de la mitad (o el puño sobre
+ * "¿Sin TUI?") abre/cierra el QR de CIGES.
+ */
 export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_SECRETARIA[language];
@@ -51,12 +55,14 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
   const dias = useMemo(() => franjasDeLaSemana(ahora, reservadas), [ahora, reservadas]);
   const [huecoPendiente, setHuecoPendiente] = useState<Hueco | null>(null);
   const [citaConfirmada, setCitaConfirmada] = useState<CitaReservada | null>(null);
-  const [citaRechazada, setCitaRechazada] = useState(false);
+  // Vista en la que se rechazó el último hueco pedido: el aviso solo se ve en ella.
+  const [rechazadaEn, setRechazadaEn] = useState<VistaCita | null>(null);
 
   // El panel entero es objetivo de prioridad baja para que la pinza sepa que el cursor está en esta mitad.
   const { ref } = useGestureTarget<HTMLElement>({ id: `${PREFIJO_CITA}-panel`, onSelect: sinAccion, priority: 0 });
   usePinch((idObjetivo) => {
     if (idObjetivo?.startsWith(PREFIJO_CITA)) setQrAbierto((abierto) => !abierto);
+    else if (idObjetivo?.startsWith(PREFIJO_TRAMITE)) setQrAbierto(false); // nunca dos QR a la vez
   });
 
   const confirmarCita = (tui: Tui) => {
@@ -65,7 +71,7 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
     setHuecoPendiente(null);
     // Si el hueco ya no está libre (pasó la hora mientras se pasaba la TUI), se avisa y se vuelve a elegir.
     if (!reservarCita(cita, new Date())) {
-      setCitaRechazada(true);
+      setRechazadaEn(vista);
       return;
     }
     reiniciar();
@@ -73,7 +79,8 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
   };
 
   const pedirHueco = (hueco: Hueco | null) => {
-    setCitaRechazada(false);
+    // Sin hueco (el último acaba de pasar) se avisa en vez de no hacer nada.
+    setRechazadaEn(hueco ? null : vista);
     setHuecoPendiente(hueco);
   };
 
@@ -82,6 +89,11 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
   useEffect(() => onEligiendo(eligiendo), [eligiendo, onEligiendo]);
 
   const diaAbierto = vista.tipo === "hora" ? dias.find((d) => d.fecha === vista.fecha) : undefined;
+  // Al cambiar la fecha (pasada la medianoche) el día abierto sale de la semana: se vuelve a elegir día.
+  const diaDesaparecido = vista.tipo === "hora" && !diaAbierto;
+  useEffect(() => {
+    if (diaDesaparecido) volver();
+  }, [diaDesaparecido, volver]);
 
   return (
     <section ref={ref} className="secre-cita">
@@ -91,21 +103,23 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
         <TarjetaCita
           ventanilla={estadoVentanilla(ahora)}
           hayHuecos={primerHuecoLibre(dias) !== null}
-          onElegirDia={() => abrir({ tipo: "dia" })}
+          onElegirDia={() => {
+            setRechazadaEn(null);
+            abrir({ tipo: "dia" });
+          }}
+          onSinTui={() => setQrAbierto(true)}
           // Con la hora de este momento (`ahora` puede ir hasta un minuto atrasado).
           onPrimerHueco={() => pedirHueco(primerHuecoLibre(franjasDeLaSemana(new Date(), reservadas)))}
         />
       ) : (
         <>
-          <div className="secre-cita-cabecera">
-            <BotonGesto id={`${PREFIJO_CITA}-volver`} className="secre-boton secre-volver" onSelect={volver}>
-              ‹ {textos.volver}
-            </BotonGesto>
-            <div>
-              <h2>{vista.tipo === "dia" ? textos.eligeDia : textos.eligeHora(formatearDia(vista.fecha, language))}</h2>
-              <p className="secre-pista-volver">{textos.pistaVolver}</p>
-            </div>
-          </div>
+          <CabeceraVolver
+            id={`${PREFIJO_CITA}-volver`}
+            textoVolver={textos.volver}
+            pista={textos.pistaVolver}
+            onVolver={volver}
+            titulo={vista.tipo === "dia" ? textos.eligeDia : textos.eligeHora(formatearDia(vista.fecha, language))}
+          />
           {vista.tipo === "dia" ? (
             <SelectorDia dias={dias} onElegir={(fecha) => abrir({ tipo: "hora", fecha })} />
           ) : (
@@ -119,7 +133,7 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
         </>
       )}
 
-      {citaRechazada && !citaConfirmada && <p className="secre-aviso">{textos.huecoYaNoLibre}</p>}
+      {rechazadaEn === vista && !citaConfirmada && <p className="comun-aviso">{textos.huecoYaNoLibre}</p>}
 
       <PanelQr
         id={`${PREFIJO_CITA}-qr`}
@@ -127,6 +141,7 @@ export function CitaPrevia({ onEligiendo }: CitaPreviaProps) {
         semilla={URL_CIGES}
         titulo={textos.qrCigesTitulo}
         ayuda={textos.qrCigesAyuda}
+        onCerrar={() => setQrAbierto(false)}
       />
 
       <ConfirmarConTui

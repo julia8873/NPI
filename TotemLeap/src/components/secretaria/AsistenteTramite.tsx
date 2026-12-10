@@ -56,14 +56,14 @@ export function AsistenteTramite({ activo, onResultado, onSalir }: AsistenteTram
         {!enInicio && (
           <BotonGesto
             id="secre-tramite-asistente-deshacer"
-            className="secre-boton"
+            className="comun-boton"
             disabled={saliendo !== null}
             onSelect={volver}
           >
             {textos.deshacer}
           </BotonGesto>
         )}
-        <BotonGesto id="secre-tramite-asistente-salir" className="secre-boton" onSelect={onSalir}>
+        <BotonGesto id="secre-tramite-asistente-salir" className="comun-boton" onSelect={onSalir}>
           {textos.salirAsistente}
         </BotonGesto>
       </div>

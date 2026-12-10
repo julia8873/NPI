@@ -18,6 +18,7 @@ export function desdeIso(iso: string): Date {
   return new Date(anio, mes - 1, dia);
 }
 
+/** La misma fecha a las 0:00. */
 export function inicioDelDia(fecha: Date): Date {
   return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
 }
@@ -32,9 +33,13 @@ export function diasEntre(desde: Date, hasta: Date): number {
   return Math.round((inicioDelDia(hasta).getTime() - inicioDelDia(desde).getTime()) / MS_POR_DIA);
 }
 
+/** Festivos nacionales y de Andalucía del curso 2026-27 (Secretaría y salas cierran). */
+const FESTIVOS = new Set(["2026-12-08", "2026-12-25", "2027-01-01", "2027-01-06", "2027-03-01", "2027-03-25", "2027-03-26"]);
+
+/** De lunes a viernes y no festivo. */
 export function esLaborable(fecha: Date): boolean {
   const dia = fecha.getDay();
-  return dia !== 0 && dia !== 6;
+  return dia !== 0 && dia !== 6 && !FESTIVOS.has(fechaIso(fecha));
 }
 
 /** Número pseudoaleatorio estable a partir de un texto: misma entrada, mismo resultado. */

@@ -5,7 +5,7 @@ import { TEXTOS_BIBLIOTECA } from "../../i18n/biblioteca";
 /** Símbolo de texto (no emoji) por estado: así el estado no depende solo del color. */
 const SIMBOLO_ESTADO: Record<EstadoEnPlano, string> = {
   libre: "✓",
-  pocoRato: "◔",
+  pocoRato: "!",
   ocupada: "✕",
   tuya: "★",
   cerrada: "–",

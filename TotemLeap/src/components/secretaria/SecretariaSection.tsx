@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ReinicioPorInactividad } from "../comunes/ReinicioPorInactividad";
 import { CarruselTramites } from "./CarruselTramites";
 import { CitaPrevia } from "./CitaPrevia";
+import "../comunes/Boton.css";
 import "./SecretariaSection.css";
 
 /**

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAccessibility } from "../../context/AccessibilityContext";
 import { useLeap } from "../../gestures/hooks";
 import {
+  HORARIO_AULAS,
   horasLibresDesde,
   MAX_HORAS_RESERVA,
   type AulaEstudio,
@@ -12,6 +13,7 @@ import {
 } from "../../data/biblioteca";
 import { formatearHora, TEXTOS_BIBLIOTECA, type TextosBiblioteca } from "../../i18n/biblioteca";
 import { BotonGesto } from "../BotonGesto";
+import { CabeceraVolver } from "../comunes/CabeceraVolver";
 import { ConfirmarManteniendo } from "../comunes/ConfirmarManteniendo";
 import { PistaGesto } from "../comunes/PistaGesto";
 import { useContarDedos } from "../comunes/useContarDedos";
@@ -25,8 +27,6 @@ interface FichaAulaProps {
   franjas: FranjaAula[];
   /** Reservas propias de hoy en esta sala que no han acabado (la primera puede estar en curso). */
   reservasPropias: ReservaAula[];
-  /** True si una de `reservasPropias` ya ha empezado: la sala es tuya ahora. */
-  tuyaAhora: boolean;
   /** Por qué falló la última reserva de esta sala, o null. */
   aviso: string | null;
   /** La TUI se está pidiendo encima de la ficha: no se cuentan dedos. */
@@ -40,8 +40,7 @@ interface FichaAulaProps {
 const ID_RESERVAR = "biblio-aula-reservar";
 const ID_MENOS = "biblio-aula-menos";
 const ID_MAS = "biblio-aula-mas";
-/** Sobre estos botones se apunta con el índice: no cuenta como "1 hora". */
-const IDS_SIN_CONTAR_DEDOS: readonly (string | null)[] = [ID_RESERVAR, ID_MENOS, ID_MAS];
+const idHora = (hora: number) => `biblio-aula-hora-${hora}`;
 
 function textoReserva({ horaInicio, horas }: ReservaAula, textos: TextosBiblioteca): string {
   return textos.tuya(formatearHora(horaInicio), formatearHora(horaInicio + horas));
@@ -50,7 +49,8 @@ function textoReserva({ horaInicio, horas }: ReservaAula, textos: TextosBibliote
 function hastaCuando(ocupacion: OcupacionAula, textos: TextosBiblioteca): string {
   switch (ocupacion.tipo) {
     case "cerrada":
-      return textos.cerradaAhora;
+      // Dice también cuándo abre, no solo que está cerrada.
+      return textos.salasCerradas(formatearHora(HORARIO_AULAS.apertura), formatearHora(HORARIO_AULAS.cierre));
     case "libre":
       return textos.libreHasta(formatearHora(ocupacion.hasta));
     case "ocupada":
@@ -69,7 +69,6 @@ export function FichaAula({
   estado,
   franjas,
   reservasPropias,
-  tuyaAhora,
   aviso,
   pausarDedos,
   onElegirHora,
@@ -89,8 +88,10 @@ export function FichaAula({
   const maximo = Math.min(horasLibres, MAX_HORAS_RESERVA);
   const horas = Math.min(horasElegidas, Math.max(maximo, 1));
 
-  // Sobre las horas sí se cuenta: lo normal es enseñar los dedos ahí mismo, justo después de elegir una.
-  const contandoDedos = horaInicio !== null && !pausarDedos && !IDS_SIN_CONTAR_DEDOS.includes(hoveredTargetId);
+  // Solo se cuenta sin botón debajo o sobre la hora recién elegida (lo normal es enseñar los dedos ahí mismo):
+  // sobre cualquier otro botón se está apuntando, a menudo con el índice, y no debe contar como "1 hora".
+  const contandoDedos =
+    horaInicio !== null && !pausarDedos && (hoveredTargetId === null || hoveredTargetId === idHora(horaInicio));
   useContarDedos(MAX_HORAS_RESERVA, (dedos) => setHorasElegidas(Math.min(dedos, maximo)), contandoDedos);
   const [primeraPropia] = reservasPropias;
   /** Horas de hoy reservadas por quien usa el tótem: se marcan en las franjas en vez de listarlas. */
@@ -99,20 +100,23 @@ export function FichaAula({
 
   return (
     <div className="biblio-ficha">
-      <div className="biblio-cabecera">
-        <BotonGesto id="biblio-aula-volver" className="biblio-boton" onSelect={onVolver}>
-          ‹ {textos.volver}
-        </BotonGesto>
-        <div>
-          <h2>{aula.nombre[language]}</h2>
-          <p className="biblio-pista-volver">{textos.pistaVolver}</p>
-        </div>
-      </div>
+      <CabeceraVolver
+        id="biblio-aula-volver"
+        textoVolver={textos.volver}
+        pista={textos.pistaVolver}
+        onVolver={onVolver}
+        titulo={aula.nombre[language]}
+        accion={
+          <BotonGesto id="biblio-aula-llevame" className="comun-boton biblio-llevame" onSelect={onLlevame}>
+            {textos.llevame}
+          </BotonGesto>
+        }
+      />
 
       <div className="biblio-ficha-resumen">
         <EstadoSala estado={estado} />
         <p className="biblio-ficha-hasta">
-          {tuyaAhora && primeraPropia ? textoReserva(primeraPropia, textos) : hastaCuando(ocupacion, textos)}
+          {primeraPropia ? textoReserva(primeraPropia, textos) : hastaCuando(ocupacion, textos)}
         </p>
         <p className="biblio-ficha-datos">
           {textos.planta(aula.planta)} · {textos.plazas(aula.plazas)} ·{" "}
@@ -127,7 +131,7 @@ export function FichaAula({
             {franjas.map((franja, indice) => (
               <BotonGesto
                 key={franja.hora}
-                id={`biblio-aula-hora-${franja.hora}`}
+                id={idHora(franja.hora)}
                 className={`biblio-hora${esHoraPropia(franja.hora) ? " is-tuya" : ""}`}
                 ariaLabel={esHoraPropia(franja.hora) ? `${formatearHora(franja.hora)}: ${textos.estados.tuya}` : undefined}
                 disabled={!franja.libre}
@@ -148,14 +152,19 @@ export function FichaAula({
           </div>
 
           {horaInicio === null ? (
-            <PistaGesto texto={textos.pistaHora} destacada />
+            franjas.some((franja) => franja.libre) ? (
+              // Sin destacar si ya hay una reserva propia: lo importante entonces es verla, no pedir otra.
+              <PistaGesto texto={textos.pistaHora} destacada={reservasPropias.length === 0} />
+            ) : (
+              <PistaGesto texto={textos.sinHorasLibres} />
+            )
           ) : (
             <>
               <h3>{textos.cuantasHoras}</h3>
               <div className="biblio-duracion">
                 <BotonGesto
                   id={ID_MENOS}
-                  className="biblio-boton biblio-paso"
+                  className="comun-boton biblio-paso"
                   ariaLabel={textos.unaHoraMenos}
                   disabled={horas <= 1}
                   onSelect={() => setHorasElegidas(horas - 1)}
@@ -171,7 +180,7 @@ export function FichaAula({
                 </ol>
                 <BotonGesto
                   id={ID_MAS}
-                  className="biblio-boton biblio-paso"
+                  className="comun-boton biblio-paso"
                   ariaLabel={textos.unaHoraMas}
                   disabled={horas >= maximo}
                   onSelect={() => setHorasElegidas(horas + 1)}
@@ -185,20 +194,17 @@ export function FichaAula({
         </div>
       )}
 
-      {aviso && <p className="biblio-aviso">{aviso}</p>}
+      {aviso && <p className="comun-aviso">{aviso}</p>}
 
-      <div className="biblio-ficha-acciones">
-        {horaInicio !== null && (
+      {horaInicio !== null && (
+        <div className="biblio-ficha-acciones">
           <ConfirmarManteniendo
             id={ID_RESERVAR}
             texto={textos.reservar(formatearHora(horaInicio), formatearHora(horaInicio + horas))}
             onConfirmar={() => onReservar(horaInicio, horas)}
           />
-        )}
-        <BotonGesto id="biblio-aula-llevame" className="biblio-boton" onSelect={onLlevame}>
-          {textos.llevame}
-        </BotonGesto>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

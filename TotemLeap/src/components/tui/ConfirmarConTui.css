@@ -51,8 +51,16 @@
 .tui-lector {
   position: absolute;
   top: 50%;
-  font-size: 4em;
-  line-height: 1;
+  height: 4em;
+  color: var(--accent-color);
+}
+
+.tui-tarjeta {
+  width: 6em;
+}
+
+.tui-lector {
+  width: 4em;
 }
 
 .tui-lector {
@@ -104,14 +112,17 @@
   gap: 1em;
 }
 
+/* Grandes y casi cuadrados: con el Leap se aciertan mejor que una píldora baja */
 .tui-boton {
-  min-width: 9em;
-  padding: 0.8em 1.6em;
-  border-radius: 999px;
+  min-width: 10em;
+  min-height: 6em;
+  padding: 1em 1.6em;
+  border-radius: 28px;
   border: 2px solid var(--border-color);
   background: #fff;
   color: var(--accent-color);
   font: inherit;
+  font-size: calc(1.15rem * var(--font-scale));
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease;

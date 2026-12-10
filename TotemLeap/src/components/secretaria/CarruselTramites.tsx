@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useAccessibility } from "../../context/AccessibilityContext";
-import { tramitesOrdenados, type IdTramite, type Tramite } from "../../data/secretaria";
+import { tramitesOrdenados, URL_CIGES, type IdTramite, type Tramite } from "../../data/secretaria";
 import { useGestureTarget, usePinch } from "../../gestures/hooks";
 import { TEXTOS_SECRETARIA } from "../../i18n/secretaria";
 import { BotonGesto } from "../BotonGesto";
@@ -10,14 +10,16 @@ import { useAhora } from "../comunes/useAhora";
 import { useNavegacionCiclica } from "../comunes/useNavegacionCiclica";
 import { AsistenteTramite } from "./AsistenteTramite";
 import { FichaTramite } from "./FichaTramite";
+import { sinAccion } from "../comunes/sinAccion";
 import "./CarruselTramites.css";
 
-/** Todo lo que empiece así cuenta como "pinza en la mitad de trámites" (la de la cita usa `secre-cita`). */
+/** Todo lo que empiece así cuenta como "pinza en la mitad de trámites". */
 const PREFIJO_TRAMITE = "secre-tramite";
+/** Prefijo de la mitad de la cita: su pinza abre el otro QR y este se cierra. */
+const PREFIJO_CITA = "secre-cita";
 /** Última ficha del carrusel: entrada al asistente "¿Qué trámite necesito?". */
 const FICHA_ASISTENTE = "asistente";
 type FichaCarrusel = Tramite | typeof FICHA_ASISTENTE;
-const sinAccion = () => {};
 
 interface CarruselTramitesProps {
   /** False mientras la sección lo oculta: no escucha el swipe. */
@@ -26,6 +28,7 @@ interface CarruselTramitesProps {
 
 /**
  * Mitad inferior de Secretaría: trámites de uno en uno (plazo abierto primero), con swipe horizontal o flechas.
+ * Es imán del cursor (`data-iman-cursor`, ver `gestures/imanCursor.ts`): al deslizar, el cursor no se escapa.
  * La pinza en cualquier punto de la mitad abre/cierra el QR del trámite que se ve. El botón de la cabecera (y la
  * última ficha) abre el asistente "¿Qué trámite necesito?", que al terminar salta a la ficha del trámite recomendado.
  */
@@ -57,6 +60,8 @@ export function CarruselTramites({ activo }: CarruselTramitesProps) {
   usePinch((idObjetivo) => {
     if (idObjetivo?.startsWith(PREFIJO_TRAMITE) && tramiteActual && !asistenteAbierto) {
       setQrDe(qrVisible ? null : tramiteActual.id);
+    } else if (idObjetivo?.startsWith(PREFIJO_CITA)) {
+      setQrDe(null); // se abre el de la cita: nunca dos QR a la vez
     }
   });
 
@@ -75,7 +80,7 @@ export function CarruselTramites({ activo }: CarruselTramitesProps) {
     );
 
   return (
-    <section ref={ref} className="secre-tramites">
+    <section ref={ref} className="secre-tramites" data-iman-cursor>
       {asistenteAbierto ? (
         <AsistenteTramite activo={activo} onResultado={mostrarRecomendado} onSalir={() => setAsistenteAbierto(false)} />
       ) : (
@@ -85,7 +90,7 @@ export function CarruselTramites({ activo }: CarruselTramitesProps) {
           accion={
             <BotonGesto
               id={`${PREFIJO_TRAMITE}-abrir-asistente`}
-              className="secre-boton secre-boton-asistente"
+              className="comun-boton secre-boton-asistente"
               onSelect={abrirAsistente}
             >
               {textos.noSabesCual}
@@ -95,7 +100,7 @@ export function CarruselTramites({ activo }: CarruselTramitesProps) {
           navegacion={navegacion}
           clave={(ficha) => (ficha === FICHA_ASISTENTE ? FICHA_ASISTENTE : ficha.id)}
           pintar={pintarFicha}
-          pistas={[textos.pistaDeslizar, textos.pistaQrTramite]}
+          pistas={[textos.pistaDeslizar, tramiteActual ? textos.pistaQrTramite : ""]}
           activo={activo && !qrVisible}
         />
       )}
@@ -106,7 +111,8 @@ export function CarruselTramites({ activo }: CarruselTramitesProps) {
           abierto={qrVisible}
           semilla={tramiteActual.qr}
           titulo={tramiteActual.nombre[language]}
-          ayuda={textos.qrTramiteAyuda}
+          ayuda={tramiteActual.qr === URL_CIGES ? textos.qrTramiteCigesAyuda : textos.qrTramiteAyuda}
+          onCerrar={() => setQrDe(null)}
         />
       )}
     </section>

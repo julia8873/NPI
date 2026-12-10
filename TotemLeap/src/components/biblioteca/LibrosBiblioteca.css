@@ -6,8 +6,8 @@
   gap: 0.4rem;
 }
 
-/* En el tótem (vertical) hay alto de sobra: dos filas de pestañas grandes */
-@media (min-height: 1800px) {
+/* En vertical (tótem) hay alto de sobra: dos filas de pestañas grandes y estante más alto */
+@media (orientation: portrait) {
   /* Mismo alto con el estante que con la ficha, para que las salas no se muevan */
   .biblio-libros {
     min-height: 29vh;
@@ -15,6 +15,22 @@
 
   .biblio-pestanas {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .biblio-pestana {
+    min-height: clamp(2.75rem, 4.5vh, 5.5rem);
+    font-size: calc(clamp(1rem, 1.8vh, 1.35rem) * var(--font-scale));
+  }
+
+  .biblio-estante {
+    flex-basis: clamp(9rem, 15vh, 20rem);
+  }
+
+  .biblio-libros-pie > .comun-boton {
+    min-height: clamp(3rem, 5vh, 5rem);
+    padding: 0 1.75rem;
+    font-size: calc(clamp(1rem, 1.8vh, 1.3rem) * var(--font-scale));
   }
 }
 
@@ -146,7 +162,7 @@
   gap: 1rem;
 }
 
-.biblio-libros-pie > .biblio-boton {
+.biblio-libros-pie > .comun-boton {
   flex-shrink: 0;
 }
 
@@ -190,9 +206,20 @@
 
 /* ---------- Ficha de libro ---------- */
 
+/* Con una ficha de libro abierta, las salas se ocultan y la ficha ocupa toda la sección (como la de una sala) */
+.biblio:has(.biblio-ficha-libro) .biblio-aulas {
+  display: none;
+}
+
+.biblio > .biblio-libros:has(.biblio-ficha-libro) {
+  flex-grow: 1;
+}
+
 .biblio-ficha-libro {
   flex: 1;
   display: flex;
+  /* Si no caben portada y datos en fila (pantalla estrecha), los datos bajan en vez de salirse */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: clamp(1.5rem, 4vw, 3.5rem);
@@ -204,6 +231,8 @@
 }
 
 .biblio-ficha-libro-datos {
+  flex: 1 1 16rem;
+  max-width: 26rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -220,7 +249,7 @@
 .biblio-ficha-libro-datos h2 {
   margin: 0;
   color: var(--accent-color);
-  font-size: calc(clamp(1.2rem, 2.4vh, 2rem) * var(--font-scale));
+  font-size: calc(clamp(1.2rem, 2.4vh, 2rem) * min(var(--font-scale), 1.1));
   font-weight: 800;
   line-height: 1.1;
 }
@@ -230,9 +259,9 @@
   font-size: calc(clamp(1rem, 1.8vh, 1.3rem) * var(--font-scale));
 }
 
-/* ---------- Pantallas bajas (portátil): pestañas a la izquierda y estante pequeño a la derecha ---------- */
+/* ---------- Pantallas apaisadas (portátil): pestañas a la izquierda y estante pequeño a la derecha ---------- */
 
-@media (max-height: 1799px) {
+@media (orientation: landscape) {
   .biblio > .biblio-libros {
     padding-block: 8px;
   }
@@ -243,13 +272,7 @@
     gap: 4px 1rem;
   }
 
-  /* No caben las dos mitades con una ficha de libro abierta */
-  .biblio:has(.biblio-ficha-libro) .biblio-aulas {
-    display: none;
-  }
-
   .biblio > .biblio-libros:has(.biblio-ficha-libro) {
-    flex-grow: 1;
     --portada-alto: 36vh;
   }
 
@@ -310,7 +333,7 @@
     max-width: 1.15em;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 0.75rem;
+    font-size: calc(0.75rem * min(var(--font-scale), 1.15));
   }
 
   /* La pista pierde el marco para dejar alto al plano */
@@ -318,7 +341,7 @@
     grid-column: 1 / -1;
   }
 
-  .biblio-libros-pie > .biblio-boton {
+  .biblio-libros-pie > .comun-boton {
     min-height: 2.1rem;
     font-size: calc(0.85rem * min(var(--font-scale), 1.15));
   }

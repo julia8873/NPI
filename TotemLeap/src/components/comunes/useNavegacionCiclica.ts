@@ -8,7 +8,11 @@ export type Sentido = "siguiente" | "anterior";
  * `paso` cambia en cada movimiento para reiniciar la animación aunque se repita la ficha.
  */
 export function useNavegacionCiclica(total: number) {
-  const [estado, setEstado] = useState({ indice: 0, sentido: "siguiente" as Sentido, paso: 0 });
+  const [estado, setEstado] = useState<{ indice: number; sentido: Sentido; paso: number }>({
+    indice: 0,
+    sentido: "siguiente",
+    paso: 0,
+  });
 
   const mover = useCallback(
     (sentido: Sentido) => {

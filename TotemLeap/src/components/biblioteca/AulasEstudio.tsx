@@ -44,6 +44,8 @@ interface AulasEstudioProps {
   onLlevame: (destino: string) => void;
   /** Avisa de cuándo hay una ficha de sala abierta (la sección oculta los libros y apaga sus gestos). */
   onFichaAbierta: (abierta: boolean) => void;
+  /** False mientras la sección la oculta ("Mis préstamos"): no escucha "dos manos ←". */
+  activo: boolean;
 }
 
 /**
@@ -52,10 +54,10 @@ interface AulasEstudioProps {
  * La sala reservada sale como "tuya" solo para quien la reservó: al reiniciarse la sección
  * por inactividad, el siguiente usuario la ve ocupada.
  */
-export function AulasEstudio({ onLlevame, onFichaAbierta }: AulasEstudioProps) {
+export function AulasEstudio({ onLlevame, onFichaAbierta, activo }: AulasEstudioProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_BIBLIOTECA[language];
-  const { vista, abrir, volver } = usePilaVistas(VISTA_INICIAL);
+  const { vista, abrir, volver } = usePilaVistas(VISTA_INICIAL, activo);
   const ahora = useAhora();
   const reservas = reservasAulas.useValor();
   const [reservasPropias, setReservasPropias] = useState<ReservaAula[]>([]);
@@ -83,7 +85,7 @@ export function AulasEstudio({ onLlevame, onFichaAbierta }: AulasEstudioProps) {
 
   const confirmarReserva = (tui: Tui) => {
     if (!pendiente) return;
-    const reserva = { ...pendiente, tui };
+    const reserva = { ...pendiente, tui: tui.numero };
     setPendiente(null);
     // Puede fallar si pasó la hora o se reservó desde otra pantalla mientras se pasaba la TUI.
     const momento = new Date();
@@ -91,7 +93,7 @@ export function AulasEstudio({ onLlevame, onFichaAbierta }: AulasEstudioProps) {
     else setAviso({ aulaId: reserva.aulaId, motivo: motivoFallo(reserva.horaInicio, momento) });
   };
 
-  const renderFicha = (aula: AulaEstudio) => {
+  const pintarFicha = (aula: AulaEstudio) => {
     const pedirReserva = (horaInicio: number, horas: number) => {
       // Se comprueba con datos de este instante (`ahora` puede ir hasta un minuto atrasado).
       const momento = new Date();
@@ -107,7 +109,6 @@ export function AulasEstudio({ onLlevame, onFichaAbierta }: AulasEstudioProps) {
         estado={estados[aula.id]}
         franjas={franjasAula(aula, ahora, reservas)}
         reservasPropias={propiasDe(aula)}
-        tuyaAhora={esTuya(aula)}
         aviso={aviso?.aulaId === aula.id ? textos[aviso.motivo] : null}
         pausarDedos={pendiente !== null}
         onElegirHora={() => setAviso(null)}
@@ -121,7 +122,7 @@ export function AulasEstudio({ onLlevame, onFichaAbierta }: AulasEstudioProps) {
   return (
     <section className="biblio-aulas">
       {vista.tipo === "ficha" ? (
-        renderFicha(buscarAula(vista.aulaId))
+        pintarFicha(buscarAula(vista.aulaId))
       ) : (
         <>
           <div className="biblio-aulas-titulo">

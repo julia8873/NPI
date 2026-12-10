@@ -8,6 +8,7 @@ import { ConfirmarConTui, type Tui } from "../tui/ConfirmarConTui";
 import { AulasEstudio } from "./AulasEstudio";
 import { LibrosBiblioteca } from "./LibrosBiblioteca";
 import { MisPrestamos } from "./MisPrestamos";
+import "../comunes/Boton.css";
 import "./BibliotecaSection.css";
 
 interface BibliotecaSectionProps {
@@ -42,9 +43,10 @@ function ContenidoBiblioteca({ onNavigateSection }: BibliotecaSectionProps) {
 
   return (
     <div className={`biblio ${salaAbierta ? "is-sala-abierta" : ""} ${tuiPrestamos ? "is-prestamos" : ""}`}>
-      <AulasEstudio onLlevame={llevame} onFichaAbierta={setSalaAbierta} />
+      <AulasEstudio onLlevame={llevame} onFichaAbierta={setSalaAbierta} activo={!tuiPrestamos} />
       <LibrosBiblioteca
-        activo={!salaAbierta && !tuiPrestamos}
+        // Con el modal de la TUI encima tampoco: los destacados no rotan detrás.
+        activo={!salaAbierta && !tuiPrestamos && !pidiendoTui}
         onLlevame={llevame}
         onMisPrestamos={() => setPidiendoTui(true)}
       />

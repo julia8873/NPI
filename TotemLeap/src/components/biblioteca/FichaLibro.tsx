@@ -1,8 +1,9 @@
 import { useAccessibility } from "../../context/AccessibilityContext";
 import { disponibilidadLibro, reservasLibros, type Libro, type ReservaLibro } from "../../data/biblioteca";
 import { TEXTOS_BIBLIOTECA } from "../../i18n/biblioteca";
-import { formatearDia } from "../../i18n/secretaria";
+import { formatearDia } from "../../i18n/comun";
 import { BotonGesto } from "../BotonGesto";
+import { CabeceraVolver } from "../comunes/CabeceraVolver";
 import { ConfirmarManteniendo } from "../comunes/ConfirmarManteniendo";
 import { useAhora } from "../comunes/useAhora";
 import { SimboloEstado } from "./EstadoSala";
@@ -13,6 +14,8 @@ interface FichaLibroProps {
   libro: Libro;
   /** Reserva de quien está usando el tótem, si la ha hecho en esta visita. */
   reservaPropia?: ReservaLibro;
+  /** Por qué no se pudo reservar (p. ej. ya lo tiene en préstamo), o null. */
+  aviso: string | null;
   onReservar: () => void;
   onLlevame: () => void;
   onVolver: () => void;
@@ -22,18 +25,18 @@ interface FichaLibroProps {
  * Ficha de un libro: portada, si está disponible (o cuándo lo devuelven) y dónde está. Puño mantenido → reservarlo.
  * Atrás con el botón o las dos manos.
  */
-export function FichaLibro({ idBase, libro, reservaPropia, onReservar, onLlevame, onVolver }: FichaLibroProps) {
+export function FichaLibro({ idBase, libro, reservaPropia, aviso, onReservar, onLlevame, onVolver }: FichaLibroProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_BIBLIOTECA[language];
   const disponibilidad = disponibilidadLibro(libro, useAhora(), reservasLibros.useValor());
 
   const textoDisponibilidad = () => {
     if (disponibilidad.tipo === "disponible") return textos.ejemplares(disponibilidad.ejemplares, libro.ejemplaresTotales);
-    if (disponibilidad.reservado) return textos.prestadoYReservado;
-    return textos.prestadoHasta(formatearDia(disponibilidad.devolucion, language));
+    const dia = formatearDia(disponibilidad.devolucion, language);
+    return disponibilidad.reservado ? textos.prestadoYReservado(dia) : textos.prestadoHasta(dia);
   };
 
-  const renderEstado = () => {
+  const pintarEstado = () => {
     if (reservaPropia) {
       const dia = formatearDia(reservaPropia.fecha, language);
       return (
@@ -56,12 +59,7 @@ export function FichaLibro({ idBase, libro, reservaPropia, onReservar, onLlevame
 
   return (
     <div className="biblio-ficha">
-      <div className="biblio-cabecera">
-        <BotonGesto id={`${idBase}-volver`} className="biblio-boton" onSelect={onVolver}>
-          ‹ {textos.volver}
-        </BotonGesto>
-        <p className="biblio-pista-volver">{textos.pistaVolver}</p>
-      </div>
+      <CabeceraVolver id={`${idBase}-volver`} textoVolver={textos.volver} pista={textos.pistaVolver} onVolver={onVolver} />
 
       <div className="biblio-ficha-libro">
         <PortadaLibro libro={libro} />
@@ -70,7 +68,7 @@ export function FichaLibro({ idBase, libro, reservaPropia, onReservar, onLlevame
           <p className="biblio-ficha-datos">
             {libro.autores} · {libro.editorial}, {libro.anio}
           </p>
-          {renderEstado()}
+          {pintarEstado()}
           {/* Reservado se recoge en el mostrador, no en la estantería */}
           {!reservaPropia && (
             <>
@@ -80,10 +78,11 @@ export function FichaLibro({ idBase, libro, reservaPropia, onReservar, onLlevame
               <p className="biblio-ficha-datos">{textos.signatura(libro.signatura)}</p>
             </>
           )}
+          {aviso && <p className="comun-aviso">{aviso}</p>}
           {puedeReservar && (
             <ConfirmarManteniendo id={`${idBase}-reservar`} texto={textos.reservarLibro} onConfirmar={onReservar} />
           )}
-          <BotonGesto id={`${idBase}-llevame`} className="biblio-boton" onSelect={onLlevame}>
+          <BotonGesto id={`${idBase}-llevame`} className="comun-boton" onSelect={onLlevame}>
             {textos.llevameLibro}
           </BotonGesto>
         </div>

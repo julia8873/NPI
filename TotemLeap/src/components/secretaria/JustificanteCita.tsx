@@ -1,6 +1,7 @@
 import { useAccessibility } from "../../context/AccessibilityContext";
 import type { CitaReservada } from "../../data/secretaria";
-import { formatearDia, TEXTOS_SECRETARIA } from "../../i18n/secretaria";
+import { formatearDia } from "../../i18n/comun";
+import { TEXTOS_SECRETARIA } from "../../i18n/secretaria";
 import { BotonGesto } from "../BotonGesto";
 import { QrPatternSvg } from "../QrCode";
 
@@ -22,7 +23,7 @@ export function JustificanteCita({ cita, onHecho }: JustificanteCitaProps) {
       </p>
       <QrPatternSvg seed={`cita-${cita.fecha}-${cita.hora}-${cita.tui}`} className="secre-justificante-qr" />
       <p className="secre-justificante-ayuda">{textos.justificanteAyuda}</p>
-      <BotonGesto id="secre-cita-hecho" className="secre-boton" onSelect={onHecho}>
+      <BotonGesto id="secre-cita-hecho" className="comun-boton secre-hecho" onSelect={onHecho}>
         {textos.hecho}
       </BotonGesto>
     </div>

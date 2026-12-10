@@ -40,7 +40,7 @@
   background: #fff;
   color: #0f172a;
   text-align: center;
-  font-size: calc(clamp(1.3rem, 2.8vh, 1.9rem) * var(--font-scale));
+  font-size: calc(clamp(1.3rem, 2.8vh, 1.9rem) * min(var(--font-scale), 1.1));
   font-weight: 800;
   line-height: 1.2;
   animation: secre-pregunta-entra 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;

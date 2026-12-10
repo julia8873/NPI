@@ -1,6 +1,5 @@
-/* El título en una línea; la pista de volver ocupa lo que quede */
-.biblio-prestamos .biblio-cabecera h2 {
-  flex-shrink: 0;
+/* El título en una línea (`enLinea`); la pista de volver ocupa lo que quede */
+.biblio-prestamos .comun-cabecera h2 {
   font-size: calc(clamp(1.3rem, 2.4vh, 1.75rem) * min(var(--font-scale), 1.15));
 }
 
@@ -66,9 +65,9 @@
   font-weight: 700;
 }
 
-/* ---------- Pantallas bajas (portátil): renovar a la derecha, para que quepan tres libros ---------- */
+/* ---------- Pantallas apaisadas (portátil): renovar a la derecha, para que quepan tres libros ---------- */
 
-@media (max-height: 1799px) {
+@media (orientation: landscape) {
   .biblio > .biblio-prestamos {
     padding-block: 8px;
     gap: 8px;
@@ -104,4 +103,28 @@
     gap: 0.6rem;
     padding: 0.3rem 0.6rem;
   }
+}
+
+/* ---------- Tótem (vertical bajo, 720×1280): portadas más pequeñas para que quepan tres libros ---------- */
+
+@media (orientation: portrait) and (max-height: 1500px) {
+  .biblio-prestamo {
+    --portada-alto: clamp(7rem, 12vh, 10rem);
+    row-gap: 6px;
+    padding-block: 0.5rem;
+  }
+
+  .biblio-prestamo-datos {
+    gap: 2px;
+  }
+
+  .biblio-prestamo .comun-confirmar {
+    min-height: 0;
+    padding-block: 0.4rem;
+  }
+}
+
+/* Letra grande: sin la fecha exacta (el aviso ya dice cuánto queda) para que quepan los tres libros */
+:root:not([data-font-scale="normal"]) .biblio-prestamo-fecha {
+  display: none;
 }

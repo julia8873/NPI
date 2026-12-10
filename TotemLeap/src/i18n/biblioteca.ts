@@ -15,11 +15,11 @@ export interface TextosBiblioteca {
   libreHasta: (hora: string) => string;
   seLiberaA: (hora: string) => string;
   ocupadaHastaCierre: string;
-  cerradaAhora: string;
   tuya: (desde: string, hasta: string) => string;
   elegirHora: string;
   ahora: string;
   pistaHora: string;
+  sinHorasLibres: string;
   cuantasHoras: string;
   horas: (numero: number) => string;
   pistaDedos: (maximo: number) => string;
@@ -39,7 +39,8 @@ export interface TextosBiblioteca {
   pistaMasLibros: string;
   ejemplares: (disponibles: number, totales: number) => string;
   prestadoHasta: (dia: string) => string;
-  prestadoYReservado: string;
+  prestadoYReservado: (dia: string) => string;
+  yaLoTienes: string;
   reservarLibro: string;
   resumenReservaLibro: (titulo: string) => string;
   libroGuardado: (dia: string) => string;
@@ -67,7 +68,7 @@ export function formatearHora(hora: number): string {
 export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
   es: {
     aulasTitulo: "Salas de estudio",
-    aulasSubtitulo: "Pasa la mano por el plano para ver cada sala",
+    aulasSubtitulo: "Elige una sala del plano",
     pistaPlano: "Cierra el puño sobre una sala para abrirla",
     estados: { libre: "Libre", pocoRato: "Libre poco rato", ocupada: "Ocupada", tuya: "Tu reserva", cerrada: "Cerrada" },
     planta: (numero) => `Planta ${numero}`,
@@ -78,15 +79,15 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     libreHasta: (hora) => `Libre hasta las ${hora}`,
     seLiberaA: (hora) => `Se libera a las ${hora}`,
     ocupadaHastaCierre: "Ocupada hasta el cierre",
-    cerradaAhora: "Cerrada ahora",
     tuya: (desde, hasta) => `Reservada para ti de ${desde} a ${hasta}`,
     elegirHora: "¿A qué hora?",
     ahora: "Ahora",
     pistaHora: "Cierra el puño sobre una hora libre",
+    sinHorasLibres: "Hoy no quedan horas libres",
     cuantasHoras: "¿Cuántas horas?",
     horas: (numero) => (numero === 1 ? "1 hora" : `${numero} horas`),
     pistaDedos: (maximo) =>
-      maximo === 1 ? "Después hay alguien: solo 1 hora" : `Enseña de 1 a ${maximo} dedos para elegir las horas`,
+      maximo === 1 ? "Solo queda 1 hora libre" : `Enseña de 1 a ${maximo} dedos para elegir las horas`,
     unaHoraMenos: "Una hora menos",
     unaHoraMas: "Una hora más",
     reservar: (desde, hasta) => `Reservar de ${desde} a ${hasta}`,
@@ -103,7 +104,8 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     pistaMasLibros: "Junta y abre los dedos para ver más libros",
     ejemplares: (disponibles, totales) => `Disponible: ${disponibles} de ${totales}`,
     prestadoHasta: (dia) => `Prestado hasta el ${dia}`,
-    prestadoYReservado: "Prestado y ya reservado",
+    prestadoYReservado: (dia) => `Prestado hasta el ${dia} y ya reservado`,
+    yaLoTienes: "Ya tienes este libro en préstamo",
     reservarLibro: "Reservar libro",
     resumenReservaLibro: (titulo) => `Reservar: ${titulo}`,
     libroGuardado: (dia) => `Te lo guardamos en el mostrador hasta el ${dia}`,
@@ -115,7 +117,7 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     prestamosDe: (titular) => `Préstamos de ${titular}`,
     devolverEn: (dias) =>
       dias <= 0 ? "Devuélvelo hoy" : dias === 1 ? "Devuélvelo mañana" : `Quedan ${dias} días`,
-    renovar: (dias) => `Renovar ${dias} días`,
+    renovar: (dias) => `Renovar ${dias} días más`,
     renovado: (dias) => `Renovado: ${dias} días más`,
     sinRenovaciones: "Ya no se puede renovar más",
     barraLibro: "Palma ↔: libro",
@@ -124,7 +126,7 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
   },
   en: {
     aulasTitulo: "Study rooms",
-    aulasSubtitulo: "Move your hand over the plan to see each room",
+    aulasSubtitulo: "Pick a room on the floor plan",
     pistaPlano: "Close your fist over a room to open it",
     estados: { libre: "Free", pocoRato: "Free briefly", ocupada: "Taken", tuya: "Your booking", cerrada: "Closed" },
     planta: (numero) => `Floor ${numero}`,
@@ -135,15 +137,15 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     libreHasta: (hora) => `Free until ${hora}`,
     seLiberaA: (hora) => `Free from ${hora}`,
     ocupadaHastaCierre: "Taken until closing time",
-    cerradaAhora: "Closed now",
     tuya: (desde, hasta) => `Booked for you from ${desde} to ${hasta}`,
     elegirHora: "What time?",
     ahora: "Now",
     pistaHora: "Close your fist over a free time",
+    sinHorasLibres: "No free times left today",
     cuantasHoras: "How many hours?",
     horas: (numero) => (numero === 1 ? "1 hour" : `${numero} hours`),
     pistaDedos: (maximo) =>
-      maximo === 1 ? "Someone has it next: 1 hour only" : `Show 1 to ${maximo} fingers to choose the hours`,
+      maximo === 1 ? "Only 1 free hour left" : `Show 1 to ${maximo} fingers to choose the hours`,
     unaHoraMenos: "One hour less",
     unaHoraMas: "One hour more",
     reservar: (desde, hasta) => `Book from ${desde} to ${hasta}`,
@@ -160,7 +162,8 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     pistaMasLibros: "Pinch and open your fingers to see more books",
     ejemplares: (disponibles, totales) => `Available: ${disponibles} of ${totales}`,
     prestadoHasta: (dia) => `On loan until ${dia}`,
-    prestadoYReservado: "On loan and already reserved",
+    prestadoYReservado: (dia) => `On loan until ${dia} and already reserved`,
+    yaLoTienes: "You already have this book on loan",
     reservarLibro: "Reserve book",
     resumenReservaLibro: (titulo) => `Reserve: ${titulo}`,
     libroGuardado: (dia) => `We'll keep it at the desk for you until ${dia}`,
@@ -171,7 +174,7 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     misPrestamos: "My loans",
     prestamosDe: (titular) => `${titular}'s loans`,
     devolverEn: (dias) => (dias <= 0 ? "Return it today" : dias === 1 ? "Return it tomorrow" : `${dias} days left`),
-    renovar: (dias) => `Renew for ${dias} days`,
+    renovar: (dias) => `Renew for ${dias} more days`,
     renovado: (dias) => `Renewed: ${dias} more days`,
     sinRenovaciones: "No renewals left",
     barraLibro: "Palm ↔: book",

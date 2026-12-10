@@ -7,6 +7,7 @@ import {
   ESTANTES,
   librosDelEstante,
   reservarLibro,
+  tienePrestado,
   type IdEstante,
   type Libro,
   type ReservaLibro,
@@ -23,13 +24,13 @@ import { usePilaVistas } from "../comunes/usePilaVistas";
 import { ConfirmarConTui, type Tui } from "../tui/ConfirmarConTui";
 import { Estanteria } from "./Estanteria";
 import { FichaLibro } from "./FichaLibro";
+import { sinAccion } from "../comunes/sinAccion";
 import "./LibrosBiblioteca.css";
 
 /** Todo lo que empiece así cuenta como "mano en la mitad de libros". */
 const PREFIJO_LIBRO = "biblio-libro";
 /** Cada cuánto pasan solos los destacados. */
 const MS_ROTACION = 6000;
-const sinAccion = () => {};
 
 type VistaLibros = { tipo: "estante" } | { tipo: "ficha"; isbn: string };
 const VISTA_INICIAL: VistaLibros = { tipo: "estante" };
@@ -61,6 +62,8 @@ export function LibrosBiblioteca({ activo, onLlevame, onMisPrestamos }: LibrosBi
   const [estante, setEstante] = useState<IdEstante>("destacados");
   const [libroPendiente, setLibroPendiente] = useState<Libro | null>(null);
   const [reservasPropias, setReservasPropias] = useState<ReservaLibro[]>([]);
+  // Libro que la TUI ya tiene prestado: se avisa en su ficha en vez de reservarlo.
+  const [yaPrestado, setYaPrestado] = useState<string | null>(null);
   const libros = librosDelEstante(estante);
   const navegacion = useNavegacionCiclica(libros.length);
   const { paso, mover, irA } = navegacion;
@@ -95,7 +98,12 @@ export function LibrosBiblioteca({ activo, onLlevame, onMisPrestamos }: LibrosBi
     if (!libroPendiente) return;
     setLibroPendiente(null);
     // Si ya lo espera otra persona no hay reserva: la ficha lo muestra sola.
-    const reserva = reservarLibro(libroPendiente, tui, new Date());
+    const hoy = new Date();
+    if (tienePrestado(tui, libroPendiente.isbn, hoy)) {
+      setYaPrestado(libroPendiente.isbn);
+      return;
+    }
+    const reserva = reservarLibro(libroPendiente, tui, hoy);
     if (reserva) setReservasPropias((previas) => [...previas, reserva]);
   };
 
@@ -106,6 +114,7 @@ export function LibrosBiblioteca({ activo, onLlevame, onMisPrestamos }: LibrosBi
           idBase={PREFIJO_LIBRO}
           libro={buscarLibro(vista.isbn)}
           reservaPropia={reservasPropias.find(({ isbn }) => isbn === vista.isbn)}
+          aviso={yaPrestado === vista.isbn ? textos.yaLoTienes : null}
           onReservar={() => setLibroPendiente(buscarLibro(vista.isbn))}
           onLlevame={() => onLlevame(DESTINO_BIBLIOTECA)}
           onVolver={volver}
@@ -144,7 +153,7 @@ export function LibrosBiblioteca({ activo, onLlevame, onMisPrestamos }: LibrosBi
           </Carrusel>
           <div className="biblio-libros-pie">
             <PistaGesto texto={textos.pistaMasLibros} />
-            <BotonGesto id={`${PREFIJO_LIBRO}-prestamos`} className="biblio-boton" onSelect={onMisPrestamos}>
+            <BotonGesto id={`${PREFIJO_LIBRO}-prestamos`} className="comun-boton" onSelect={onMisPrestamos}>
               {textos.misPrestamos}
             </BotonGesto>
           </div>

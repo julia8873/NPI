@@ -59,7 +59,7 @@
 }
 
 .comun-confirmar-texto {
-  font-size: calc(clamp(1.1rem, 2.2vh, 1.4rem) * var(--font-scale));
+  font-size: calc(clamp(1.1rem, 2.2vh, 1.4rem) * min(var(--font-scale), 1.1));
   font-weight: 800;
   line-height: 1.15;
 }

@@ -28,14 +28,15 @@
 }
 
 .comun-carrusel-flecha {
-  width: clamp(2.6rem, 4.6vh, 3.25rem);
-  height: clamp(2.6rem, 4.6vh, 3.25rem);
+  /* Son la alternativa al swipe: anchas, para acertarlas con la mano a 1 m sin robar alto a la ficha */
+  width: clamp(4rem, 7vh, 5.5rem);
+  height: clamp(2.9rem, 4.6vh, 3.5rem);
   padding-bottom: 0.2rem;
-  border-radius: 50%;
+  border-radius: 999px;
   border: 2px solid rgba(255, 255, 255, 0.9);
   background: rgba(255, 255, 255, 0.92);
   color: var(--accent-color);
-  font-size: 1.6rem;
+  font-size: calc(1.9rem * min(var(--font-scale), 1.2));
   line-height: 1;
   font-weight: 700;
   cursor: pointer;
