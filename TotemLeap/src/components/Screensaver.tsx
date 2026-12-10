@@ -174,9 +174,9 @@ export function Screensaver({ closing = false, onWake }: ScreensaverProps) {
   }).format(now);
 
   const dateText = new Intl.DateTimeFormat(locale, {
-    weekday: "short",
+    weekday: "long",
     day: "numeric",
-    month: "short",
+    month: "long",
   }).format(now);
 
   const slide: SlideSalvapantallas =
@@ -225,33 +225,22 @@ export function Screensaver({ closing = false, onWake }: ScreensaverProps) {
         </article>
       </div>
 
-      {/* Superposición flotante discreta: reloj arriba + aviso Leap abajo */}
-      <div className="ss-hud-top">
-        <div className="ss-hud-brand">
-          <span className="ss-hud-etsiit">ETSIIT</span>{" "}
-          <span className="ss-hud-go">Go</span>
+      <header className="totem-header ss-hud-top">
+        <div className="brand-block">
+          <div className="brand-title">
+            <span className="brand-etsiit">ETSIIT</span>{" "}
+            <span className="brand-go">Go</span>
+          </div>
+          <div className="brand-subtitle">{t.brandSubtitle}</div>
         </div>
 
-        <div className="ss-hud-dots" aria-hidden="true">
-          {SLIDES_SALVAPANTALLAS.map((s, i) => (
-            <span
-              key={s.id}
-              className={`ss-hud-dot ${i === index ? "is-active" : ""}`}
-            />
-          ))}
+        <div className="clock-block" aria-live="off">
+          <div className="clock-time">{timeText}</div>
+          <div className="clock-date">{dateText}</div>
         </div>
-
-        <div className="ss-hud-clock">
-          <strong>{timeText}</strong>
-          <span>{dateText}</span>
-        </div>
-      </div>
+      </header>
 
       <div className="ss-hud-bottom">
-        <div className="ss-wake-pill">
-          <span className="ss-pulse-dot" aria-hidden="true" />
-          <span>{ui.wakeHint}</span>
-        </div>
         <div className="ss-progress-track" aria-hidden="true">
           <div
             key={`progress-${slide.id}`}

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import "./App.css";
 import { GestureCursor } from "./components/GestureCursor";
 import { GestureGuideBar } from "./components/GestureGuideBar";
-import { GestureToast } from "./components/GestureToast";
 import { NewsBanner } from "./components/NewsBanner";
 import { Screensaver } from "./components/Screensaver";
 import { SectionIcon } from "./components/SectionIcons";
@@ -38,6 +37,7 @@ interface CardMorphGhost {
 function TotemShell() {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [activeSection, setActiveSection] = useState<SectionId | null>(null);
+  const [filterSelectionMode, setFilterSelectionMode] = useState(false);
   const [screensaverPhase, setScreensaverPhase] = useState<ScreensaverPhase>("closed");
   const [menuEnterMode, setMenuEnterMode] = useState<MenuEnterMode>("initial");
   const [returningSection, setReturningSection] = useState<SectionId | null>(null);
@@ -51,6 +51,7 @@ function TotemShell() {
   const { handsCount, simulatorEnabled } = useLeap();
 
   const enterSectionFromMenu = useCallback((id: SectionId) => {
+    setFilterSelectionMode(false);
     const frameEl = frameRef.current;
     const cardEl = frameEl?.querySelector<HTMLElement>(`[data-section-id="section-${id}"]`);
 
@@ -83,6 +84,7 @@ function TotemShell() {
   }, []);
 
   const navigateBetweenSections = useCallback((nextId: SectionId) => {
+    setFilterSelectionMode(false);
     setMorphGhost(null);
     setReturningSection(null);
     setSectionTransition({ mode: "between-sections", dx: 0, dy: 0 });
@@ -90,6 +92,7 @@ function TotemShell() {
   }, []);
 
   const backToMenu = useCallback(() => {
+    setFilterSelectionMode(false);
     setMorphGhost(null);
     setReturningSection(activeSection);
     setMenuEnterMode("from-section");
@@ -97,18 +100,12 @@ function TotemShell() {
   }, [activeSection]);
 
   const wakeToMainMenu = useCallback(() => {
+    setFilterSelectionMode(false);
     setMorphGhost(null);
     setReturningSection(null);
     setActiveSection(null);
     setMenuEnterMode("from-screensaver");
     setScreensaverPhase((prev) => (prev === "open" ? "closing" : prev));
-  }, []);
-
-  const openScreensaver = useCallback(() => {
-    setMorphGhost(null);
-    setReturningSection(null);
-    setActiveSection(null);
-    setScreensaverPhase("open");
   }, []);
 
   // En cuanto el Leap Motion detecta alguna persona, salimos del salvapantallas hacia el menú principal
@@ -195,7 +192,7 @@ function TotemShell() {
           <>
             <TotemHeader
               sectionId={activeSection}
-              onOpenScreensaver={openScreensaver}
+              gestureActionsEnabled={!filterSelectionMode}
             />
 
             {activeSection === null ? (
@@ -220,12 +217,14 @@ function TotemShell() {
                 }}
                 onBack={backToMenu}
                 onNavigateSection={navigateBetweenSections}
+                onFilterSelectionModeChange={setFilterSelectionMode}
               />
             )}
 
             <GestureGuideBar
               inSection={activeSection !== null}
               sectionId={activeSection}
+              filterSelectionMode={filterSelectionMode}
             />
           </>
         )}
@@ -251,8 +250,9 @@ function TotemShell() {
         )}
       </div>
 
-      {screensaverPhase === "closed" && <GestureCursor />}
-      <GestureToast />
+      {screensaverPhase === "closed" && (
+        <GestureCursor hidden={filterSelectionMode} />
+      )}
     </div>
   );
 }

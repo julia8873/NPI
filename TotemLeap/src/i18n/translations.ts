@@ -33,9 +33,6 @@ export interface TranslationDictionary {
     languageLabel: string;
     fontScaleLabel: string;
     fontScaleNames: Record<FontScale, string>;
-    sensorConnected: string;
-    sensorWaiting: string;
-    sensorSimulated: string;
   };
   gestures: {
     moveHand: string;
@@ -48,21 +45,6 @@ export interface TranslationDictionary {
     backToMenu: string;
     swipeLanguage: string;
     zoomFont: string;
-  };
-  simulator: {
-    title: string;
-    statusConnected: string;
-    statusDisconnected: string;
-    handsLabel: string;
-    toggleLabel: string;
-    hint: string;
-    simulateFist: string;
-    simulateWave: string;
-    simulatePinch: string;
-    simulateSwipeLeft: string;
-    simulateSwipeRight: string;
-    simulateZoomIn: string;
-    previewScreensaver: string;
   };
   faqUi: {
     categories: {
@@ -82,7 +64,8 @@ export interface TranslationDictionary {
     next: string;
     empty: string;
     barSwipeH: string;
-    barSwipeV: string;
+    barSelectCategory: string;
+    barFilterMode: string;
     barPinch: string;
   };
   screensaverUi: {
@@ -149,7 +132,8 @@ export interface TranslationDictionary {
     previous: string;
     next: string;
     barSwipeH: string;
-    barSwipeV: string;
+    barSelectCategory: string;
+    barFilterMode: string;
     barPinch: string;
   };
   /** Textos de la ruleta compartida de grados y cursos (Ramón). */
@@ -214,36 +198,18 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
         large: "Grande",
         xlarge: "Muy grande",
       },
-      sensorConnected: "Leap conectado",
-      sensorWaiting: "Esperando Leap",
-      sensorSimulated: "Modo simulación",
     },
     gestures: {
-      moveHand: "Mueve la mano para elegir",
-      closeFist: "Cierra el puño para entrar",
-      waveBack: "Adiós para volver al menú",
+      moveHand: "Señala con la mano para mover el cursor",
+      closeFist: "Cierra el puño sobre una tarjeta para abrirla",
+      waveBack: "Saluda con la mano 3 veces para volver al menú",
       fistBadge: "Puño",
       waveDetected: "Volviendo al menú...",
       fistDetected: "Selección activada",
       waveProgress: "Adiós",
       backToMenu: "Volver al menú",
-      swipeLanguage: "1 dedo: español · 2 dedos: inglés",
-      zoomFont: "2 manos ↔: letra",
-    },
-    simulator: {
-      title: "Estado Leap Motion",
-      statusConnected: "Conectado (puerto 6437)",
-      statusDisconnected: "Sin sensor físico",
-      handsLabel: "Manos",
-      toggleLabel: "Simular mano con ratón",
-      hint: "Atajos: F = Puño · W = Adiós ×3 · P = Pellizco · A D = Barrido 1 mano · ← → = Barrido 2 manos · 1 = Español · 2 = Inglés · + = Aumentar letra",
-      simulateFist: "Simular Puño (F)",
-      simulateWave: "Simular Adiós ×3 (W)",
-      simulatePinch: "Simular Pellizco (P)",
-      simulateSwipeLeft: "Barrido ← (flecha izq.)",
-      simulateSwipeRight: "Barrido → (flecha dcha.)",
-      simulateZoomIn: "Aumentar letra (+)",
-      previewScreensaver: "Probar salvapantallas",
+      swipeLanguage: "Mantén 1 dedo: español · 2 dedos: inglés",
+      zoomFont: "Separa las palmas para aumentar el texto · júntalas para reducirlo",
     },
     faqUi: {
       categories: {
@@ -262,9 +228,10 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       previous: "Pregunta anterior",
       next: "Siguiente pregunta",
       empty: "No hay preguntas en esta categoría",
-      barSwipeH: "Palma ↔: pregunta",
-      barSwipeV: "Palma ↕: tema",
-      barPinch: "Pinza: enlace QR",
+      barSwipeH: "Desliza la palma a los lados para cambiar de pregunta",
+      barSelectCategory: "Señala los filtros y mantén 1–5 dedos para elegir",
+      barFilterMode: "Mantén 1–5 dedos para elegir categoría · desliza la palma abierta a la izquierda para salir",
+      barPinch: "Haz pinza con pulgar e índice para abrir o cerrar el QR",
     },
     screensaverUi: {
       standbyBadge: "En espera · Noticias y actividades",
@@ -365,11 +332,11 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       officeInNow: "En despacho ahora",
       officeOutNow: "Fuera de tutorías ahora",
       openSection: "Abrir sección →",
-      barSelectFist: "Puño: seleccionar",
-      barZoom: "2 manos ↔: zoom",
-      barSwipeVertical: "Palma ↕: planta",
+      barSelectFist: "Cierra el puño sobre un punto para ver su información",
+      barZoom: "Separa o junta las manos para acercar o alejar",
+      barSwipeVertical: "Desliza la palma arriba o abajo para cambiar de planta",
       indexPanActive: "Moviendo mapa",
-      barIndexPan: "Índice: mover mapa",
+      barIndexPan: "Desliza el índice para mover el mapa",
     },
     activitiesUi: {
       filters: {
@@ -394,9 +361,10 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       empty: "No hay actividades en este filtro",
       previous: "Actividad anterior",
       next: "Actividad siguiente",
-      barSwipeH: "Palma ↔: cartel",
-      barSwipeV: "Palma ↕: filtro",
-      barPinch: "Pinza: QR",
+      barSwipeH: "Desliza la palma a los lados para cambiar de actividad",
+      barSelectCategory: "Señala los filtros y mantén 1–5 dedos para elegir",
+      barFilterMode: "Mantén 1–5 dedos para elegir categoría · desliza la palma abierta a la izquierda para salir",
+      barPinch: "Haz pinza con pulgar e índice para abrir o cerrar el QR",
     },
     ruletaUi: {
       selectDegreeTitle: "Elige una titulación",
@@ -419,9 +387,9 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       pinchQr: "Haz la pinza para ver el QR de la guía docente",
       qrTitle: "Guía docente",
       qrClose: "Pinza otra vez para cerrar",
-      barSwipeH: "Palma ↔: asignatura",
-      barPinch: "Pinza: guía QR",
-      barBack: "2 manos ←: atrás",
+      barSwipeH: "Desliza la palma a los lados para cambiar de asignatura",
+      barPinch: "Haz pinza con pulgar e índice para ver la guía QR",
+      barBack: "Desliza ambas manos a la izquierda para volver",
     },
     profesoradoUi: {
       changeCourse: "Cambiar curso",
@@ -440,9 +408,9 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       nfcCancel: "Cancelar",
       bookedTitle: "¡Tutoría reservada!",
       bookedBack: "Volver a la ficha",
-      barSwipeH: "Palma ↔: profesor",
-      barFist: "Puño: seleccionar",
-      barBack: "2 manos ←: atrás",
+      barSwipeH: "Desliza la palma a los lados para cambiar de profesor",
+      barFist: "Cierra el puño sobre una ficha para seleccionarla",
+      barBack: "Desliza ambas manos a la izquierda para volver",
     },
   },
   en: {
@@ -455,36 +423,18 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
         large: "Large",
         xlarge: "Extra large",
       },
-      sensorConnected: "Leap connected",
-      sensorWaiting: "Waiting for Leap",
-      sensorSimulated: "Simulation mode",
     },
     gestures: {
-      moveHand: "Move hand to choose",
-      closeFist: "Close fist to enter",
-      waveBack: "Wave to return to menu",
+      moveHand: "Point with your hand to move the cursor",
+      closeFist: "Close your fist over a card to open it",
+      waveBack: "Wave 3 times to return to the menu",
       fistBadge: "Fist",
       waveDetected: "Returning to menu...",
       fistDetected: "Selection triggered",
       waveProgress: "Wave",
       backToMenu: "Back to menu",
-      swipeLanguage: "1 finger: Spanish · 2 fingers: English",
-      zoomFont: "2 hands ↔: text size",
-    },
-    simulator: {
-      title: "Leap Motion Status",
-      statusConnected: "Connected (port 6437)",
-      statusDisconnected: "No physical sensor",
-      handsLabel: "Hands",
-      toggleLabel: "Simulate hand with mouse",
-      hint: "Shortcuts: F = Fist · W = Wave ×3 · P = Pinch · A D = One-hand swipe · ← → = Two-hand swipe · 1 = Spanish · 2 = English · + = Larger text",
-      simulateFist: "Simulate Fist (F)",
-      simulateWave: "Simulate Wave ×3 (W)",
-      simulatePinch: "Simulate Pinch (P)",
-      simulateSwipeLeft: "Swipe ← (left arrow)",
-      simulateSwipeRight: "Swipe → (right arrow)",
-      simulateZoomIn: "Increase text (+)",
-      previewScreensaver: "Preview screensaver",
+      swipeLanguage: "Hold 1 finger: Spanish · 2 fingers: English",
+      zoomFont: "Move your palms apart to enlarge text · together to reduce it",
     },
     faqUi: {
       categories: {
@@ -503,9 +453,10 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       previous: "Previous question",
       next: "Next question",
       empty: "No questions in this category",
-      barSwipeH: "Palm ↔: question",
-      barSwipeV: "Palm ↕: topic",
-      barPinch: "Pinch: link QR",
+      barSwipeH: "Swipe your palm sideways to change question",
+      barSelectCategory: "Point at the filters and hold 1–5 fingers to choose",
+      barFilterMode: "Hold 1–5 fingers to choose a category · swipe your open palm left to exit",
+      barPinch: "Pinch your thumb and index finger to open or close the QR",
     },
     screensaverUi: {
       standbyBadge: "Standby · News & activities",
@@ -606,11 +557,11 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       officeInNow: "In office now",
       officeOutNow: "Outside office hours",
       openSection: "Open section →",
-      barSelectFist: "Fist: select",
-      barZoom: "2 hands ↔: zoom",
-      barSwipeVertical: "Palm ↕: floor",
+      barSelectFist: "Close your fist over a point to see its details",
+      barZoom: "Move your hands apart or together to zoom",
+      barSwipeVertical: "Swipe your palm up or down to change floors",
       indexPanActive: "Panning map",
-      barIndexPan: "Index: pan map",
+      barIndexPan: "Drag with your index finger to move the map",
     },
     activitiesUi: {
       filters: {
@@ -635,9 +586,10 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       empty: "No activities in this filter",
       previous: "Previous activity",
       next: "Next activity",
-      barSwipeH: "Palm ↔: poster",
-      barSwipeV: "Palm ↕: filter",
-      barPinch: "Pinch: QR",
+      barSwipeH: "Swipe your palm sideways to change activity",
+      barSelectCategory: "Point at the filters and hold 1–5 fingers to choose",
+      barFilterMode: "Hold 1–5 fingers to choose a category · swipe your open palm left to exit",
+      barPinch: "Pinch your thumb and index finger to open or close the QR",
     },
     ruletaUi: {
       selectDegreeTitle: "Choose a degree",
@@ -660,9 +612,9 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       pinchQr: "Pinch to view the syllabus QR code",
       qrTitle: "Course syllabus",
       qrClose: "Pinch again to close",
-      barSwipeH: "Palm ↔: subject",
-      barPinch: "Pinch: syllabus QR",
-      barBack: "2 hands ←: back",
+      barSwipeH: "Swipe your palm sideways to change subject",
+      barPinch: "Pinch your thumb and index finger to view the syllabus QR",
+      barBack: "Swipe both hands left to go back",
     },
     profesoradoUi: {
       changeCourse: "Change year",
@@ -681,9 +633,9 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       nfcCancel: "Cancel",
       bookedTitle: "Tutoring booked!",
       bookedBack: "Back to profile",
-      barSwipeH: "Palm ↔: professor",
-      barFist: "Fist: select",
-      barBack: "2 hands ←: back",
+      barSwipeH: "Swipe your palm sideways to change professor",
+      barFist: "Close your fist over a profile to select it",
+      barBack: "Swipe both hands left to go back",
     },
   },
 };

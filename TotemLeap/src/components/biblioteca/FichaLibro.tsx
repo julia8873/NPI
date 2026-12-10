@@ -22,7 +22,7 @@ interface FichaLibroProps {
 }
 
 /**
- * Ficha de un libro: portada, si está disponible (o cuándo lo devuelven) y dónde está. Puño mantenido → reservarlo.
+ * Ficha de un libro: portada, disponibilidad y ubicación. Mantener la mano sobre "Reservar" → reservarlo.
  * Atrás con el botón o las dos manos.
  */
 export function FichaLibro({ idBase, libro, reservaPropia, aviso, onReservar, onLlevame, onVolver }: FichaLibroProps) {
@@ -79,12 +79,25 @@ export function FichaLibro({ idBase, libro, reservaPropia, aviso, onReservar, on
             </>
           )}
           {aviso && <p className="comun-aviso">{aviso}</p>}
-          {puedeReservar && (
-            <ConfirmarManteniendo id={`${idBase}-reservar`} texto={textos.reservarLibro} onConfirmar={onReservar} />
-          )}
-          <BotonGesto id={`${idBase}-llevame`} className="comun-boton" onSelect={onLlevame}>
-            {textos.llevameLibro}
-          </BotonGesto>
+          <div className="biblio-ficha-acciones">
+            {puedeReservar && (
+              <ConfirmarManteniendo
+                id={`${idBase}-reservar`}
+                className="biblio-ficha-accion"
+                texto={textos.reservarLibro}
+                ayuda=""
+                confirmarPorHover
+                onConfirmar={onReservar}
+              />
+            )}
+            <BotonGesto
+              id={`${idBase}-llevame`}
+              className="comun-boton biblio-ficha-accion"
+              onSelect={onLlevame}
+            >
+              {textos.llevameLibro}
+            </BotonGesto>
+          </div>
         </div>
       </div>
     </div>

@@ -380,7 +380,9 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         if (floorLockRef.current) {
           const lockContainerEl =
             document.querySelector<HTMLElement>(".map-floors-bar") ??
-            document.querySelector<HTMLElement>(".comedor-dias");
+            document.querySelector<HTMLElement>(".comedor-dias") ??
+            document.querySelector<HTMLElement>(".tablon-filtros") ??
+            document.querySelector<HTMLElement>(".faq-filtros");
           if (!lockContainerEl) {
             floorLockRef.current = false;
             setFloorSelectorLocked(false);
@@ -426,14 +428,15 @@ export function LeapProvider({ children }: { children: ReactNode }) {
               floorFingerDetectorRef.current.reset();
             }
 
-            if (!fingersTogether && hand.palmVelocity[0] <= -300) {
-              const hSwipe = horizontalSwipeDetectorRef.current.update(
-                hand.palmVelocity,
-                hand.grabStrength,
-                now,
-              );
-              if (hSwipe.triggered && hSwipe.direction === "left") {
-                flashGesture("swipe");
+            const hSwipe = horizontalSwipeDetectorRef.current.update(
+              hand.palmVelocity,
+              hand.grabStrength,
+              now,
+              count,
+            );
+            if (hSwipe.triggered) {
+              flashGesture("swipe");
+              if (hSwipe.direction === "left") {
                 floorLockRef.current = false;
                 setFloorSelectorLocked(false);
                 floorLockCooldownUntilRef.current = now + 1100;
@@ -442,7 +445,9 @@ export function LeapProvider({ children }: { children: ReactNode }) {
                 const exitEl =
                   document.querySelector<HTMLElement>(".map-plan-card") ??
                   document.querySelector<HTMLElement>(".comedor-tarjeta") ??
-                  document.querySelector<HTMLElement>(".comedor-tipos");
+                  document.querySelector<HTMLElement>(".comedor-tipos") ??
+                  document.querySelector<HTMLElement>(".tablon-cartel") ??
+                  document.querySelector<HTMLElement>(".faq-tarjeta");
                 if (exitEl) {
                   const pr = exitEl.getBoundingClientRect();
                   const exitPos = {
@@ -455,8 +460,6 @@ export function LeapProvider({ children }: { children: ReactNode }) {
                   }
                 }
               }
-            } else {
-              horizontalSwipeDetectorRef.current.reset();
             }
           } else {
             verticalSwipeDetectorRef.current.reset();
@@ -758,7 +761,14 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             ? hitEl?.closest<HTMLElement>(".comedor-dia")
             : null;
           const comedorDiasEl = comedorDiaEl?.closest<HTMLElement>(".comedor-dias");
-          const targetBarEl = floorsEl ?? comedorDiasEl;
+          const activityFilterEl = !mapGesturesOnlyRef.current
+            ? hitEl?.closest<HTMLElement>(".tablon-filtros")
+            : null;
+          const faqFilterEl = !mapGesturesOnlyRef.current
+            ? hitEl?.closest<HTMLElement>(".faq-filtros")
+            : null;
+          const targetBarEl =
+            floorsEl ?? comedorDiasEl ?? activityFilterEl ?? faqFilterEl;
           if (targetBarEl) {
             if (floorHoverStartRef.current === null) {
               floorHoverStartRef.current = now;

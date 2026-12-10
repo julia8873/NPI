@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
 import { useAccessibility } from "../context/AccessibilityContext";
 import { SECTION_THEME_MAP } from "../data/sections";
 import { useGestureTarget, useWaveGoodbye } from "../gestures/hooks";
@@ -21,6 +21,7 @@ interface SectionViewProps {
   enterOffset?: { dx: number; dy: number };
   onBack: () => void;
   onNavigateSection: (id: SectionId) => void;
+  onFilterSelectionModeChange: (active: boolean) => void;
 }
 
 /**
@@ -33,19 +34,29 @@ export function SectionView({
   enterOffset = { dx: 0, dy: 0 },
   onBack,
   onNavigateSection,
+  onFilterSelectionModeChange,
 }: SectionViewProps) {
   const { t } = useAccessibility();
+  const [filterSelectionMode, setFilterSelectionMode] = useState(false);
   const theme = SECTION_THEME_MAP[sectionId];
   const copy = t.sections[sectionId];
+  const reportFilterSelectionMode = useCallback(
+    (active: boolean) => {
+      setFilterSelectionMode(active);
+      onFilterSelectionModeChange(active);
+    },
+    [onFilterSelectionModeChange],
+  );
 
   // Gesto reutilizable "Adiós ×3" para volver al menú principal
-  useWaveGoodbye(onBack);
+  useWaveGoodbye(onBack, !filterSelectionMode);
 
   const { ref: backRef, isHovered: backHovered, fistProgress: backFist } =
     useGestureTarget<HTMLButtonElement>({
       id: "section-back-btn",
       onSelect: onBack,
       priority: 2,
+      disabled: filterSelectionMode,
     });
 
   const style = {
@@ -58,45 +69,56 @@ export function SectionView({
     "--enter-dy": `${enterOffset.dy}px`,
   } as CSSProperties;
 
-  return (
-    <main className={`section-view enter-${transitionMode}`} style={style}>
-      {/* Barra superior con botón de regreso */}
-      <div className="section-view-topbar">
-        <button
-          ref={backRef}
-          type="button"
-          style={
-            {
-              "--btn-press": backHovered ? `${(backFist * 3).toFixed(1)}px` : "0px",
-              "--btn-bevel": backHovered ? `${(4 - backFist * 3).toFixed(1)}px` : "4px",
-            } as CSSProperties
-          }
-          className={`back-pill-btn ${backHovered ? "is-hovered" : ""}`}
-          onClick={onBack}
-        >
-          <span aria-hidden="true">←</span>
-          <span>{t.gestures.backToMenu}</span>
-        </button>
-      </div>
+  const backButton = (
+    <button
+      ref={backRef}
+      type="button"
+      disabled={filterSelectionMode}
+      style={
+        {
+          "--btn-press": backHovered ? `${(backFist * 3).toFixed(1)}px` : "0px",
+          "--btn-bevel": backHovered ? `${(4 - backFist * 3).toFixed(1)}px` : "4px",
+        } as CSSProperties
+      }
+      className={`back-pill-btn section-back-btn ${backHovered ? "is-hovered" : ""}`}
+      onClick={onBack}
+    >
+      <span aria-hidden="true">←</span>
+      <span>{t.gestures.backToMenu}</span>
+    </button>
+  );
 
-      {/* Cabecera grande de la sección (oculta en mapa para dar máximo espacio al plano) */}
+  const sectionHeading = (
+    <div className={`section-view-heading ${sectionId === "mapa" ? "is-map" : ""}`}>
       {sectionId !== "mapa" && (
-        <div className="section-hero-card">
-          <div className="section-icon-badge large">
-            <SectionIcon id={sectionId} />
-          </div>
-          <div>
-            <h1 className="section-hero-title">{copy.title}</h1>
-            <p className="section-hero-subtitle">{copy.subtitle}</p>
-          </div>
+        <div className="section-icon-badge large">
+          <SectionIcon id={sectionId} />
         </div>
       )}
+      <div className="section-view-heading-copy">
+        <div className="section-view-title-row">
+          <h1 className="section-hero-title">{copy.title}</h1>
+        </div>
+        {sectionId !== "mapa" && (
+          <p className="section-hero-subtitle">{copy.subtitle}</p>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <main className={`section-view enter-${transitionMode}`} style={style}>
+      <div className="section-view-topbar">{backButton}</div>
+      {sectionHeading}
 
       {/* Contenido real de la sección o placeholder para el resto */}
       {sectionId === "mapa" ? (
         <MapSection onNavigateSection={onNavigateSection} />
       ) : sectionId === "actividades" ? (
-        <ActivitiesSection onNavigateSection={onNavigateSection} />
+        <ActivitiesSection
+          onNavigateSection={onNavigateSection}
+          onFilterModeChange={reportFilterSelectionMode}
+        />
       ) : sectionId === "profesorado" ? (
         <ProfesoradoSection onNavigateSection={onNavigateSection} />
       ) : sectionId === "asignaturas" ? (
@@ -108,7 +130,10 @@ export function SectionView({
       ) : sectionId === "comedor" ? (
         <ComedorSection onNavigateSection={onNavigateSection} />
       ) : sectionId === "faq" ? (
-        <FaqSection onNavigateSection={onNavigateSection} />
+        <FaqSection
+          onNavigateSection={onNavigateSection}
+          onFilterModeChange={reportFilterSelectionMode}
+        />
       ) : (
         <div className="section-placeholder">
           <div className="placeholder-icon" aria-hidden="true">

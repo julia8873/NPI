@@ -17,6 +17,10 @@
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
+.comun-confirmar.is-hover-confirmando {
+  --confirmar-duracion: 2.5s;
+}
+
 .comun-confirmar.is-hovered,
 .comun-confirmar:hover {
   transform: scale(1.03);

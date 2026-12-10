@@ -18,6 +18,8 @@ interface GestureGuideBarProps {
   inSection?: boolean;
   /** Sección activa actual para adaptar los gestos mostrados en la barra inferior. */
   sectionId?: SectionId | null;
+  /** Oculta el resto de gestos mientras se elige una categoría con los dedos. */
+  filterSelectionMode?: boolean;
 }
 
 /**
@@ -27,6 +29,7 @@ interface GestureGuideBarProps {
 export function GestureGuideBar({
   inSection = false,
   sectionId = null,
+  filterSelectionMode = false,
 }: GestureGuideBarProps) {
   const { language, t } = useAccessibility();
   const {
@@ -65,8 +68,8 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "Dedos juntos ↑↓: subir/bajar"
-                : "Fingers together ↑↓: floor"}
+                ? "Junta los dedos y desliza arriba/abajo: cambia de planta"
+                : "Keep fingers together and swipe up/down: change floor"}
             </span>
           </div>
 
@@ -76,8 +79,8 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "👍 Sótano · 👍☝️ PB · 1–5 dedos: P1–5"
-                : "👍 B1 · 👍☝️ GF · 1–5 fingers: F1–5"}
+                ? "👍 Sótano · 👍+☝️ planta baja · 1–5 dedos: plantas 1–5"
+                : "👍 Basement · 👍+☝️ ground floor · 1–5 fingers: floors 1–5"}
             </span>
           </div>
 
@@ -90,7 +93,9 @@ export function GestureGuideBar({
               <SwipeGlyph className="gesture-svg" />
             </span>
             <span>
-              {language === "es" ? "Palma izq.: salir" : "Swipe left: exit"}
+              {language === "es"
+                ? "Desliza la palma abierta a la izquierda para salir"
+                : "Swipe your open palm left to exit"}
             </span>
           </div>
         </>
@@ -106,8 +111,8 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "Pulgar + puño: mover mapa"
-                : "Thumb + fist: pan map"}
+                ? "Pulgar + puño: desplaza el mapa"
+                : "Thumb + fist: move the map"}
             </span>
           </div>
 
@@ -121,8 +126,8 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "1–5 dedos quietos: zoom"
-                : "1–5 steady fingers: zoom"}
+                ? "Mantén 1–5 dedos quietos para ajustar el zoom"
+                : "Hold 1–5 fingers still to adjust the zoom"}
             </span>
           </div>
 
@@ -135,7 +140,9 @@ export function GestureGuideBar({
               <SwipeGlyph className="gesture-svg" />
             </span>
             <span>
-              {language === "es" ? "Palma izq.: salir" : "Swipe left: exit"}
+              {language === "es"
+                ? "Desliza la palma abierta a la izquierda para salir"
+                : "Swipe your open palm left to exit"}
             </span>
           </div>
         </>
@@ -147,8 +154,8 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "Mueve mano: girar 3D"
-                : "Move hand: rotate 3D"}
+                ? "Mueve la mano para girar el modelo 3D"
+                : "Move your hand to rotate the 3D model"}
             </span>
           </div>
 
@@ -162,8 +169,8 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "Mantén puño: planos 2D"
-                : "Hold fist: 2D plans"}
+                ? "Mantén el puño cerrado para ver los planos 2D"
+                : "Hold your fist closed to see the 2D floor plans"}
             </span>
           </div>
 
@@ -176,7 +183,9 @@ export function GestureGuideBar({
               <SwipeGlyph className="gesture-svg" />
             </span>
             <span>
-              {language === "es" ? "Palma izq.: salir" : "Swipe left: exit"}
+              {language === "es"
+                ? "Desliza la palma abierta a la izquierda para salir"
+                : "Swipe your open palm left to exit"}
             </span>
           </div>
         </>
@@ -203,8 +212,8 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "Mantén puño: 2D / 3D"
-                : "Hold fist: 2D / 3D"}
+                ? "Mantén el puño cerrado 1 s para alternar 2D/3D"
+                : "Hold your fist closed for 1 s to switch between 2D/3D"}
             </span>
           </div>
 
@@ -218,11 +227,18 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "Pulgar + puño: fijar mapa"
-                : "Thumb + fist: lock map"}
+                ? "Pulgar + puño: fija el mapa para moverlo"
+                : "Thumb + fist: lock the map to move it"}
             </span>
           </div>
         </>
+      ) : isActivities && filterSelectionMode ? (
+        <div className="gesture-hint hint-emphasized">
+          <span className="gesture-icon-wrap">
+            <HandGlyph className="gesture-svg" />
+          </span>
+          <span>{t.activitiesUi.barFilterMode}</span>
+        </div>
       ) : isActivities ? (
         /* Ayuda gestual del Tablón de Actividades (Miguel) */
         <>
@@ -237,18 +253,11 @@ export function GestureGuideBar({
             <span>{t.activitiesUi.barSwipeH}</span>
           </div>
 
-          <div
-            className={`gesture-hint ${
-              lastGestureFeedback === "swipe-up" ||
-              lastGestureFeedback === "swipe-down"
-                ? "hint-active"
-                : ""
-            }`}
-          >
+          <div className="gesture-hint">
             <span className="gesture-icon-wrap">
-              <VerticalSwipeGlyph className="gesture-svg" />
+              <HandGlyph className="gesture-svg" />
             </span>
-            <span>{t.activitiesUi.barSwipeV}</span>
+            <span>{t.activitiesUi.barSelectCategory}</span>
           </div>
 
           <div
@@ -262,6 +271,17 @@ export function GestureGuideBar({
             <span>{t.activitiesUi.barPinch}</span>
           </div>
         </>
+      ) : isComedor && floorSelectorLocked ? (
+        <div className="gesture-hint hint-emphasized">
+          <span className="gesture-icon-wrap">
+            <HandGlyph className="gesture-svg" />
+          </span>
+          <span>
+            {language === "es"
+              ? "Mantén 1–5 dedos para elegir el día · desliza la palma abierta a la izquierda para salir"
+              : "Hold 1–5 fingers to choose a day · swipe your open palm left to exit"}
+          </span>
+        </div>
       ) : isComedor ? (
         /* Ayuda gestual del Comedor (Miguel) */
         <>
@@ -344,6 +364,13 @@ export function GestureGuideBar({
             <span>{t.asignaturasUi.barBack}</span>
           </div>
         </>
+      ) : isFaq && filterSelectionMode ? (
+        <div className="gesture-hint hint-emphasized">
+          <span className="gesture-icon-wrap">
+            <HandGlyph className="gesture-svg" />
+          </span>
+          <span>{t.faqUi.barFilterMode}</span>
+        </div>
       ) : isFaq ? (
         <>
           <div
@@ -365,10 +392,10 @@ export function GestureGuideBar({
                 : ""
             }`}
           >
-            <span className="gesture-icon-wrap gesture-icon-vertical">
-              <SwipeGlyph className="gesture-svg" />
+            <span className="gesture-icon-wrap">
+              <HandGlyph className="gesture-svg" />
             </span>
-            <span>{t.faqUi.barSwipeV}</span>
+            <span>{t.faqUi.barSelectCategory}</span>
           </div>
 
           <div
@@ -430,7 +457,10 @@ export function GestureGuideBar({
         </>
       )}
 
-      {!isMapSubLock && inSection && (
+      {!isMapSubLock &&
+        !(isComedor && floorSelectorLocked) &&
+        inSection &&
+        !filterSelectionMode && (
         <div
           className={`gesture-hint ${inSection ? "hint-emphasized" : ""} ${
             waveProgress > 0 || lastGestureFeedback === "wave"

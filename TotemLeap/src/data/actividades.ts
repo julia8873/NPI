@@ -9,7 +9,7 @@ import type { Language } from "../i18n/translations";
 /** Texto en los dos idiomas del tótem. */
 export type Texto = Record<Language, string>;
 
-/** Filtros del tablón, en el orden en que se recorren con el swipe vertical. */
+/** Filtros del tablón, en el orden que corresponde a 1–5 dedos. */
 export const FILTROS_ACTIVIDAD = [
   "todas",
   "charlas",

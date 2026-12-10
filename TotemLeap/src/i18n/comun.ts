@@ -7,6 +7,7 @@ export interface TextosComunes {
   siguiente: string;
   pellizcaParaCerrar: string;
   mantenPuno: string;
+  mantenerMano: string;
   cerrar: string;
 }
 
@@ -17,6 +18,7 @@ export const TEXTOS_COMUNES: Record<Language, TextosComunes> = {
     siguiente: "Siguiente",
     pellizcaParaCerrar: "Pellizca otra vez para cerrar",
     mantenPuno: "Mantén el puño cerrado",
+    mantenerMano: "Mantén la mano sobre el botón",
     cerrar: "Cerrar",
   },
   en: {
@@ -24,6 +26,7 @@ export const TEXTOS_COMUNES: Record<Language, TextosComunes> = {
     siguiente: "Next",
     pellizcaParaCerrar: "Pinch again to close",
     mantenPuno: "Keep your fist closed",
+    mantenerMano: "Keep your hand over the button",
     cerrar: "Close",
   },
 };
