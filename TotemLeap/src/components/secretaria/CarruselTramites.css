@@ -24,7 +24,7 @@
 .secre-ficha-nombre {
   margin: 0;
   color: #0f172a;
-  font-size: calc(clamp(1.15rem, 2.4vh, 1.6rem) * min(var(--font-scale), 1.1));
+  font-size: calc(clamp(1.08rem, 2.2vh, 1.5rem) * min(var(--font-scale), 1.05));
   font-weight: 800;
   line-height: 1.15;
 }
@@ -32,7 +32,7 @@
 .secre-ficha-descripcion {
   margin: 0;
   color: #475569;
-  font-size: calc(clamp(0.92rem, 1.8vh, 1.15rem) * var(--font-scale));
+  font-size: calc(clamp(0.88rem, 1.65vh, 1.08rem) * var(--font-scale));
   line-height: 1.35;
 }
 
@@ -69,7 +69,7 @@
   display: flex;
   gap: 0.5rem;
   color: #334155;
-  font-size: calc(clamp(0.9rem, 1.7vh, 1.08rem) * var(--font-scale));
+  font-size: calc(clamp(0.86rem, 1.55vh, 1.02rem) * var(--font-scale));
   line-height: 1.3;
 }
 
