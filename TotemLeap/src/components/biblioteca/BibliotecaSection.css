@@ -8,8 +8,7 @@
   --relleno-suave: #d3ebe6;
   flex: 1;
   min-height: 0;
-  /* Último recurso en ventanas muy bajas: con el Leap no se puede hacer scroll */
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: clamp(10px, 1.4vh, 16px);
@@ -20,7 +19,8 @@
 .biblio-libros,
 .biblio-prestamos {
   position: relative;
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: clamp(8px, 1.4vh, 18px);
@@ -34,6 +34,18 @@
 /* Los libros ocupan lo justo: el alto que sobre es para las salas */
 .biblio-libros {
   flex-grow: 0;
+}
+
+@media (orientation: portrait) {
+  .biblio-aulas,
+  .biblio-libros {
+    gap: clamp(6px, 0.8vh, 12px);
+    padding-block: clamp(8px, 1vh, 18px);
+  }
+
+  .biblio-aulas {
+    flex: 1 1 0;
+  }
 }
 
 /* Con la ficha de una sala abierta, los libros se ocultan y la ficha ocupa toda la sección */

@@ -48,6 +48,9 @@ export interface TextosBiblioteca {
   estanteria: (numero: number) => string;
   signatura: (signatura: string) => string;
   llevameLibro: string;
+  barraVolverLibro: string;
+  barraReservarLibro: string;
+  barraLlevameLibro: string;
   misPrestamos: string;
   prestamosDe: (titular: string) => string;
   devolverEn: (dias: number) => string;
@@ -96,7 +99,7 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     horaPasada: "Esa hora ya ha pasado: elige otra",
     llevame: "Llévame a la sala",
     volver: "Volver",
-    pistaVolver: "Desliza las dos manos a la izquierda para volver",
+    pistaVolver: "Desliza la palma abierta a la izquierda para volver al plano",
     destacadosTitulo: "Destacados de la semana",
     destacadosPestana: "Destacados",
     pistaDeslizarLibros: "Desliza la mano para pasar",
@@ -113,6 +116,9 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     estanteria: (numero) => `Estantería ${numero}`,
     signatura: (signatura) => `Signatura ${signatura}`,
     llevameLibro: "Llévame a la biblioteca",
+    barraVolverLibro: "Desliza la palma abierta a la izquierda para volver a los libros",
+    barraReservarLibro: "Mantén la mano sobre «Reservar libro» para reservarlo",
+    barraLlevameLibro: "Cierra el puño sobre «Llévame a la biblioteca» para ir",
     misPrestamos: "Mis préstamos",
     prestamosDe: (titular) => `Préstamos de ${titular}`,
     devolverEn: (dias) =>
@@ -154,7 +160,7 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     horaPasada: "That time has already passed: choose another",
     llevame: "Take me to the room",
     volver: "Back",
-    pistaVolver: "Swipe both hands left to go back",
+    pistaVolver: "Swipe your open palm left to return to the floor plan",
     destacadosTitulo: "This week's picks",
     destacadosPestana: "Picks",
     pistaDeslizarLibros: "Swipe your hand to browse",
@@ -171,6 +177,9 @@ export const TEXTOS_BIBLIOTECA: Record<Language, TextosBiblioteca> = {
     estanteria: (numero) => `Shelf ${numero}`,
     signatura: (signatura) => `Call number ${signatura}`,
     llevameLibro: "Take me to the library",
+    barraVolverLibro: "Swipe your open palm left to return to the books",
+    barraReservarLibro: "Hold your hand over “Reserve book” to reserve it",
+    barraLlevameLibro: "Close your fist over “Take me to the library” to go there",
     misPrestamos: "My loans",
     prestamosDe: (titular) => `${titular}'s loans`,
     devolverEn: (dias) => (dias <= 0 ? "Return it today" : dias === 1 ? "Return it tomorrow" : `${dias} days left`),

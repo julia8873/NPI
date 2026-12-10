@@ -10,6 +10,7 @@ export interface TextosTui {
   cancelar: string;
   simular: string;
   pistaCancelar: string;
+  pistaCancelarPalma: string;
 }
 
 /** Textos del módulo TUI por idioma; se leen con el `language` de `useAccessibility()`. */
@@ -23,6 +24,7 @@ export const TEXTOS_TUI: Record<Language, TextosTui> = {
     cancelar: "Cancelar",
     simular: "Simular TUI",
     pistaCancelar: "Desliza las dos manos a la izquierda para cancelar",
+    pistaCancelarPalma: "Desliza la palma abierta a la izquierda para cancelar",
   },
   en: {
     titulo: "Confirm with your student card",
@@ -33,5 +35,6 @@ export const TEXTOS_TUI: Record<Language, TextosTui> = {
     cancelar: "Cancel",
     simular: "Simulate card",
     pistaCancelar: "Swipe both hands left to cancel",
+    pistaCancelarPalma: "Swipe your open palm left to cancel",
   },
 };

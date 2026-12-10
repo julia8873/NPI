@@ -20,6 +20,11 @@ interface GestureGuideBarProps {
   sectionId?: SectionId | null;
   /** Oculta el resto de gestos mientras se elige una categoría con los dedos. */
   filterSelectionMode?: boolean;
+  /** Adapta las indicaciones a las acciones disponibles en la ficha de un libro. */
+  bookDetailOpen?: boolean;
+  bookCanReserve?: boolean;
+  /** Sustituye las indicaciones de libros por la navegación de la ficha de sala. */
+  roomDetailOpen?: boolean;
 }
 
 /**
@@ -30,6 +35,9 @@ export function GestureGuideBar({
   inSection = false,
   sectionId = null,
   filterSelectionMode = false,
+  bookDetailOpen = false,
+  bookCanReserve = false,
+  roomDetailOpen = false,
 }: GestureGuideBarProps) {
   const { language, t } = useAccessibility();
   const {
@@ -278,6 +286,48 @@ export function GestureGuideBar({
               <PinchGlyph className="gesture-svg" />
             </span>
             <span>{TEXTOS_SECRETARIA[language].barraPinza}</span>
+          </div>
+        </>
+      ) : isBiblioteca && roomDetailOpen ? (
+        <div
+          className={`gesture-hint hint-emphasized ${
+            lastGestureFeedback === "swipe" ? "hint-active" : ""
+          }`}
+        >
+          <span className="gesture-icon-wrap">
+            <SwipeGlyph className="gesture-svg" />
+          </span>
+          <span>{TEXTOS_BIBLIOTECA[language].pistaVolver}</span>
+        </div>
+      ) : isBiblioteca && bookDetailOpen ? (
+        <>
+          <div
+            className={`gesture-hint hint-emphasized ${
+              lastGestureFeedback === "swipe" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <SwipeGlyph className="gesture-svg" />
+            </span>
+            <span>{TEXTOS_BIBLIOTECA[language].barraVolverLibro}</span>
+          </div>
+          {bookCanReserve && (
+            <div className="gesture-hint">
+              <span className="gesture-icon-wrap">
+                <HandGlyph className="gesture-svg" />
+              </span>
+              <span>{TEXTOS_BIBLIOTECA[language].barraReservarLibro}</span>
+            </div>
+          )}
+          <div
+            className={`gesture-hint ${
+              lastGestureFeedback === "fist" ? "hint-active" : ""
+            }`}
+          >
+            <span className="gesture-icon-wrap">
+              <FistGlyph className="gesture-svg" />
+            </span>
+            <span>{TEXTOS_BIBLIOTECA[language].barraLlevameLibro}</span>
           </div>
         </>
       ) : isBiblioteca ? (

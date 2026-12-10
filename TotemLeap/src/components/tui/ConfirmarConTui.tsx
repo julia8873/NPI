@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAccessibility } from "../../context/AccessibilityContext";
 import { buscarTui, TUI_SIMULADA, type Tui } from "../../data/tui";
 import { GestureLayer } from "../../gestures/GestureLayer";
-import { useLeap, useTwoHandSwipe, useWaveGoodbye } from "../../gestures/hooks";
+import { useHorizontalSwipe, useLeap, useTwoHandSwipe, useWaveGoodbye } from "../../gestures/hooks";
 import { TEXTOS_TUI } from "../../i18n/tui";
 import { BotonGesto } from "../BotonGesto";
 import { PistaGesto } from "../comunes/PistaGesto";
@@ -20,6 +20,8 @@ interface ConfirmarConTuiProps {
   resumen: ReactNode;
   onConfirmada: (tui: Tui) => void;
   onCancelar: () => void;
+  /** Gesto para cancelar antes de leer la TUI. */
+  gestoCancelar?: "dosManos" | "palma";
 }
 
 type Fase = "esperando" | "leyendo" | "confirmada" | "error";
@@ -39,22 +41,27 @@ const DURACION_MS: Record<Exclude<Fase, "esperando">, number> = {
  * `Tui = { numero: string; titular: string }` (se importa de aquí o de `data/tui`).
  * - Mientras está abierto, la pantalla de detrás no recibe ningún gesto (va en una `GestureLayer`):
  *   no hace falta desactivar tus hooks.
- * - "Dos manos ←", "Adiós ×3", el botón Cancelar o ~20 s sin mano delante del sensor llaman a
+ * - El swipe configurado, "Adiós ×3", el botón Cancelar o ~20 s sin mano delante del sensor llaman a
  *   `onCancelar` (solo antes de leer una tarjeta). Se llama a uno solo de los dos callbacks, una vez.
  * - Privacidad de kiosco: en pantalla solo sale el titular abreviado ("Izaro C."), nunca el número.
  * - Sin lector: tecla T, o el botón "Simular TUI" con el simulador activo.
  */
-export function ConfirmarConTui({ abierto, ...props }: ConfirmarConTuiProps) {
+export function ConfirmarConTui({ abierto, gestoCancelar = "dosManos", ...props }: ConfirmarConTuiProps) {
   // Montarlo solo abierto hace que cada apertura empiece en "esperando".
   if (!abierto) return null;
   return (
     <GestureLayer>
-      <ModalTui {...props} />
+      <ModalTui {...props} gestoCancelar={gestoCancelar} />
     </GestureLayer>
   );
 }
 
-function ModalTui({ resumen, onConfirmada, onCancelar }: Omit<ConfirmarConTuiProps, "abierto">) {
+function ModalTui({
+  resumen,
+  onConfirmada,
+  onCancelar,
+  gestoCancelar,
+}: Omit<ConfirmarConTuiProps, "abierto">) {
   const { language } = useAccessibility();
   const textos = TEXTOS_TUI[language];
   const { simulatorEnabled } = useLeap();
@@ -78,9 +85,11 @@ function ModalTui({ resumen, onConfirmada, onCancelar }: Omit<ConfirmarConTuiPro
   const cancelar = () => terminarCon(onCancelar);
 
   useLectorTui(leer, puedeLeer);
-  useTwoHandSwipe((sentido) => {
+  const cancelarConSwipe = (sentido: "left" | "right") => {
     if (sentido === "left") cancelar();
-  }, puedeLeer);
+  };
+  useTwoHandSwipe(cancelarConSwipe, puedeLeer && gestoCancelar === "dosManos");
+  useHorizontalSwipe(cancelarConSwipe, puedeLeer && gestoCancelar === "palma");
   useWaveGoodbye(cancelar, puedeLeer);
   useInactividad(cancelar, puedeLeer);
 
@@ -146,7 +155,7 @@ function ModalTui({ resumen, onConfirmada, onCancelar }: Omit<ConfirmarConTuiPro
             </BotonGesto>
           )}
         </div>
-        <PistaGesto texto={textos.pistaCancelar} />
+        <PistaGesto texto={gestoCancelar === "palma" ? textos.pistaCancelarPalma : textos.pistaCancelar} />
       </div>
 
       <span className="tui-flecha-lector" aria-hidden="true">↘</span>

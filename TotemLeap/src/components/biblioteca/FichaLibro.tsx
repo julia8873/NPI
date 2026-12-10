@@ -1,9 +1,9 @@
+import { useEffect } from "react";
 import { useAccessibility } from "../../context/AccessibilityContext";
 import { disponibilidadLibro, reservasLibros, type Libro, type ReservaLibro } from "../../data/biblioteca";
 import { TEXTOS_BIBLIOTECA } from "../../i18n/biblioteca";
 import { formatearDia } from "../../i18n/comun";
 import { BotonGesto } from "../BotonGesto";
-import { CabeceraVolver } from "../comunes/CabeceraVolver";
 import { ConfirmarManteniendo } from "../comunes/ConfirmarManteniendo";
 import { useAhora } from "../comunes/useAhora";
 import { SimboloEstado } from "./EstadoSala";
@@ -16,16 +16,24 @@ interface FichaLibroProps {
   reservaPropia?: ReservaLibro;
   /** Por qué no se pudo reservar (p. ej. ya lo tiene en préstamo), o null. */
   aviso: string | null;
+  onReserveAvailabilityChange: (canReserve: boolean) => void;
   onReservar: () => void;
   onLlevame: () => void;
-  onVolver: () => void;
 }
 
 /**
  * Ficha de un libro: portada, disponibilidad y ubicación. Mantener la mano sobre "Reservar" → reservarlo.
- * Atrás con el botón o las dos manos.
+ * Atrás deslizando la palma abierta a la izquierda.
  */
-export function FichaLibro({ idBase, libro, reservaPropia, aviso, onReservar, onLlevame, onVolver }: FichaLibroProps) {
+export function FichaLibro({
+  idBase,
+  libro,
+  reservaPropia,
+  aviso,
+  onReserveAvailabilityChange,
+  onReservar,
+  onLlevame,
+}: FichaLibroProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_BIBLIOTECA[language];
   const disponibilidad = disponibilidadLibro(libro, useAhora(), reservasLibros.useValor());
@@ -57,10 +65,12 @@ export function FichaLibro({ idBase, libro, reservaPropia, aviso, onReservar, on
 
   const puedeReservar = !reservaPropia && (disponibilidad.tipo === "disponible" || !disponibilidad.reservado);
 
+  useEffect(() => {
+    onReserveAvailabilityChange(puedeReservar);
+  }, [onReserveAvailabilityChange, puedeReservar]);
+
   return (
     <div className="biblio-ficha">
-      <CabeceraVolver id={`${idBase}-volver`} textoVolver={textos.volver} pista={textos.pistaVolver} onVolver={onVolver} />
-
       <div className="biblio-ficha-libro">
         <PortadaLibro libro={libro} />
         <div className="biblio-ficha-libro-datos">

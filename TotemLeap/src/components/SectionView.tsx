@@ -22,6 +22,8 @@ interface SectionViewProps {
   onBack: () => void;
   onNavigateSection: (id: SectionId) => void;
   onFilterSelectionModeChange: (active: boolean) => void;
+  onBookDetailGuideChange: (open: boolean, canReserve: boolean) => void;
+  onRoomDetailChange: (open: boolean) => void;
 }
 
 /**
@@ -35,6 +37,8 @@ export function SectionView({
   onBack,
   onNavigateSection,
   onFilterSelectionModeChange,
+  onBookDetailGuideChange,
+  onRoomDetailChange,
 }: SectionViewProps) {
   const { t } = useAccessibility();
   const [filterSelectionMode, setFilterSelectionMode] = useState(false);
@@ -126,7 +130,11 @@ export function SectionView({
       ) : sectionId === "secretaria" ? (
         <SecretariaSection />
       ) : sectionId === "biblioteca" ? (
-        <BibliotecaSection onNavigateSection={onNavigateSection} />
+        <BibliotecaSection
+          onNavigateSection={onNavigateSection}
+          onBookDetailGuideChange={onBookDetailGuideChange}
+          onRoomDetailChange={onRoomDetailChange}
+        />
       ) : sectionId === "comedor" ? (
         <ComedorSection onNavigateSection={onNavigateSection} />
       ) : sectionId === "faq" ? (

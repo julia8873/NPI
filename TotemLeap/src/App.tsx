@@ -38,6 +38,8 @@ function TotemShell() {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [activeSection, setActiveSection] = useState<SectionId | null>(null);
   const [filterSelectionMode, setFilterSelectionMode] = useState(false);
+  const [bookDetailGuide, setBookDetailGuide] = useState({ open: false, canReserve: false });
+  const [roomDetailOpen, setRoomDetailOpen] = useState(false);
   const [screensaverPhase, setScreensaverPhase] = useState<ScreensaverPhase>("closed");
   const [menuEnterMode, setMenuEnterMode] = useState<MenuEnterMode>("initial");
   const [returningSection, setReturningSection] = useState<SectionId | null>(null);
@@ -50,8 +52,16 @@ function TotemShell() {
 
   const { handsCount, simulatorEnabled } = useLeap();
 
+  const reportBookDetailGuide = useCallback((open: boolean, canReserve: boolean) => {
+    setBookDetailGuide((current) =>
+      current.open === open && current.canReserve === canReserve ? current : { open, canReserve },
+    );
+  }, []);
+
   const enterSectionFromMenu = useCallback((id: SectionId) => {
     setFilterSelectionMode(false);
+    setBookDetailGuide({ open: false, canReserve: false });
+    setRoomDetailOpen(false);
     const frameEl = frameRef.current;
     const cardEl = frameEl?.querySelector<HTMLElement>(`[data-section-id="section-${id}"]`);
 
@@ -85,6 +95,8 @@ function TotemShell() {
 
   const navigateBetweenSections = useCallback((nextId: SectionId) => {
     setFilterSelectionMode(false);
+    setBookDetailGuide({ open: false, canReserve: false });
+    setRoomDetailOpen(false);
     setMorphGhost(null);
     setReturningSection(null);
     setSectionTransition({ mode: "between-sections", dx: 0, dy: 0 });
@@ -93,6 +105,8 @@ function TotemShell() {
 
   const backToMenu = useCallback(() => {
     setFilterSelectionMode(false);
+    setBookDetailGuide({ open: false, canReserve: false });
+    setRoomDetailOpen(false);
     setMorphGhost(null);
     setReturningSection(activeSection);
     setMenuEnterMode("from-section");
@@ -101,6 +115,8 @@ function TotemShell() {
 
   const wakeToMainMenu = useCallback(() => {
     setFilterSelectionMode(false);
+    setBookDetailGuide({ open: false, canReserve: false });
+    setRoomDetailOpen(false);
     setMorphGhost(null);
     setReturningSection(null);
     setActiveSection(null);
@@ -218,6 +234,8 @@ function TotemShell() {
                 onBack={backToMenu}
                 onNavigateSection={navigateBetweenSections}
                 onFilterSelectionModeChange={setFilterSelectionMode}
+                onBookDetailGuideChange={reportBookDetailGuide}
+                onRoomDetailChange={setRoomDetailOpen}
               />
             )}
 
@@ -225,6 +243,9 @@ function TotemShell() {
               inSection={activeSection !== null}
               sectionId={activeSection}
               filterSelectionMode={filterSelectionMode}
+              bookDetailOpen={activeSection === "biblioteca" && bookDetailGuide.open}
+              bookCanReserve={bookDetailGuide.canReserve}
+              roomDetailOpen={activeSection === "biblioteca" && roomDetailOpen}
             />
           </>
         )}

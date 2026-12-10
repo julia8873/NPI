@@ -44,7 +44,7 @@ interface AulasEstudioProps {
   onLlevame: (destino: string) => void;
   /** Avisa de cuándo hay una ficha de sala abierta (la sección oculta los libros y apaga sus gestos). */
   onFichaAbierta: (abierta: boolean) => void;
-  /** False mientras la sección la oculta ("Mis préstamos"): no escucha "dos manos ←". */
+  /** False mientras la sección la oculta ("Mis préstamos"): no escucha el gesto de volver. */
   activo: boolean;
 }
 
@@ -57,12 +57,12 @@ interface AulasEstudioProps {
 export function AulasEstudio({ onLlevame, onFichaAbierta, activo }: AulasEstudioProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_BIBLIOTECA[language];
-  const { vista, abrir, volver } = usePilaVistas(VISTA_INICIAL, activo);
   const ahora = useAhora();
   const reservas = reservasAulas.useValor();
   const [reservasPropias, setReservasPropias] = useState<ReservaAula[]>([]);
   const [pendiente, setPendiente] = useState<ReservaPendiente | null>(null);
   const [aviso, setAviso] = useState<Aviso | null>(null);
+  const { vista, abrir } = usePilaVistas(VISTA_INICIAL, activo && pendiente === null, "palma");
 
   const fichaAbierta = vista.tipo === "ficha";
   useEffect(() => onFichaAbierta(fichaAbierta), [fichaAbierta, onFichaAbierta]);
@@ -114,7 +114,6 @@ export function AulasEstudio({ onLlevame, onFichaAbierta, activo }: AulasEstudio
         onElegirHora={() => setAviso(null)}
         onReservar={pedirReserva}
         onLlevame={() => onLlevame(aula.destinoMapa)}
-        onVolver={volver}
       />
     );
   };
@@ -150,6 +149,7 @@ export function AulasEstudio({ onLlevame, onFichaAbierta, activo }: AulasEstudio
         }
         onConfirmada={confirmarReserva}
         onCancelar={() => setPendiente(null)}
+        gestoCancelar="palma"
       />
     </section>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAccessibility } from "../../context/AccessibilityContext";
 import {
   buscarLibro,
@@ -47,23 +47,40 @@ interface LibrosBibliotecaProps {
   activo: boolean;
   onLlevame: (destino: string) => void;
   onMisPrestamos: () => void;
+  onBookDetailGuideChange: (open: boolean, canReserve: boolean) => void;
 }
 
 /**
  * Mitad inferior de Biblioteca: un estante de libros cada vez. Swipe horizontal o flechas pasan libros; juntar y abrir
  * los dedos (gesto propio) pasa al siguiente estante, y las pestañas van directas con el puño. Puño sobre un libro →
- * ficha, donde se reserva (puño mantenido + TUI). Los destacados pasan solos mientras no haya una mano en esta mitad.
+ * ficha, donde se reserva (puño mantenido + TUI); palma abierta a la izquierda vuelve al estante. Los destacados pasan solos mientras no haya una mano en esta mitad.
  */
-export function LibrosBiblioteca({ activo, onLlevame, onMisPrestamos }: LibrosBibliotecaProps) {
+export function LibrosBiblioteca({
+  activo,
+  onLlevame,
+  onMisPrestamos,
+  onBookDetailGuideChange,
+}: LibrosBibliotecaProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_BIBLIOTECA[language];
   const { hoveredTargetId } = useLeap();
-  const { vista, abrir, volver } = usePilaVistas(VISTA_INICIAL, activo);
   const [estante, setEstante] = useState<IdEstante>("destacados");
   const [libroPendiente, setLibroPendiente] = useState<Libro | null>(null);
   const [reservasPropias, setReservasPropias] = useState<ReservaLibro[]>([]);
   // Libro que la TUI ya tiene prestado: se avisa en su ficha en vez de reservarlo.
   const [yaPrestado, setYaPrestado] = useState<string | null>(null);
+  const { vista, abrir } = usePilaVistas(
+    VISTA_INICIAL,
+    activo && libroPendiente === null,
+    "palma",
+  );
+  const reportReserveAvailability = useCallback(
+    (canReserve: boolean) => onBookDetailGuideChange(true, canReserve),
+    [onBookDetailGuideChange],
+  );
+  useEffect(() => {
+    if (vista.tipo === "estante") onBookDetailGuideChange(false, false);
+  }, [vista, onBookDetailGuideChange]);
   const libros = librosDelEstante(estante);
   const navegacion = useNavegacionCiclica(libros.length);
   const { paso, mover, irA } = navegacion;
@@ -115,9 +132,9 @@ export function LibrosBiblioteca({ activo, onLlevame, onMisPrestamos }: LibrosBi
           libro={buscarLibro(vista.isbn)}
           reservaPropia={reservasPropias.find(({ isbn }) => isbn === vista.isbn)}
           aviso={yaPrestado === vista.isbn ? textos.yaLoTienes : null}
+          onReserveAvailabilityChange={reportReserveAvailability}
           onReservar={() => setLibroPendiente(buscarLibro(vista.isbn))}
           onLlevame={() => onLlevame(DESTINO_BIBLIOTECA)}
-          onVolver={volver}
         />
       ) : (
         <>
@@ -165,6 +182,7 @@ export function LibrosBiblioteca({ activo, onLlevame, onMisPrestamos }: LibrosBi
         resumen={libroPendiente && textos.resumenReservaLibro(libroPendiente.titulo)}
         onConfirmada={confirmarReserva}
         onCancelar={() => setLibroPendiente(null)}
+        gestoCancelar="palma"
       />
     </section>
   );

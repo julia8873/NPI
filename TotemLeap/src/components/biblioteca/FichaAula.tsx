@@ -13,7 +13,6 @@ import {
 } from "../../data/biblioteca";
 import { formatearHora, TEXTOS_BIBLIOTECA, type TextosBiblioteca } from "../../i18n/biblioteca";
 import { BotonGesto } from "../BotonGesto";
-import { CabeceraVolver } from "../comunes/CabeceraVolver";
 import { ConfirmarManteniendo } from "../comunes/ConfirmarManteniendo";
 import { PistaGesto } from "../comunes/PistaGesto";
 import { useContarDedos } from "../comunes/useContarDedos";
@@ -34,7 +33,6 @@ interface FichaAulaProps {
   onElegirHora: () => void;
   onReservar: (horaInicio: number, horas: number) => void;
   onLlevame: () => void;
-  onVolver: () => void;
 }
 
 const ID_RESERVAR = "biblio-aula-reservar";
@@ -61,7 +59,7 @@ function hastaCuando(ocupacion: OcupacionAula, textos: TextosBiblioteca): string
 /**
  * Ficha de una sala: estado, plazas y equipamiento; luego el puño elige la hora de inicio entre las libres de hoy
  * y las horas se eligen enseñando los dedos (gesto propio, con −/+ de alternativa). Mantener la mano sobre reservar
- * (luego pide la TUI). "Llévame a la sala" abre el mapa. Atrás con el botón o con las dos manos.
+ * (luego pide la TUI). "Llévame a la sala" abre el mapa. Atrás deslizando la palma abierta a la izquierda.
  */
 export function FichaAula({
   aula,
@@ -74,7 +72,6 @@ export function FichaAula({
   onElegirHora,
   onReservar,
   onLlevame,
-  onVolver,
 }: FichaAulaProps) {
   const { language } = useAccessibility();
   const textos = TEXTOS_BIBLIOTECA[language];
@@ -100,18 +97,14 @@ export function FichaAula({
 
   return (
     <div className="biblio-ficha">
-      <CabeceraVolver
-        id="biblio-aula-volver"
-        textoVolver={textos.volver}
-        pista={textos.pistaVolver}
-        onVolver={onVolver}
-        titulo={aula.nombre[language]}
-        accion={
-          <BotonGesto id="biblio-aula-llevame" className="comun-boton biblio-llevame" onSelect={onLlevame}>
-            {textos.llevame}
-          </BotonGesto>
-        }
-      />
+      <div className="comun-cabecera biblio-aula-cabecera">
+        <div className="comun-cabecera-textos">
+          <h2>{aula.nombre[language]}</h2>
+        </div>
+        <BotonGesto id="biblio-aula-llevame" className="comun-boton biblio-llevame" onSelect={onLlevame}>
+          {textos.llevame}
+        </BotonGesto>
+      </div>
 
       <div className="biblio-ficha-resumen">
         <EstadoSala estado={estado} />

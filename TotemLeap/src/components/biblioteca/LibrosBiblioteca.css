@@ -248,6 +248,7 @@
   align-items: stretch;
   gap: clamp(0.75rem, 2vw, 1.25rem);
   width: 100%;
+  margin-top: clamp(1.25rem, 3vh, 1.75rem);
 }
 
 /* Acciones grandes y fáciles de pulsar al abrir la ficha del libro */
@@ -286,6 +287,22 @@
 .biblio-ficha-libro-datos .biblio-estado {
   margin: 0;
   font-size: calc(clamp(1rem, 1.8vh, 1.3rem) * var(--font-scale));
+}
+
+@media (orientation: portrait) {
+  .biblio-pestana {
+    min-height: clamp(2.75rem, 3.2vh, 3.5rem);
+  }
+
+  .biblio-libros .comun-carrusel {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .biblio-estante {
+    flex: 0 1 clamp(8rem, 9vh, 10rem);
+    min-height: 0;
+  }
 }
 
 /* ---------- Pantallas apaisadas (portátil): pestañas a la izquierda y estante pequeño a la derecha ---------- */
