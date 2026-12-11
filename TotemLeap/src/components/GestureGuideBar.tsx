@@ -118,8 +118,8 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "Pulgar + puño: desplaza el mapa"
-                : "Thumb + fist: move the map"}
+                ? "Mueve la palma abierta para desplazar el plano"
+                : "Move your open palm to pan the map"}
             </span>
           </div>
 
@@ -133,8 +133,8 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "Mantén 1–5 dedos quietos para ajustar el zoom"
-                : "Hold 1–5 fingers still to adjust the zoom"}
+                ? "Sube la palma para acercar · bájala para alejar"
+                : "Raise your palm to zoom in · lower it to zoom out"}
             </span>
           </div>
 
@@ -174,8 +174,8 @@ export function GestureGuideBar({
             </span>
             <span>
               {language === "es"
-                ? "Pulgar + puño: fija el mapa para moverlo"
-                : "Thumb + fist: lock the map to move it"}
+                ? "Señala el plano y mantén para explorarlo"
+                : "Point at the map and hold to explore it"}
             </span>
           </div>
         </>

@@ -51,7 +51,8 @@
 
 .comedor-dia-mano {
   width: 100%;
-  height: clamp(68px, 8.5vh, 112px);
+  /* Más pequeñas (antes hasta 112 px): el nombre del día es lo importante */
+  height: clamp(44px, 5vh, 72px);
   object-fit: contain;
   transform: scale(1.12);
   clip-path: inset(0 0 30% 0);

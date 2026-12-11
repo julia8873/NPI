@@ -55,20 +55,31 @@ export function isPointingPose(
   return indice >= 70 && indice >= maxOtros * 1.3;
 }
 
+/**
+ * Zoom del mapa en modo observación según la altura de la palma: 1 (abajo, plano entero) … 5 (arriba,
+ * máximo acercamiento). Usa la misma franja de alturas que el cursor, así que es cómoda.
+ */
+export function nivelZoomPorAltura(alturaMm: number): number {
+  const { alturaAbajo, alturaArriba } = ZONA_MANO_MM;
+  const fraccion = (alturaMm - alturaAbajo) / (alturaArriba - alturaAbajo);
+  return Math.min(5, Math.max(1, 1 + Math.floor(fraccion * 5)));
+}
+
 /** Un parpadeo del Leap (unos fotogramas sin ver la postura) no debe reiniciar el anillo. */
 export const TOLERANCIA_PARPADEO_MS = 300;
 
 /** Cuánto hay que mantener el dedo señalando un botón para pulsarlo. */
-export const TIEMPO_SENALAR_MS = 1000;
+export const TIEMPO_SENALAR_MS = 700;
 /** Cuánto hay que señalar una fila (plantas, días, filtros) para entrar en ella (igual que un botón). */
-export const TIEMPO_SENALAR_FILA_MS = 1000;
+export const TIEMPO_SENALAR_FILA_MS = 800;
 
 /**
  * Suavizado adaptativo: con la mano casi quieta (o al estirar el dedo para señalar) el cursor
  * apenas se mueve; con movimientos amplios responde rápido. Así no tiembla sobre los botones.
  */
 function suavizadoSegunDistancia(distanciaPx: number): number {
-  return Math.min(0.42, Math.max(0.07, 0.07 + distanciaPx / 700));
+  // Antes 0.07 como mínimo: con la mano casi quieta el cursor iba "pillado" detrás de la mano
+  return Math.min(0.5, Math.max(0.14, 0.14 + distanciaPx / 500));
 }
 
 export function mapLeapToScreen(

@@ -2424,3 +2424,10 @@
 .diagnostico-leap-no {
   color: #fca5a5;
 }
+
+/* Mapa en el tótem vertical: manos del selector de plantas más grandes (antes la barra medía 68 px) */
+@media (orientation: portrait) {
+  .map-floors-bar {
+    height: clamp(88px, 8.5vh, 150px);
+  }
+}

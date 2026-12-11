@@ -370,7 +370,7 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
         <div className="map-plan-badge">
           {language === "es" ? currentFloor.nameEs : currentFloor.nameEn}
           {floorMarkers.length === 0 ? ` · ${ui.noMarkersFloor}` : ""}
-          {telemetry.indexHorizontal ? ` · 👍 ${ui.indexPanActive}` : ""}
+          {telemetry.indexHorizontal ? ` · ✋ ${ui.indexPanActive}` : ""}
         </div>
 
         <div ref={viewportRef} className="map-plan-viewport">

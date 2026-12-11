@@ -12,6 +12,7 @@ import {
   TIEMPO_SENALAR_FILA_MS,
   TIEMPO_SENALAR_MS,
   TOLERANCIA_PARPADEO_MS,
+  nivelZoomPorAltura,
   HorizontalSwipeDetector,
   PinchDetector,
   SteadyValueDetector,
@@ -141,9 +142,13 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   /** Tras pulsar, hay que dejar de señalar antes de poder pulsar otra cosa (si no, al abrirse una
    * pantalla nueva se pulsaría lo que quede debajo del dedo). */
   const esperarSoltarRef = useRef(false);
+  /** Dónde estaba el cursor al pulsar: si la mano se aleja de ahí, se puede volver a pulsar sin soltar el dedo. */
+  const posPulsacionRef = useRef<ScreenPoint | null>(null);
   /** Última vez que el Leap vio la postura de señalar (para tolerar parpadeos). */
   const ultimaPosturaRef = useRef(0);
   const ultimoDiagnosticoRef = useRef(0);
+  /** Desde cuándo se señala el plano del mapa (para entrar en modo observación). */
+  const planoSenaladoDesdeRef = useRef<number | null>(null);
   const pointingRef = useRef(false);
   /** Al entrar en una fila señalando, ese "1 dedo" no debe elegir la primera opción. */
   const ignorarDedosEntradaRef = useRef<FloorSelectId | null>(null);
@@ -521,6 +526,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         // - Gestos activos: pulgar (mover mapa), 1–5 dedos quietos (zoom) y palma izq (salir).
         if (mapLockRef.current) {
           mapMarkerHoldDetectorRef.current.reset();
+          updatePointState(0, false);
           const planEl = document.querySelector<HTMLElement>(".map-plan-card");
           if (planEl) {
             const r = planEl.getBoundingClientRect();
@@ -549,21 +555,12 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             horizontalSwipeDetectorRef.current.reset();
             fingerZoomDetectorRef.current.reset();
           } else {
-            // Zoom manteniendo de 1 a 5 dedos quietos (1 = estándar)
-            const extendedTotal = handPointables.filter((p) => p.extended).length;
-            const speed = Math.hypot(...hand.palmVelocity);
-            const maxSpeed = extendedTotal === 1 ? 85 : 180;
-            if (
-              hand.grabStrength <= 0.45 &&
-              speed <= maxSpeed &&
-              extendedTotal >= 1 &&
-              extendedTotal <= 5
-            ) {
-              const pickedZoom = fingerZoomDetectorRef.current.update(
-                extendedTotal,
-                now,
-                450,
-              );
+            // Modo observación: zoom con la ALTURA de la palma abierta (subir = acercar), en 5 niveles.
+            // (Antes era 1–5 dedos, pero la mano abierta son 5 dedos y chocaba con mover el plano.)
+            const palmaAbiertaPlano = hand.grabStrength <= 0.45 && extendedNonThumb.length >= 3;
+            if (palmaAbiertaPlano) {
+              const nivelZoom = nivelZoomPorAltura(hand.palmPosition[1]);
+              const pickedZoom = fingerZoomDetectorRef.current.update(nivelZoom, now, 220);
               if (pickedZoom !== null) {
                 fireFingerZoom(pickedZoom);
               }
@@ -609,11 +606,16 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             }
           }
 
+          // El plano se mueve con el pulgar (como antes) o con la palma abierta (modo observación)
+          const moverPlano =
+            count === 1 &&
+            (indexHorizontal ||
+              (hand.grabStrength <= 0.45 && extendedNonThumb.length >= 3));
           if (
-            indexHorizontal !== lastIndexHorizontalRef.current ||
+            moverPlano !== lastIndexHorizontalRef.current ||
             now - lastTelemetryUpdateRef.current > 70
           ) {
-            lastIndexHorizontalRef.current = indexHorizontal;
+            lastIndexHorizontalRef.current = moverPlano;
             lastTelemetryUpdateRef.current = now;
             setTelemetry({
               x: Math.round(hand.palmPosition[0]),
@@ -624,7 +626,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
               vx: Math.round(hand.palmVelocity[0]),
               vy: Math.round(hand.palmVelocity[1]),
               palmUp,
-              indexHorizontal,
+              indexHorizontal: moverPlano,
             });
           }
           return;
@@ -673,6 +675,18 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           });
         }
         if (!posturaSenalar) esperarSoltarRef.current = false;
+        // Tras pulsar, basta con llevar la mano a otro sitio (~90 px) para poder pulsar otra cosa
+        const pulsadoEn = posPulsacionRef.current;
+        if (
+          esperarSoltarRef.current &&
+          pulsadoEn &&
+          Math.hypot(
+            smoothedPosRef.current.x - pulsadoEn.x,
+            smoothedPosRef.current.y - pulsadoEn.y,
+          ) > 90
+        ) {
+          esperarSoltarRef.current = false;
+        }
         const senalando = posturaSenalar && !esperarSoltarRef.current;
         let progresoFila = 0;
 
@@ -723,6 +737,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
               pointHoldRef.current = { id: null, since: 0, fired: false };
               updatePointState(0, true);
               esperarSoltarRef.current = true;
+              posPulsacionRef.current = { ...smoothedPosRef.current };
               flashGesture("fist");
               return;
             }
@@ -731,6 +746,47 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           }
         } else {
           floorHoverStartRef.current = null;
+        }
+
+        // Modo observación del mapa: también se entra SEÑALANDO el plano (lo negro) y manteniendo,
+        // como en el resto del tótem (el pulgar + puño de antes sigue valiendo). Sobre un marcador no:
+        // ahí señalar abre el marcador.
+        if (
+          mapGesturesOnlyRef.current &&
+          !qrModalOpen &&
+          !indexHorizontal &&
+          senalando &&
+          now >= mapLockCooldownUntilRef.current
+        ) {
+          const planoEl = document
+            .elementFromPoint(nextPos.x, nextPos.y)
+            ?.closest<HTMLElement>(".map-plan-card");
+          const sobreMarcador = hitTestTargets(nextPos.x, nextPos.y) !== null;
+          if (planoEl && !sobreMarcador) {
+            if (planoSenaladoDesdeRef.current === null) planoSenaladoDesdeRef.current = now;
+            progresoFila = Math.min(
+              1,
+              (now - planoSenaladoDesdeRef.current) / TIEMPO_SENALAR_FILA_MS,
+            );
+            if (progresoFila >= 1) {
+              planoSenaladoDesdeRef.current = null;
+              mapLockRef.current = true;
+              setMapLocked(true);
+              fistDetectorRef.current.reset();
+              horizontalSwipeDetectorRef.current.reset();
+              fingerZoomDetectorRef.current.reset();
+              esperarSoltarRef.current = true;
+              posPulsacionRef.current = { ...smoothedPosRef.current };
+              updateHoveredTarget(null);
+              updatePointState(0, false);
+              flashGesture("fist");
+              return;
+            }
+          } else {
+            planoSenaladoDesdeRef.current = null;
+          }
+        } else {
+          planoSenaladoDesdeRef.current = null;
         }
 
         // Solo bloqueamos/centramos el mapa si se mantiene ÚNICAMENTE el pulgar >= 250 ms sobre el mapa
@@ -829,6 +885,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           if (progreso >= 1 && !pointHoldRef.current.fired) {
             pointHoldRef.current.fired = true;
             esperarSoltarRef.current = true;
+            posPulsacionRef.current = { ...smoothedPosRef.current };
             flashGesture("fist");
             objetivo.onSelect();
           }
