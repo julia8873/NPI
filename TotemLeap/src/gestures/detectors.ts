@@ -27,7 +27,7 @@ export const ZONA_MANO_MM = {
 };
 
 /**
- * "Señalar": solo el índice estirado; pulgar, corazón, anular y meñique recogidos.
+ * "Señalar": pulgar e índice estirados; corazón, anular y meñique recogidos.
  * Activa el modo de selección, donde el cursor se mueve despacio y mantenerlo sobre un botón lo pulsa.
  * Abrir la mano sale de este modo.
  */
@@ -36,23 +36,24 @@ export function isPointingPose(
   palmPosition?: [number, number, number],
 ): boolean {
   const has = (t: number) => pointables.some((p) => p.type === t && p.extended);
-  if (has(1) && !has(0) && !has(2) && !has(3) && !has(4)) return true;
+  const otrosCerrados = !has(2) && !has(3) && !has(4);
+  if (has(0) && has(1) && otrosCerrados) return true;
 
-  // Con el Leap real los "dedo estirado sí/no" fallan a menudo al señalar hacia la pantalla (ve el dedo
-  // desde abajo). Plan B por la forma de la mano: la punta del índice queda mucho más lejos de la palma
-  // que las demás (con la mano abierta o en "V" no pasa).
-  if (!palmPosition || has(0)) return false;
+  // El Leap a veces clasifica mal el pulgar o el índice según la orientación de la mano.
+  // En ese caso, confirma la extensión por la distancia a la palma, manteniendo cerrados los otros dedos.
+  if (!palmPosition || !otrosCerrados) return false;
   const distancia = (t: number) => {
     const tip = pointables.find((p) => p.type === t)?.tipPosition;
     return tip
       ? Math.hypot(tip[0] - palmPosition[0], tip[1] - palmPosition[1], tip[2] - palmPosition[2])
       : null;
   };
+  const pulgar = distancia(0);
   const indice = distancia(1);
-  const otros = [distancia(0), distancia(2), distancia(3), distancia(4)];
-  if (indice === null || otros.some((d) => d === null)) return false;
-  const maxOtros = Math.max(...(otros as number[]));
-  return indice >= 70 && indice >= maxOtros * 1.3;
+  const otros = [distancia(2), distancia(3), distancia(4)];
+  if (pulgar === null || indice === null || otros.some((d) => d === null)) return false;
+  const maxOtros = Math.max(...(otros.filter((d): d is number => d !== null)));
+  return pulgar >= 45 && indice >= 70 && indice >= maxOtros * 1.2;
 }
 
 /**

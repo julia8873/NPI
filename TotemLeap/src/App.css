@@ -1040,17 +1040,30 @@
   transition: stroke-dashoffset 0.06s linear;
 }
 
-.leap-cursor.pointing .leap-cursor-core {
-  background: #10b981;
+.leap-cursor-hand {
+  position: absolute;
+  z-index: 1;
+  width: 42px;
+  height: 42px;
+  fill: #f97316;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
 
-.leap-cursor-core {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #f97316;
-  border: 2px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+.leap-cursor-hand-pointing {
+  display: none;
+}
+
+.leap-cursor.pointing .leap-cursor-hand-open {
+  display: none;
+}
+
+.leap-cursor.pointing .leap-cursor-hand-pointing {
+  display: block;
+  fill: #10b981;
 }
 
 @media (max-width: 560px) {

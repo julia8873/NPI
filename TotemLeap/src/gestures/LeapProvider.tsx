@@ -68,7 +68,7 @@ const INITIAL_TELEMETRY: LeapTelemetry = {
  * Proveedor global de interacción gestual con Leap Motion.
  * Gestiona la conexión WebSocket, el cursor suavizado a 60+ FPS,
  * la detección de hover sobre objetivos registrados y los cuatro gestos:
- *   1. Índice extendido y resto recogido → modo selección; mantener sobre un botón → pulsarlo
+ *   1. Pulgar e índice extendidos, resto recogido → modo selección; mantener sobre un botón → pulsarlo
  *   2. Pellizco        → disponible para el equipo (sin acción predeterminada)
  *   3. Adiós ×3        → volver al menú principal
  *   4. Barrido 2 manos → retroceder / avanzar página
