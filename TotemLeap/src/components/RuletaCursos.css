@@ -138,17 +138,17 @@
 }
 
 .ruleta-pointer {
-  font-size: 1.8rem;
+  font-size: clamp(1.9rem, 3vh, 2.5rem);
   line-height: 1;
   color: var(--accent-color);
-  margin-bottom: -8px;
+  margin-bottom: -10px;
   z-index: 3;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
 }
 
 .ruleta-wheel {
-  --wheel-size: clamp(280px, 38vh, 410px);
-  --wheel-radius: calc(var(--wheel-size) * 0.39);
+  --wheel-size: clamp(320px, min(88vw, 48vh), 590px);
+  --wheel-radius: calc(var(--wheel-size) * 0.38);
   width: var(--wheel-size);
   height: var(--wheel-size);
   position: relative;
@@ -184,18 +184,18 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(56px, 7.2vh, 76px);
-  height: clamp(56px, 7.2vh, 76px);
+  width: clamp(66px, 8.6vh, 98px);
+  height: clamp(66px, 8.6vh, 98px);
   border-radius: 50%;
   background: #ffffff;
-  border: 2.5px solid #cbd5e1;
+  border: 3px solid #cbd5e1;
   color: #334155;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(clamp(1.05rem, 2vh, 1.35rem) * min(var(--font-scale), 1.15));
-  font-weight: 800;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+  font-size: calc(clamp(1.25rem, 2.4vh, 1.75rem) * min(var(--font-scale), 1.15));
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
   transform: translate(-50%, -50%)
     rotate(calc(var(--node-angle) + var(--wheel-rot, 0deg)))
     translateY(calc(-1 * var(--wheel-radius)))
@@ -239,13 +239,13 @@
 }
 
 .ruleta-center-curso {
-  font-size: calc(clamp(1.1rem, 2.2vh, 1.5rem) * min(var(--font-scale), 1.15));
+  font-size: calc(clamp(1.35rem, 2.7vh, 1.95rem) * min(var(--font-scale), 1.15));
   font-weight: 900;
   color: #181826;
 }
 
 .ruleta-center-cta {
-  font-size: calc(0.76rem * min(var(--font-scale), 1.12));
+  font-size: calc(clamp(0.84rem, 1.4vh, 1.05rem) * min(var(--font-scale), 1.12));
   font-weight: 700;
   color: var(--accent-color);
 }
@@ -254,17 +254,17 @@
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 }
 
 .ruleta-quick-chip {
-  min-width: 58px;
-  padding: 10px 16px;
+  min-width: 72px;
+  padding: 12px 20px;
   border-radius: 999px;
   border: 2px solid rgba(255, 255, 255, 0.92);
   background: rgba(255, 255, 255, 0.88);
   color: #334155;
-  font-size: calc(0.95rem * min(var(--font-scale), 1.15));
+  font-size: calc(clamp(1rem, 1.65vh, 1.25rem) * min(var(--font-scale), 1.15));
   font-weight: 800;
   cursor: pointer;
   transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;

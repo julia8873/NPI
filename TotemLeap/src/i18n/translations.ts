@@ -160,8 +160,18 @@ export interface TranslationDictionary {
     ects: string;
     obligatoria: string;
     optativa: string;
+    scheduleTitle: string;
+    theory: string;
+    practice: string;
+    professorsTitle: string;
+    professorSub: string;
+    availableShort: string;
+    unavailableShort: string;
+    recommendedBookTitle: string;
+    libraryFloor: string;
     pinchQr: string;
     qrTitle: string;
+    qrSubtitle: string;
     qrClose: string;
     barSwipeH: string;
     barPinch: string;
@@ -170,20 +180,30 @@ export interface TranslationDictionary {
   /** Textos de Profesorado (Ramón). */
   profesoradoUi: {
     changeCourse: string;
+    backToProfile: string;
     empty: string;
     office: string;
+    department: string;
     tutoringHours: string;
+    modality: string;
+    research: string;
+    subjectsTitle: string;
     availableNow: string;
     unavailableNow: string;
     bookTutoring: string;
+    bookTutoringSub: string;
+    unavailableSub: string;
     takeMeToOffice: string;
+    takeMeToOfficeSub: string;
     selectSlotTitle: string;
+    freeSlot: string;
     occupied: string;
-    nfcTitle: string;
-    nfcSubtitle: string;
-    nfcSimulate: string;
-    nfcCancel: string;
+    bookedByYou: string;
+    modalityInPerson: string;
+    modalityOnline: string;
+    tuiSummary: (nombre: string, dia: string, hora: string) => string;
     bookedTitle: string;
+    bookedHolder: string;
     bookedBack: string;
     barSwipeH: string;
     barFist: string;
@@ -391,8 +411,18 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       ects: "{n} ECTS",
       obligatoria: "Obligatoria",
       optativa: "Optativa",
-      pinchQr: "Haz la pinza para ver el QR de la guía docente",
-      qrTitle: "Guía docente",
+      scheduleTitle: "Horario semanal de clases",
+      theory: "Teoría",
+      practice: "Prácticas",
+      professorsTitle: "Profesorado de la asignatura",
+      professorSub: "Pulsa para ver ficha y tutorías",
+      availableShort: "En despacho",
+      unavailableShort: "Fuera",
+      recommendedBookTitle: "Bibliografía recomendada en Biblioteca",
+      libraryFloor: "Planta {p} · Estantería {e}",
+      pinchQr: "Haz la pinza para desplegar el QR de la guía docente",
+      qrTitle: "Guía docente oficial",
+      qrSubtitle: "Escanéalo con el móvil para abrir la guía docente",
       qrClose: "Pinza otra vez para cerrar",
       barSwipeH: "Desliza la palma a los lados para cambiar de asignatura",
       barPinch: "Haz pinza con pulgar e índice para ver la guía QR",
@@ -400,20 +430,30 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     },
     profesoradoUi: {
       changeCourse: "Cambiar curso",
+      backToProfile: "Volver a la ficha",
       empty: "No hay profesorado registrado para este curso",
       office: "Despacho",
+      department: "Departamento",
       tutoringHours: "Horario de tutorías",
+      modality: "Modalidad",
+      research: "Área de investigación",
+      subjectsTitle: "Docencia destacada",
       availableNow: "Disponible en despacho ahora",
-      unavailableNow: "No disponible ahora",
+      unavailableNow: "No disponible en despacho ahora",
       bookTutoring: "Reservar tutoría",
+      bookTutoringSub: "Elige día y hora con tu TUI",
+      unavailableSub: "Solo disponible en horario de atención",
       takeMeToOffice: "Llévame al despacho",
+      takeMeToOfficeSub: "Ver ruta guiada en el mapa",
       selectSlotTitle: "Elige un tramo horario esta semana",
+      freeSlot: "Libre · Pulsa para confirmar con TUI",
       occupied: "Ocupado",
-      nfcTitle: "Confirma con tu TUI",
-      nfcSubtitle: "Acerca tu tarjeta universitaria al lector NFC junto a la pantalla",
-      nfcSimulate: "Simular lectura TUI",
-      nfcCancel: "Cancelar",
-      bookedTitle: "¡Tutoría reservada!",
+      bookedByYou: "Reservada",
+      modalityInPerson: "Presencial",
+      modalityOnline: "Online",
+      tuiSummary: (nombre, dia, hora) => `Tutoría con ${nombre} · ${dia} ${hora}`,
+      bookedTitle: "¡Tutoría confirmada!",
+      bookedHolder: "Titular TUI: {titular}",
       bookedBack: "Volver a la ficha",
       barSwipeH: "Desliza la palma a los lados para cambiar de profesor",
       barFist: "Señala una ficha y mantén para seleccionarla",
@@ -619,29 +659,49 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       ects: "{n} ECTS",
       obligatoria: "Mandatory",
       optativa: "Elective",
-      pinchQr: "Pinch to view the syllabus QR code",
-      qrTitle: "Course syllabus",
+      scheduleTitle: "Weekly class schedule",
+      theory: "Lectures",
+      practice: "Lab / Practice",
+      professorsTitle: "Course faculty",
+      professorSub: "Select to view profile & tutoring",
+      availableShort: "In office",
+      unavailableShort: "Away",
+      recommendedBookTitle: "Recommended reading in Library",
+      libraryFloor: "Floor {p} · Shelf {e}",
+      pinchQr: "Pinch to display the official syllabus QR code",
+      qrTitle: "Official course syllabus",
+      qrSubtitle: "Scan with your phone to open the syllabus",
       qrClose: "Pinch again to close",
       barSwipeH: "Swipe your palm sideways to change subject",
-      barPinch: "Pinch your thumb and index finger to view the syllabus QR",
+      barPinch: "Pinch your thumb and index finger for the syllabus QR",
       barBack: "Swipe both hands left to go back",
     },
     profesoradoUi: {
       changeCourse: "Change year",
+      backToProfile: "Back to profile",
       empty: "No faculty registered for this year",
       office: "Office",
+      department: "Department",
       tutoringHours: "Office hours",
+      modality: "Format",
+      research: "Research area",
+      subjectsTitle: "Key courses",
       availableNow: "Available in office now",
-      unavailableNow: "Unavailable now",
+      unavailableNow: "Unavailable in office now",
       bookTutoring: "Book tutoring",
+      bookTutoringSub: "Pick a day & time with your TUI",
+      unavailableSub: "Only available during office hours",
       takeMeToOffice: "Take me to office",
+      takeMeToOfficeSub: "View guided route on map",
       selectSlotTitle: "Choose an available slot this week",
+      freeSlot: "Available · Select to confirm with TUI",
       occupied: "Booked",
-      nfcTitle: "Confirm with your TUI",
-      nfcSubtitle: "Hold your university card near the NFC reader next to the screen",
-      nfcSimulate: "Simulate TUI scan",
-      nfcCancel: "Cancel",
-      bookedTitle: "Tutoring booked!",
+      bookedByYou: "Booked",
+      modalityInPerson: "In person",
+      modalityOnline: "Online",
+      tuiSummary: (nombre, dia, hora) => `Tutoring with ${nombre} · ${dia} ${hora}`,
+      bookedTitle: "Tutoring confirmed!",
+      bookedHolder: "TUI holder: {titular}",
       bookedBack: "Back to profile",
       barSwipeH: "Swipe your palm sideways to change professor",
       barFist: "Point at a profile and hold to select it",
