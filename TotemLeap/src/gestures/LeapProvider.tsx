@@ -68,7 +68,7 @@ const INITIAL_TELEMETRY: LeapTelemetry = {
  * Proveedor global de interacción gestual con Leap Motion.
  * Gestiona la conexión WebSocket, el cursor suavizado a 60+ FPS,
  * la detección de hover sobre objetivos registrados y los cuatro gestos:
- *   1. Señalar con el índice y mantener ~1 s → pulsar el botón señalado (antes: cerrar puño)
+ *   1. Índice extendido y resto recogido → modo selección; mantener sobre un botón → pulsarlo
  *   2. Pellizco        → disponible para el equipo (sin acción predeterminada)
  *   3. Adiós ×3        → volver al menú principal
  *   4. Barrido 2 manos → retroceder / avanzar página
@@ -140,10 +140,9 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     fired: false,
   });
   const lastPointBucketRef = useRef(0);
-  /** Tras pulsar, hay que dejar de señalar antes de poder pulsar otra cosa (si no, al abrirse una
-   * pantalla nueva se pulsaría lo que quede debajo del dedo). */
+  /** Bloquea la selección tras fijar los selectores de plantas/días hasta soltar o alejar el cursor. */
   const esperarSoltarRef = useRef(false);
-  /** Dónde estaba el cursor al pulsar: si la mano se aleja de ahí, se puede volver a pulsar sin soltar el dedo. */
+  /** Dónde estaba el cursor al fijar un selector para permitir salir del bloqueo al alejar la mano. */
   const posPulsacionRef = useRef<ScreenPoint | null>(null);
   /** Última vez que el Leap vio la postura de señalar (para tolerar parpadeos). */
   const ultimaPosturaRef = useRef(0);
@@ -669,17 +668,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             senala: posturaSenalar,
           });
         }
-        if (!posturaSenalar) esperarSoltarRef.current = false;
-        // Tras pulsar, basta con llevar la mano a otro sitio (~90 px) para poder pulsar otra cosa
-        const pulsadoEn = posPulsacionRef.current;
-        if (
-          esperarSoltarRef.current &&
-          pulsadoEn &&
-          Math.hypot(
-            smoothedPosRef.current.x - pulsadoEn.x,
-            smoothedPosRef.current.y - pulsadoEn.y,
-          ) > 90
-        ) {
+        if (!posturaSenalar) {
           esperarSoltarRef.current = false;
         }
         const senalando = posturaSenalar && !esperarSoltarRef.current;
@@ -728,6 +717,16 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           const d = desfaseCursorRef.current;
           nextPos = { x: real.x + d.x, y: real.y + d.y };
           desfaseCursorRef.current = { x: d.x * 0.82, y: d.y * 0.82 };
+        }
+        // Al fijar selectores, alejar el cursor vuelve a habilitar sus gestos sin soltar la mano.
+        const pulsadoEn = posPulsacionRef.current;
+        if (
+          esperarSoltarRef.current &&
+          pulsadoEn &&
+          Math.hypot(nextPos.x - pulsadoEn.x, nextPos.y - pulsadoEn.y) > 90
+        ) {
+          esperarSoltarRef.current = false;
+          pointHoldRef.current = { id: null, since: 0, fired: false };
         }
         const historial = historialCursorRef.current;
         historial.push({ t: now, x: nextPos.x, y: nextPos.y });
@@ -931,8 +930,6 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           updatePointState(progreso, true);
           if (progreso >= 1 && !pointHoldRef.current.fired) {
             pointHoldRef.current.fired = true;
-            esperarSoltarRef.current = true;
-            posPulsacionRef.current = { ...smoothedPosRef.current };
             flashGesture("fist");
             objetivo.onSelect();
           }
