@@ -8,6 +8,9 @@ import {
 } from "react";
 import {
   FistDetector,
+  isPointingPose,
+  TIEMPO_SENALAR_FILA_MS,
+  TIEMPO_SENALAR_MS,
   HorizontalSwipeDetector,
   PinchDetector,
   SteadyValueDetector,
@@ -62,7 +65,7 @@ const INITIAL_TELEMETRY: LeapTelemetry = {
  * Proveedor global de interacción gestual con Leap Motion.
  * Gestiona la conexión WebSocket, el cursor suavizado a 60+ FPS,
  * la detección de hover sobre objetivos registrados y los cuatro gestos:
- *   1. Cerrar puño     → seleccionar elemento
+ *   1. Señalar con el índice y mantener ~1 s → pulsar el botón señalado (antes: cerrar puño)
  *   2. Pellizco        → disponible para el equipo (sin acción predeterminada)
  *   3. Adiós ×3        → volver al menú principal
  *   4. Barrido 2 manos → retroceder / avanzar página
@@ -72,6 +75,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const [handsCount, setHandsCount] = useState(0);
   const [hoveredTargetId, setHoveredTargetId] = useState<string | null>(null);
   const [fistProgress, setFistProgress] = useState(0);
+  const [pointProgress, setPointProgress] = useState(0);
+  const [pointing, setPointing] = useState(false);
   const [pinchProgress, setPinchProgress] = useState(0);
   const [waveProgress, setWaveProgress] = useState(0);
   const [lastGestureFeedback, setLastGestureFeedback] = useState<
@@ -120,6 +125,19 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const lastIndexHorizontalRef = useRef(false);
   const indexLockHoldStartRef = useRef<number | null>(null);
   const floorHoverStartRef = useRef<number | null>(null);
+  /** Botón que se está señalando, desde cuándo y si ya se pulsó (una vez por señalado). */
+  const pointHoldRef = useRef<{ id: string | null; since: number; fired: boolean }>({
+    id: null,
+    since: 0,
+    fired: false,
+  });
+  const lastPointBucketRef = useRef(0);
+  /** Tras pulsar, hay que dejar de señalar antes de poder pulsar otra cosa (si no, al abrirse una
+   * pantalla nueva se pulsaría lo que quede debajo del dedo). */
+  const esperarSoltarRef = useRef(false);
+  const pointingRef = useRef(false);
+  /** Al entrar en una fila señalando, ese "1 dedo" no debe elegir la primera opción. */
+  const ignorarDedosEntradaRef = useRef<FloorSelectId | null>(null);
   const feedbackTimerRef = useRef<number | undefined>(undefined);
 
   // Instancias de los detectores (viven durante todo el ciclo de vida del proveedor)
@@ -189,12 +207,26 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Ejecuta la acción del elemento señalado al detectar "Cerrar puño"
-  const fireFistSelection = useCallback(() => {
+  // Progreso de "señalar y mantener" (anillo del cursor) y si se está señalando; solo re-renderiza al cambiar
+  const updatePointState = useCallback((progress: number, isPointing: boolean) => {
+    const bucket = Math.round(progress * 20) / 20;
+    if (bucket !== lastPointBucketRef.current) {
+      lastPointBucketRef.current = bucket;
+      setPointProgress(bucket);
+    }
+    if (isPointing !== pointingRef.current) {
+      pointingRef.current = isPointing;
+      setPointing(isPointing);
+    }
+  }, []);
+
+  // "Cerrar puño": avisa a quien lo escuche (p. ej. la ruleta). Ya NO pulsa botones con la mano real
+  // (se pulsa señalando); solo la tecla F del simulador pulsa, como atajo de "señalar y mantener".
+  const fireFistSelection = useCallback((pulsarBoton = false) => {
     const currentId = hoveredIdRef.current;
     const target = currentId ? targetsRef.current.get(currentId) : undefined;
     if (target?.selectionMode !== "openPalmHold") flashGesture("fist");
-    if (currentId) {
+    if (currentId && pulsarBoton) {
       if (
         target &&
         target.selectionMode !== "openPalmHold" &&
@@ -338,6 +370,9 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           if (lastWaveProgressRef.current !== 0) { lastWaveProgressRef.current = 0; setWaveProgress(0); }
           floorHoverStartRef.current = null;
           indexLockHoldStartRef.current = null;
+          pointHoldRef.current = { id: null, since: 0, fired: false };
+          esperarSoltarRef.current = false;
+          updatePointState(0, false);
           return;
         }
 
@@ -348,35 +383,9 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         );
         const palmUp = isPalmFacingUp(hand, handPointables);
 
-        // Cambio directo de idioma: 1 dedo = espanol, 2 dedos = ingles.
-        if (
-          count === 1 &&
-          hand.grabStrength <= 0.4 &&
-          Math.hypot(...hand.palmVelocity) <= 180 &&
-          !floorLockRef.current &&
-          !mapLockRef.current
-        ) {
-          const has = (type: number) =>
-            handPointables.some((pointable) => pointable.type === type && pointable.extended);
-          const index = has(1);
-          const middle = has(2);
-          const ring = has(3);
-          const pinky = has(4);
-          const candidateLanguage =
-            index && !middle && !ring && !pinky
-              ? (1 as const)
-              : index && middle && !ring && !pinky
-                ? (2 as const)
-                : null;
-          const languageFingers = languageFingerDetectorRef.current.update(
-            candidateLanguage,
-            now,
-            500,
-          );
-          if (languageFingers) fireLanguageFinger(languageFingers);
-        } else {
-          languageFingerDetectorRef.current.reset();
-        }
+        // (Quitado: 1 dedo = español / 2 dedos = inglés. Chocaba con "señalar" para pulsar;
+        // el idioma se cambia con el botón de la cabecera.)
+        languageFingerDetectorRef.current.reset();
 
         // Si estamos bloqueados dentro del selector de plantas o días del comedor:
         // - El puntero queda centrado en el selector.
@@ -393,14 +402,20 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             floorLockRef.current = false;
             setFloorSelectorLocked(false);
           } else {
-            const r = lockContainerEl.getBoundingClientRect();
-            const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-            smoothedPosRef.current = center;
+            // El cursor sigue en la palma (antes se clavaba en el centro de la fila y no coincidía con la mano)
+            const pos = mapLeapToScreen(
+              hand.palmPosition,
+              smoothedPosRef.current,
+              window.innerWidth,
+              window.innerHeight,
+            );
+            smoothedPosRef.current = pos;
             if (cursorRef.current) {
-              cursorRef.current.style.transform = `translate3d(${center.x}px, ${center.y}px, 0)`;
+              cursorRef.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
             }
           }
           updateHoveredTarget(null);
+          updatePointState(0, false);
 
           if (count === 1) {
             const fingersTogether = areFingersTogether(handPointables);
@@ -427,7 +442,11 @@ export function LeapProvider({ children }: { children: ReactNode }) {
                 now,
                 450,
               );
-              if (pickedFloor) {
+              if (pickedFloor && pickedFloor === ignorarDedosEntradaRef.current) {
+                // Es el dedo con el que se señaló para entrar: no cuenta (hay que enseñar otro número)
+                ignorarDedosEntradaRef.current = null;
+              } else if (pickedFloor) {
+                ignorarDedosEntradaRef.current = null;
                 fireFloorSelect(pickedFloor);
               }
             } else {
@@ -448,23 +467,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
                 floorLockCooldownUntilRef.current = now + 1100;
                 fistDetectorRef.current.reset();
                 floorFingerDetectorRef.current.reset();
-                const exitEl =
-                  document.querySelector<HTMLElement>(".map-plan-card") ??
-                  document.querySelector<HTMLElement>(".comedor-tarjeta") ??
-                  document.querySelector<HTMLElement>(".comedor-tipos") ??
-                  document.querySelector<HTMLElement>(".tablon-cartel") ??
-                  document.querySelector<HTMLElement>(".faq-tarjeta");
-                if (exitEl) {
-                  const pr = exitEl.getBoundingClientRect();
-                  const exitPos = {
-                    x: pr.left + pr.width / 2,
-                    y: pr.top + pr.height / 2,
-                  };
-                  smoothedPosRef.current = exitPos;
-                  if (cursorRef.current) {
-                    cursorRef.current.style.transform = `translate3d(${exitPos.x}px, ${exitPos.y}px, 0)`;
-                  }
-                }
+                // Al salir el cursor sigue donde está la mano (ya no salta a otra tarjeta)
               }
             }
           } else {
@@ -642,7 +645,14 @@ export function LeapProvider({ children }: { children: ReactNode }) {
 
         const qrModalOpen = Boolean(document.querySelector(".map-qr-modal"));
 
-        // Entra en el selector de plantas (en mapa 2D) o en la fila de días (en comedor) si el puntero está encima >= 0.1s
+        // ¿Está la mano señalando? (solo con una mano y sin el pulgar+puño del mapa)
+        const posturaSenalar = count === 1 && !indexHorizontal && isPointingPose(handPointables);
+        if (!posturaSenalar) esperarSoltarRef.current = false;
+        const senalando = posturaSenalar && !esperarSoltarRef.current;
+        let progresoFila = 0;
+
+        // Entra en el selector de plantas (mapa 2D), la fila de días (comedor) o los filtros (tablón, FAQ)
+        // solo si se SEÑALA la fila y se mantiene (antes bastaba pasar por encima 0,1 s y se entraba sin querer)
         if (
           !qrModalOpen &&
           !indexHorizontal &&
@@ -665,10 +675,12 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             : null;
           const targetBarEl =
             floorsEl ?? comedorDiasEl ?? activityFilterEl ?? faqFilterEl;
-          if (targetBarEl) {
+          if (targetBarEl && senalando) {
             if (floorHoverStartRef.current === null) {
               floorHoverStartRef.current = now;
-            } else if (now - floorHoverStartRef.current >= 100) {
+            }
+            progresoFila = Math.min(1, (now - floorHoverStartRef.current) / TIEMPO_SENALAR_FILA_MS);
+            if (progresoFila >= 1) {
               floorLockRef.current = true;
               setFloorSelectorLocked(true);
               floorHoverStartRef.current = null;
@@ -676,13 +688,17 @@ export function LeapProvider({ children }: { children: ReactNode }) {
               verticalSwipeDetectorRef.current.reset();
               horizontalSwipeDetectorRef.current.reset();
               floorFingerDetectorRef.current.reset();
-              const r = targetBarEl.getBoundingClientRect();
-              const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-              smoothedPosRef.current = center;
+              // Se ha entrado señalando (1 dedo): esa postura no elige la primera opción
+              ignorarDedosEntradaRef.current = detectFloorByFingers(handPointables);
+              smoothedPosRef.current = nextPos;
               if (cursorRef.current) {
-                cursorRef.current.style.transform = `translate3d(${center.x}px, ${center.y}px, 0)`;
+                cursorRef.current.style.transform = `translate3d(${nextPos.x}px, ${nextPos.y}px, 0)`;
               }
               updateHoveredTarget(null);
+              pointHoldRef.current = { id: null, since: 0, fired: false };
+              updatePointState(0, true);
+              esperarSoltarRef.current = true;
+              flashGesture("fist");
               return;
             }
           } else {
@@ -746,8 +762,56 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         for (const listener of cursorListenersRef.current) listener(posCursor);
 
         // 2. Comprueba colisión (hover) con los elementos interactivos registrados
-        const hitId = indexHorizontal ? null : hitTestTargets(posCursor.x, posCursor.y);
+        let hitId = indexHorizontal ? null : hitTestTargets(posCursor.x, posCursor.y);
+
+        // Mientras se señala un botón, se "pega" a él aunque el cursor se salga un poco (al estirar
+        // el dedo la palma se mueve unos milímetros y no debe reiniciar el anillo)
+        const senalado = pointHoldRef.current.id;
+        if (senalando && senalado && hitId !== senalado) {
+          const entrada = targetsRef.current.get(senalado);
+          const r = entrada?.element.getBoundingClientRect();
+          const margen = 36;
+          if (
+            r &&
+            !entrada?.disabled &&
+            posCursor.x >= r.left - margen &&
+            posCursor.x <= r.right + margen &&
+            posCursor.y >= r.top - margen &&
+            posCursor.y <= r.bottom + margen
+          ) {
+            hitId = senalado;
+          }
+        }
         updateHoveredTarget(hitId);
+
+        // 2b. "Señalar y mantener" sobre un botón → se pulsa (una vez; para repetir hay que dejar de señalar)
+        const objetivo = hitId ? targetsRef.current.get(hitId) : undefined;
+        if (
+          senalando &&
+          objetivo &&
+          !objetivo.disabled &&
+          // También los marcadores del mapa (que además se abren con la palma quieta 2 s)
+          objetivo.selectionMode !== "manteniendo" &&
+          isGestureLayerActive(objetivo.layer ?? 0)
+        ) {
+          if (pointHoldRef.current.id !== objetivo.id) {
+            pointHoldRef.current = { id: objetivo.id, since: now, fired: false };
+          }
+          const progreso = pointHoldRef.current.fired
+            ? 0
+            : Math.min(1, (now - pointHoldRef.current.since) / TIEMPO_SENALAR_MS);
+          updatePointState(progreso, true);
+          if (progreso >= 1 && !pointHoldRef.current.fired) {
+            pointHoldRef.current.fired = true;
+            esperarSoltarRef.current = true;
+            flashGesture("fist");
+            objetivo.onSelect();
+          }
+        } else {
+          if (!senalando || !objetivo) pointHoldRef.current = { id: null, since: 0, fired: false };
+          // El anillo también enseña cuánto falta para entrar en una fila señalada
+          updatePointState(progresoFila, senalando);
+        }
 
         // Los marcadores del mapa requieren mantener una palma abierta y quieta.
         const hoveredEntry = hitId ? targetsRef.current.get(hitId) : undefined;
@@ -843,7 +907,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
               lastFistBucketRef.current = fistBucket;
               setFistProgress(fistBucket);
             }
-            if (fist.triggered) fireFistSelection();
+            if (fist.triggered) fireFistSelection(false);
           }
 
           // 4. Detección del gesto "Pellizco / Pinza" (deshabilitado en el mapa)
@@ -947,7 +1011,6 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     firePinch,
     fireTwoHandSwipe,
     fireTwoHandZoom,
-    fireLanguageFinger,
     fireVerticalSwipe,
     fireWaveGoodbye,
     flashGesture,
@@ -955,6 +1018,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
     isGestureLayerActive,
     simulatorEnabled,
     updateHoveredTarget,
+    updatePointState,
   ]);
 
   // ─── Modo simulación: ratón para mover cursor, teclado F/W/P/←/→/↑/↓ ────
@@ -978,7 +1042,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       if (e.repeat) return;
       switch (e.key.toLowerCase()) {
         case "f":
-          fireFistSelection();
+          fireFistSelection(true);
           setFistProgress(1);
           setTelemetry((prev) => ({ ...prev, grab: 1 }));
           break;
@@ -1141,7 +1205,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Disparadores del simulador de gestos
-  const triggerSimulatedFist = useCallback(() => fireFistSelection(), [fireFistSelection]);
+  const triggerSimulatedFist = useCallback(() => fireFistSelection(true), [fireFistSelection]);
   const setSimulatedFistHold = useCallback((holding: boolean) => {
     setFistProgress(holding ? 1 : 0);
     setTelemetry((prev) => ({ ...prev, grab: holding ? 1 : 0 }));
@@ -1173,6 +1237,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       handActive: handsCount > 0 || simulatorEnabled,
       hoveredTargetId,
       fistProgress,
+      pointProgress,
+      pointing,
       pinchProgress,
       waveProgress,
       lastGestureFeedback,
@@ -1214,6 +1280,8 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       mapLocked,
       hoveredTargetId,
       fistProgress,
+      pointProgress,
+      pointing,
       pinchProgress,
       waveProgress,
       lastGestureFeedback,

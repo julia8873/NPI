@@ -60,11 +60,13 @@ export function ConfirmarManteniendo({
   confirmarPorHover = false,
 }: ConfirmarManteniendoProps) {
   const { language } = useAccessibility();
-  const { simulatorEnabled, handsCount } = useLeap();
+  const { simulatorEnabled, handsCount, pointing } = useLeap();
   const unaMano = simulatorEnabled || handsCount === 1;
   const { ref, isHovered, fistProgress } = useGestureTarget<HTMLButtonElement>({
     id,
     onSelect: sinAccion,
+    // El anillo lo mide este botón (señalar y mantener más tiempo): el núcleo no debe pulsarlo
+    selectionMode: "manteniendo",
   });
   const [pulsado, setPulsado] = useState(false);
   const [puno, setPuno] = useState<EstadoPuno>({ cerrado: false, armado: false, isHovered, fistProgress, unaMano });
@@ -72,8 +74,13 @@ export function ConfirmarManteniendo({
     setPuno(siguienteEstadoPuno(puno, { isHovered, fistProgress, unaMano }));
   }
   const punoCerrado = puno.cerrado;
-  const manoSobreBoton = confirmarPorHover && isHovered && unaMano;
-  const llenando = pulsado || (confirmarPorHover ? manoSobreBoton : punoCerrado);
+  // "Mantener encima" también exige señalar con el índice (como todo el tótem); con el ratón del simulador basta encima
+  const manoSobreBoton =
+    confirmarPorHover && isHovered && unaMano && (pointing || simulatorEnabled);
+  // Con la mano real se confirma SEÑALANDO el botón y manteniendo; la F del simulador sigue como puño
+  const senalandoBoton = isHovered && unaMano && pointing;
+  const llenando =
+    pulsado || (confirmarPorHover ? manoSobreBoton : punoCerrado || senalandoBoton);
   const textoAyuda = ayuda ?? (confirmarPorHover
     ? TEXTOS_COMUNES[language].mantenerMano
     : TEXTOS_COMUNES[language].mantenPuno);

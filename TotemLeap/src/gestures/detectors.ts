@@ -26,12 +26,37 @@ export const ZONA_MANO_MM = {
   alturaArriba: 260,
 };
 
+/**
+ * "Señalar": solo el índice estirado (corazón, anular y meñique recogidos; el pulgar da igual).
+ * Es el gesto para pulsar: señalar un botón y mantenerlo `TIEMPO_SENALAR_MS` (sustituye al puño).
+ * Con la mano abierta se mueve el cursor sin pulsar nada aunque se deje quieta.
+ */
+export function isPointingPose(
+  pointables: ReadonlyArray<Pick<LeapPointable, "type" | "extended">>,
+): boolean {
+  const has = (t: number) => pointables.some((p) => p.type === t && p.extended);
+  return has(1) && !has(2) && !has(3) && !has(4);
+}
+
+/** Cuánto hay que mantener el dedo señalando un botón para pulsarlo. */
+export const TIEMPO_SENALAR_MS = 1000;
+/** Cuánto hay que señalar una fila (plantas, días, filtros) para entrar en ella (igual que un botón). */
+export const TIEMPO_SENALAR_FILA_MS = 1000;
+
+/**
+ * Suavizado adaptativo: con la mano casi quieta (o al estirar el dedo para señalar) el cursor
+ * apenas se mueve; con movimientos amplios responde rápido. Así no tiembla sobre los botones.
+ */
+function suavizadoSegunDistancia(distanciaPx: number): number {
+  return Math.min(0.42, Math.max(0.07, 0.07 + distanciaPx / 700));
+}
+
 export function mapLeapToScreen(
   palmPosition: [number, number, number],
   previous: ScreenPoint,
   viewportWidth: number,
   viewportHeight: number,
-  alpha = 0.32,
+  alpha?: number,
 ): ScreenPoint {
   const [rawX, rawY] = palmPosition;
   // Antes era X en [-180, 180] y Y en [100, 390] mm: en la pantalla grande había que subir y
@@ -47,9 +72,12 @@ export function mapLeapToScreen(
   // En Leap, el eje Y crece hacia arriba; en pantalla crece hacia abajo (se invierte)
   const targetY = (1 - normY) * viewportHeight;
 
+  const a =
+    alpha ??
+    suavizadoSegunDistancia(Math.hypot(targetX - previous.x, targetY - previous.y));
   return {
-    x: alpha * targetX + (1 - alpha) * previous.x,
-    y: alpha * targetY + (1 - alpha) * previous.y,
+    x: a * targetX + (1 - a) * previous.x,
+    y: a * targetY + (1 - a) * previous.y,
   };
 }
 

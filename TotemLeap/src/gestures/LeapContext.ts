@@ -26,6 +26,10 @@ export interface LeapContextValue {
 
   // Progreso en tiempo real de cada gesto (0..1 ó 0..N)
   fistProgress: number;
+  /** Progreso (0..1) de "señalar y mantener" sobre el botón o la fila señalada; lo pinta el cursor. */
+  pointProgress: number;
+  /** Si la mano está señalando con el índice ahora mismo. */
+  pointing: boolean;
   pinchProgress: number;
   waveProgress: number;
 

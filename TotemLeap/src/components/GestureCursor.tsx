@@ -9,12 +9,14 @@ export function GestureCursor({ hidden = false }: { hidden?: boolean }) {
     cursorRef,
     handActive,
     fistProgress,
+    pointProgress,
+    pointing,
     hoveredTargetId,
     lastGestureFeedback,
   } = useLeap();
 
   const ringScale = 1 + fistProgress * 0.25;
-  const ringOpacity = hoveredTargetId ? 0.95 : 0.45;
+  const ringOpacity = hoveredTargetId || pointing ? 0.95 : 0.45;
 
   return (
     <div
@@ -23,7 +25,9 @@ export function GestureCursor({ hidden = false }: { hidden?: boolean }) {
         hidden ? "is-hidden" : ""
       } ${
         hoveredTargetId ? "hovering" : ""
-      } ${lastGestureFeedback === "fist" ? "fist-flash" : ""}`}
+      } ${lastGestureFeedback === "fist" ? "fist-flash" : ""} ${
+        pointing ? "pointing" : ""
+      }`}
       aria-hidden="true"
     >
       <div
@@ -33,6 +37,16 @@ export function GestureCursor({ hidden = false }: { hidden?: boolean }) {
           opacity: ringOpacity,
         }}
       />
+      {/* Anillo de "señalar y mantener": se llena hasta pulsar */}
+      <svg className="leap-cursor-progress" viewBox="0 0 52 52" aria-hidden="true">
+        <circle
+          cx="26"
+          cy="26"
+          r="23"
+          pathLength={100}
+          style={{ strokeDashoffset: 100 - pointProgress * 100 }}
+        />
+      </svg>
       <div className="leap-cursor-core" />
     </div>
   );

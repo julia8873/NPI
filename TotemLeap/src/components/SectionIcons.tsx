@@ -199,6 +199,21 @@ export function FistGlyph({ className = "" }: { className?: string }) {
   );
 }
 
+/** Mano señalando con el índice: gesto para pulsar (señalar un botón y mantener). */
+export function PointGlyph({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="M10 3.6a1.5 1.5 0 0 1 3 0v7.1h.6V9.4a1.5 1.5 0 0 1 3 0v1.6h.5a1.5 1.5 0 0 1 1.5 1.5v2.6c0 3.3-2.5 6-5.9 6h-2.2c-2.4 0-4.4-1.5-5.1-3.8l-1-3.1a1.4 1.4 0 0 1 2.4-1.3l1.2 1.3V3.6z"
+        fill="#fbbf24"
+        stroke="#b45309"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** Icono vectorial de mano saludando para indicar el gesto "Adiós ×3". */
 export function WaveGlyph({ className = "" }: { className?: string }) {
   return (

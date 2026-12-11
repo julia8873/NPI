@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import "./App.css";
 import { GestureCursor } from "./components/GestureCursor";
+import { BarraInferior } from "./components/BarraInferior";
 import { GestureGuideBar } from "./components/GestureGuideBar";
 import { NewsBanner } from "./components/NewsBanner";
 import { Screensaver } from "./components/Screensaver";
@@ -40,6 +41,16 @@ function TotemShell() {
   const [filterSelectionMode, setFilterSelectionMode] = useState(false);
   const [bookDetailGuide, setBookDetailGuide] = useState({ open: false, canReserve: false });
   const [roomDetailOpen, setRoomDetailOpen] = useState(false);
+  // Ayuda de gestos: oculta por defecto, sale con "?" solo en la pantalla donde se pidió
+  // (al cambiar de sección se cierra sola) y se oculta a los 15 s
+  const [ayudaEn, setAyudaEn] = useState<SectionId | "menu" | null>(null);
+  const pantallaActual = activeSection ?? "menu";
+  const ayudaPedida = ayudaEn === pantallaActual;
+  useEffect(() => {
+    if (!ayudaPedida) return;
+    const id = window.setTimeout(() => setAyudaEn(null), 15_000);
+    return () => window.clearTimeout(id);
+  }, [ayudaPedida, ayudaEn]);
   const [screensaverPhase, setScreensaverPhase] = useState<ScreensaverPhase>("closed");
   const [menuEnterMode, setMenuEnterMode] = useState<MenuEnterMode>("initial");
   const [returningSection, setReturningSection] = useState<SectionId | null>(null);
@@ -239,13 +250,21 @@ function TotemShell() {
               />
             )}
 
-            <GestureGuideBar
-              inSection={activeSection !== null}
-              sectionId={activeSection}
-              filterSelectionMode={filterSelectionMode}
-              bookDetailOpen={activeSection === "biblioteca" && bookDetailGuide.open}
-              bookCanReserve={bookDetailGuide.canReserve}
-              roomDetailOpen={activeSection === "biblioteca" && roomDetailOpen}
+            <BarraInferior
+              // Dentro de una fila (filtros, días, plantas) la ayuda sale sola: explica cómo salir
+              ayudaAbierta={ayudaPedida || filterSelectionMode}
+              onToggleAyuda={() => setAyudaEn(ayudaPedida ? null : pantallaActual)}
+              enabled={!filterSelectionMode}
+              ayuda={
+                <GestureGuideBar
+                  inSection={activeSection !== null}
+                  sectionId={activeSection}
+                  filterSelectionMode={filterSelectionMode}
+                  bookDetailOpen={activeSection === "biblioteca" && bookDetailGuide.open}
+                  bookCanReserve={bookDetailGuide.canReserve}
+                  roomDetailOpen={activeSection === "biblioteca" && roomDetailOpen}
+                />
+              }
             />
           </>
         )}

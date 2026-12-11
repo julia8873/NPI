@@ -310,8 +310,9 @@
     min-height: 0;
   }
 
+  /* Libros más grandes (revisión del profesor): antes como mucho 10rem; el panel de salas tenía hueco */
   .biblio-estante {
-    flex: 0 1 clamp(8rem, 9vh, 10rem);
+    flex: 0 0 clamp(12rem, 19vh, 24rem);
     min-height: 0;
   }
 }
@@ -409,5 +410,59 @@
     background: none;
     font-size: calc(0.85rem * min(var(--font-scale), 1.15));
     line-height: 1.1;
+  }
+}
+
+/* ---------- Ficha de libro en el tótem vertical (revisión del profesor) ----------
+   Antes la portada y los botones eran pequeños y quedaba media pantalla vacía:
+   portada más grande, textos más grandes y botones anchos y altos, fáciles de señalar. */
+@media (orientation: portrait) {
+  .biblio-ficha-libro {
+    gap: clamp(1.2rem, 2.6vh, 3rem);
+  }
+
+  .biblio-ficha-libro > .biblio-portada {
+    --portada-alto: clamp(16rem, 34vh, 38rem);
+  }
+
+  .biblio-ficha-libro-datos {
+    width: min(100%, 52rem);
+    max-width: 52rem;
+    gap: clamp(6px, 0.9vh, 14px);
+  }
+
+  .biblio-ficha-libro-datos h2 {
+    font-size: calc(clamp(1.7rem, 3vh, 2.9rem) * min(var(--font-scale), 1.1));
+  }
+
+  .biblio-ficha-libro-datos .biblio-ficha-datos,
+  .biblio-ficha-libro-datos .biblio-ficha-hasta {
+    font-size: calc(clamp(1.05rem, 1.8vh, 1.5rem) * min(var(--font-scale), 1.1));
+  }
+
+  .biblio-ficha .biblio-ficha-libro .biblio-ficha-acciones {
+    width: min(100%, 48rem);
+    gap: clamp(0.8rem, 1.6vh, 1.6rem);
+    margin-top: clamp(0.8rem, 2vh, 2rem);
+  }
+
+  .biblio-ficha .biblio-ficha-libro .biblio-ficha-acciones > .biblio-ficha-accion {
+    min-height: clamp(5rem, 8vh, 9rem);
+    padding: 0.6rem 1rem;
+    border-radius: 24px;
+    font-size: calc(clamp(1.15rem, 2vh, 1.7rem) * min(var(--font-scale), 1.1));
+  }
+
+  .biblio-ficha-acciones > .biblio-ficha-accion:only-child {
+    width: min(100%, 26rem);
+  }
+
+  .biblio-ficha-acciones .biblio-ficha-accion .comun-confirmar-anillo {
+    width: clamp(2.4rem, 4vh, 3.4rem);
+    height: clamp(2.4rem, 4vh, 3.4rem);
+  }
+
+  .biblio-ficha-acciones .biblio-ficha-accion .comun-confirmar-texto {
+    font-size: calc(clamp(1.15rem, 2vh, 1.7rem) * min(var(--font-scale), 1.1));
   }
 }

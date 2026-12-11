@@ -394,8 +394,37 @@
 }
 
 @media (orientation: portrait) and (min-height: 1501px) {
+  /* Tótem grande (revisión del profesor: aprovechar mejor el espacio de salas): antes el plano iba
+     centrado con hueco a los lados; ahora va a la izquierda, más grande, y los textos a la derecha */
+  .biblio-aulas:has(.biblio-plano) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 2rem;
+  }
+
   .biblio-plano {
-    width: max(11rem, min(100%, 27vh, 100vh - 1100px));
+    grid-row: 1 / span 3;
+    grid-column: 1;
+    width: max(11rem, min(58vw, 31vh, 100vh - 1100px));
+  }
+
+  .biblio-aulas-titulo,
+  .biblio-leyenda,
+  .biblio-aulas > .comun-pista {
+    grid-column: 2;
+  }
+
+  .biblio-leyenda {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: calc(clamp(1rem, 1.6vh, 1.3rem) * var(--font-scale));
+  }
+
+  .biblio-aulas > .comun-pista {
+    justify-self: start;
+    border-radius: 24px;
   }
 }
 

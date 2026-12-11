@@ -1,0 +1,115 @@
+/* Barra de abajo: idioma, tamaño de letra y ayuda (Miguel) */
+.barra-inferior {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.barra-inferior-botones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(8px, 1.2vh, 14px);
+}
+
+.barra-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: clamp(64px, 6.4vh, 92px);
+  padding: 8px 14px;
+  border-radius: 24px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 4px 0 rgba(148, 163, 184, 0.3),
+    0 8px 20px rgba(15, 23, 42, 0.07);
+  color: #181826;
+  font-weight: 800;
+  font-size: calc(clamp(1.05rem, 1.7vh, 1.35rem) * min(var(--font-scale), 1.15));
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.barra-boton:disabled {
+  opacity: 0.5;
+}
+
+.barra-boton.is-hovered,
+.barra-boton:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: #f97316;
+  box-shadow:
+    0 7px 0 rgba(249, 115, 22, 0.25),
+    0 12px 26px rgba(249, 115, 22, 0.18);
+}
+
+.barra-boton.es-grande,
+.barra-boton.is-active {
+  border-color: #3b82f6;
+  background: #eff6ff;
+}
+
+.barra-boton-icono {
+  width: 1.6em;
+  height: 1.6em;
+  flex: none;
+}
+
+.barra-boton-aa {
+  font-size: 1.5em;
+  font-weight: 900;
+  line-height: 1;
+  color: #3b82f6;
+}
+
+.barra-boton-aa small {
+  font-size: 0.65em;
+}
+
+.barra-boton-interrogacion {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  flex: none;
+  border-radius: 50%;
+  background: #f97316;
+  color: #fff;
+  font-size: 1.1em;
+  font-weight: 900;
+}
+
+.barra-boton-ayuda.is-active .barra-boton-interrogacion {
+  background: #3b82f6;
+}
+
+/* La ayuda de gestos flota encima de la barra: no empuja ni encoge la pantalla */
+.barra-inferior-ayuda {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 40;
+  animation: barra-ayuda-entra 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.barra-inferior-ayuda .gesture-guide-bar {
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.18);
+  border: 2px solid #f97316;
+}
+
+@keyframes barra-ayuda-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

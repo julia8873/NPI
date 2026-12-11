@@ -55,8 +55,11 @@ export interface GestureTargetEntry {
   onSelect: () => void;
   disabled: boolean;
   priority: number;
-  /** Selección alternativa para objetivos que requieren mantener la palma abierta. */
-  selectionMode?: "openPalmHold";
+  /**
+   * Selección alternativa: "openPalmHold" = mantener la palma abierta (marcadores del mapa);
+   * "manteniendo" = el propio botón mide cuánto se señala (ConfirmarManteniendo), el núcleo no lo pulsa.
+   */
+  selectionMode?: "openPalmHold" | "manteniendo";
   /** Capa de gestos del objetivo (ver `GestureLayer`); 0 si no está en un modal. */
   layer?: number;
 }

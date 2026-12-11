@@ -1021,6 +1021,29 @@
   transform: scale(1.35) !important;
 }
 
+/* Anillo de progreso de "señalar y mantener" (sustituye al puño para pulsar) */
+.leap-cursor-progress {
+  position: absolute;
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.leap-cursor-progress circle {
+  fill: none;
+  stroke: #10b981;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 0.06s linear;
+}
+
+.leap-cursor.pointing .leap-cursor-core {
+  background: #10b981;
+}
+
 .leap-cursor-core {
   width: 12px;
   height: 12px;

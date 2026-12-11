@@ -3,8 +3,12 @@ import type { ScreenPoint } from "./detectors";
 /** Atributo que convierte un elemento en imán del cursor (p. ej. el carrusel de trámites). */
 export const ATRIBUTO_IMAN = "data-iman-cursor";
 
-/** A cuánto (fracción del alto de pantalla) por encima o por debajo de la zona empieza a atraer. */
-const MARGEN_ATRACCION = 0.08;
+/**
+ * A cuánto (fracción del alto de pantalla) por encima o por debajo de la zona empieza a atraer.
+ * Era 0.08 (~150 px en el tótem): el cursor saltaba dentro del carrusel sin estar la mano encima y dejaba
+ * de coincidir con la palma, que es lo que pidió el profesor. Ahora solo actúa estando ya dentro.
+ */
+const MARGEN_ATRACCION = 0;
 /** Separación del borde de la zona para que el cursor no quede justo en el filo. */
 const HOLGURA_BORDE = 12;
 

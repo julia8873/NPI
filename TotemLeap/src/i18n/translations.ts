@@ -33,6 +33,10 @@ export interface TranslationDictionary {
     languageLabel: string;
     fontScaleLabel: string;
     fontScaleNames: Record<FontScale, string>;
+    /** Nombre del idioma al que se cambia al pulsar (se enseña el otro, no el actual). */
+    otherLanguage: string;
+    helpLabel: string;
+    helpHide: string;
   };
   gestures: {
     moveHand: string;
@@ -198,12 +202,15 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
         large: "Grande",
         xlarge: "Muy grande",
       },
+      otherLanguage: "English",
+      helpLabel: "Ayuda",
+      helpHide: "Ocultar ayuda",
     },
     gestures: {
-      moveHand: "Señala con la mano para mover el cursor",
-      closeFist: "Cierra el puño sobre una tarjeta para abrirla",
+      moveHand: "Mueve la mano abierta para llevar el cursor",
+      closeFist: "Señala una tarjeta y mantén para abrirla",
       waveBack: "Saluda con la mano 3 veces para volver al menú",
-      fistBadge: "Puño",
+      fistBadge: "Señala",
       waveDetected: "Volviendo al menú...",
       fistDetected: "Selección activada",
       waveProgress: "Adiós",
@@ -368,14 +375,14 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     },
     ruletaUi: {
       selectDegreeTitle: "Elige una titulación",
-      selectDegreeHint: "Señala con la mano y cierra el puño para continuar",
+      selectDegreeHint: "Señala con el dedo y mantén para continuar",
       coursesCount: "{n} cursos",
       changeDegree: "Cambiar titulación",
       wheelTitle: "Selecciona el curso",
-      wheelHint: "Gira la mano en círculo para rotar la ruleta y cierra el puño para entrar",
+      wheelHint: "Gira la mano en círculo para rotar la ruleta y señala el centro para entrar",
       courseLabel: "{n}º Curso",
       enterCourse: "Entrar",
-      fistToEnter: "Puño para entrar",
+      fistToEnter: "Señala para entrar",
     },
     asignaturasUi: {
       changeCourse: "Cambiar curso",
@@ -409,7 +416,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       bookedTitle: "¡Tutoría reservada!",
       bookedBack: "Volver a la ficha",
       barSwipeH: "Desliza la palma a los lados para cambiar de profesor",
-      barFist: "Cierra el puño sobre una ficha para seleccionarla",
+      barFist: "Señala una ficha y mantén para seleccionarla",
       barBack: "Desliza ambas manos a la izquierda para volver",
     },
   },
@@ -423,12 +430,15 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
         large: "Large",
         xlarge: "Extra large",
       },
+      otherLanguage: "Español",
+      helpLabel: "Help",
+      helpHide: "Hide help",
     },
     gestures: {
-      moveHand: "Point with your hand to move the cursor",
-      closeFist: "Close your fist over a card to open it",
+      moveHand: "Move your open hand to steer the cursor",
+      closeFist: "Point at a card and hold to open it",
       waveBack: "Wave 3 times to return to the menu",
-      fistBadge: "Fist",
+      fistBadge: "Point",
       waveDetected: "Returning to menu...",
       fistDetected: "Selection triggered",
       waveProgress: "Wave",
@@ -593,14 +603,14 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     },
     ruletaUi: {
       selectDegreeTitle: "Choose a degree",
-      selectDegreeHint: "Point with your hand and close your fist to continue",
+      selectDegreeHint: "Point with your finger and hold to continue",
       coursesCount: "{n} years",
       changeDegree: "Change degree",
       wheelTitle: "Select academic year",
-      wheelHint: "Move your hand in a circle to spin the wheel and close your fist to enter",
+      wheelHint: "Move your hand in a circle to spin the wheel and point at the centre to enter",
       courseLabel: "Year {n}",
       enterCourse: "Enter",
-      fistToEnter: "Fist to enter",
+      fistToEnter: "Point to enter",
     },
     asignaturasUi: {
       changeCourse: "Change year",
@@ -634,7 +644,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       bookedTitle: "Tutoring booked!",
       bookedBack: "Back to profile",
       barSwipeH: "Swipe your palm sideways to change professor",
-      barFist: "Close your fist over a profile to select it",
+      barFist: "Point at a profile and hold to select it",
       barBack: "Swipe both hands left to go back",
     },
   },

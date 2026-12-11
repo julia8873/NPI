@@ -148,7 +148,8 @@ export function SectionView({
             🚧
           </div>
           <p className="placeholder-text">
-            {t.sections[sectionId].placeholderText}
+            {/* Ya no queda ninguna sección sin hacer: TypeScript ve aquí "never" y rompía `npm run build` */}
+            {t.sections[sectionId as SectionId].placeholderText}
           </p>
         </div>
       )}

@@ -236,7 +236,7 @@ export function RuletaCursos({
             <span className="ruleta-center-curso">
               {ui.courseLabel.replace("{n}", String(cursoActivo))}
             </span>
-            <span className="ruleta-center-cta">✊ {ui.fistToEnter}</span>
+            <span className="ruleta-center-cta">☝️ {ui.fistToEnter}</span>
           </BotonGesto>
         </div>
       </div>

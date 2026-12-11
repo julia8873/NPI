@@ -5,7 +5,7 @@ import { TEXTOS_COMEDOR } from "../i18n/comedor";
 import { TEXTOS_SECRETARIA } from "../i18n/secretaria";
 import type { SectionId } from "../i18n/translations";
 import {
-  FistGlyph,
+  PointGlyph,
   HandGlyph,
   PinchGlyph,
   SwipeGlyph,
@@ -275,7 +275,7 @@ export function GestureGuideBar({
             className={`gesture-hint ${lastGestureFeedback === "fist" ? "hint-active" : ""}`}
           >
             <span className="gesture-icon-wrap">
-              <FistGlyph className="gesture-svg" />
+              <PointGlyph className="gesture-svg" />
             </span>
             <span>{TEXTOS_SECRETARIA[language].barraPuno}</span>
           </div>
@@ -325,7 +325,7 @@ export function GestureGuideBar({
             }`}
           >
             <span className="gesture-icon-wrap">
-              <FistGlyph className="gesture-svg" />
+              <PointGlyph className="gesture-svg" />
             </span>
             <span>{TEXTOS_BIBLIOTECA[language].barraLlevameLibro}</span>
           </div>
@@ -345,7 +345,7 @@ export function GestureGuideBar({
             className={`gesture-hint ${lastGestureFeedback === "fist" ? "hint-active" : ""}`}
           >
             <span className="gesture-icon-wrap">
-              <FistGlyph className="gesture-svg" />
+              <PointGlyph className="gesture-svg" />
             </span>
             <span>{TEXTOS_BIBLIOTECA[language].barraPuno}</span>
           </div>
@@ -370,7 +370,7 @@ export function GestureGuideBar({
             className={`gesture-hint ${lastGestureFeedback === "fist" ? "hint-active" : ""}`}
           >
             <span className="gesture-icon-wrap">
-              <FistGlyph className="gesture-svg" />
+              <PointGlyph className="gesture-svg" />
             </span>
             <span>{t.profesoradoUi.barFist}</span>
           </div>
@@ -466,24 +466,14 @@ export function GestureGuideBar({
             }`}
           >
             <span className="gesture-icon-wrap">
-              <FistGlyph className="gesture-svg" />
+              <PointGlyph className="gesture-svg" />
             </span>
             <span>{t.gestures.closeFist}</span>
           </div>
 
           {!inSection && (
             <>
-              <div
-                className={`gesture-hint ${
-                  lastGestureFeedback === "swipe-down" ? "hint-active" : ""
-                }`}
-              >
-                <span className="gesture-icon-wrap">
-                  <VerticalSwipeGlyph className="gesture-svg" />
-                </span>
-                <span>{t.gestures.swipeLanguage}</span>
-              </div>
-
+              {/* (Quitado "1 dedo: español · 2 dedos: inglés": el idioma va en el botón de abajo) */}
               <div
                 className={`gesture-hint ${
                   lastGestureFeedback === "zoom" ? "hint-active" : ""

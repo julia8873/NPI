@@ -34,7 +34,7 @@ interface UseGestureTargetOptions {
   onSelect: () => void;
   disabled?: boolean;
   priority?: number;
-  selectionMode?: "openPalmHold";
+  selectionMode?: "openPalmHold" | "manteniendo";
 }
 
 /**
