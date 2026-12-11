@@ -17,10 +17,12 @@ export type SectionTransitionMode = "from-card" | "between-sections";
 
 interface SectionViewProps {
   sectionId: SectionId;
+  profesorInicialId?: string | null;
   transitionMode?: SectionTransitionMode;
   enterOffset?: { dx: number; dy: number };
   onBack: () => void;
   onNavigateSection: (id: SectionId) => void;
+  onNavigateProfesor?: (profesorId: string) => void;
   onFilterSelectionModeChange: (active: boolean) => void;
   onBookDetailGuideChange: (open: boolean, canReserve: boolean) => void;
   onRoomDetailChange: (open: boolean) => void;
@@ -32,10 +34,12 @@ interface SectionViewProps {
  */
 export function SectionView({
   sectionId,
+  profesorInicialId = null,
   transitionMode = "from-card",
   enterOffset = { dx: 0, dy: 0 },
   onBack,
   onNavigateSection,
+  onNavigateProfesor,
   onFilterSelectionModeChange,
   onBookDetailGuideChange,
   onRoomDetailChange,
@@ -124,9 +128,12 @@ export function SectionView({
           onFilterModeChange={reportFilterSelectionMode}
         />
       ) : sectionId === "profesorado" ? (
-        <ProfesoradoSection onNavigateSection={onNavigateSection} />
+        <ProfesoradoSection
+          initialProfesorId={profesorInicialId}
+          onNavigateSection={onNavigateSection}
+        />
       ) : sectionId === "asignaturas" ? (
-        <AsignaturasSection />
+        <AsignaturasSection onOpenProfesor={onNavigateProfesor} />
       ) : sectionId === "secretaria" ? (
         <SecretariaSection />
       ) : sectionId === "biblioteca" ? (

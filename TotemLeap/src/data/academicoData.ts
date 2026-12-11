@@ -1,3 +1,4 @@
+import { crearAlmacen } from "../components/comunes/crearAlmacen";
 import type { Language } from "../i18n/translations";
 
 /** Texto bilingüe en los dos idiomas soportados por el tótem. */
@@ -22,6 +23,16 @@ export interface AsignaturaGrado {
   tipo: "obligatoria" | "optativa";
 }
 
+/** Sesión semanal de clase para el bloque de horario de cada asignatura. */
+export interface SesionClase {
+  tipo: "teoria" | "practicas";
+  dia: Texto;
+  horaInicio: string;
+  horaFin: string;
+  aula: string;
+  grupo: string;
+}
+
 /** Ficha de una asignatura de la ETSIIT (equivale a ASIGNATURA). */
 export interface Asignatura {
   codigo: string;
@@ -30,6 +41,13 @@ export interface Asignatura {
   cuatrimestre: 1 | 2;
   creditosECTS: number;
   departamento: Texto;
+  areaIcono: string;
+  areaColor: string;
+  /** Ruta opcional de imagen horizontal en `public/asignaturas/` (si existe). */
+  imagen?: string;
+  /** ISBN de un manual recomendado de `biblioteca.ts` (usa `/portadas/{isbn}.jpg`). */
+  libroIsbn?: string;
+  horario: SesionClase[];
   enlaceGuiaDocente: string;
   grados: AsignaturaGrado[];
   profesoresIds: string[];
@@ -50,12 +68,17 @@ export interface Profesor {
   id: string;
   nombre: string;
   correo: string;
+  /** Ruta opcional de retrato en `public/profesores/` (si no existe, se muestra avatar). */
+  foto?: string;
+  avatarColor: string;
   departamento: Texto;
+  areaInvestigacion: Texto;
   despacho: string;
   planta: Texto;
   /** ID del marcador en `mapData.ts` si existe para abrir la ruta directa en el mapa. */
   mapMarkerId?: string;
   horarioTutorias: Texto;
+  tutoriaModalidad: Texto;
   /** Días de tutoría (1=Lunes .. 5=Viernes) y franja horaria, compatible con `mapData.ts`. */
   tutoringDays: number[];
   startHour: number;
@@ -69,6 +92,16 @@ export interface Profesor {
   docencia: Array<{ gradoId: GradoId; curso: number }>;
   asignaturasNombres: Texto[];
   tramosSemana: TramoTutoria[];
+}
+
+/** Reservas de tutoría confirmadas en la sesión actual (idTramo -> titular abreviado). */
+export const tutoriasReservadas = crearAlmacen<Record<string, string>>({});
+
+export function registrarReservaTutoria(tramoId: string, titular: string): void {
+  tutoriasReservadas.actualizar((actual) => ({
+    ...actual,
+    [tramoId]: titular,
+  }));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -131,9 +164,15 @@ export const PROFESORES: Profesor[] = [
     id: "elena-morales",
     nombre: "Dra. Elena Morales",
     correo: "emorales@ugr.es",
+    foto: "/profesores/elena-morales.jpg",
+    avatarColor: "#db2777",
     departamento: {
       es: "Lenguajes y Sistemas Informáticos",
       en: "Computer Languages & Systems",
+    },
+    areaInvestigacion: {
+      es: "Interacción Persona-Ordenador, NUI y Accesibilidad",
+      en: "Human-Computer Interaction, NUI & Accessibility",
     },
     despacho: "D-2.14",
     planta: { es: "Planta 2", en: "2nd Floor" },
@@ -141,6 +180,10 @@ export const PROFESORES: Profesor[] = [
     horarioTutorias: {
       es: "Lunes, Miércoles y Viernes · 10:00 – 13:00",
       en: "Mon, Wed & Fri · 10:00 – 13:00",
+    },
+    tutoriaModalidad: {
+      es: "Presencial en despacho y videollamada",
+      en: "In-office and video call",
     },
     tutoringDays: [1, 3, 5],
     startHour: 10,
@@ -195,9 +238,15 @@ export const PROFESORES: Profesor[] = [
     id: "carlos-navarro",
     nombre: "Dr. Carlos Navarro",
     correo: "cnavarro@ugr.es",
+    foto: "/profesores/carlos-navarro.jpg",
+    avatarColor: "#7c3aed",
     departamento: {
       es: "Ciencias de la Computación e IA",
       en: "Computer Science & AI",
+    },
+    areaInvestigacion: {
+      es: "Aprendizaje Profundo, Visión por Computador y Agentes",
+      en: "Deep Learning, Computer Vision & Intelligent Agents",
     },
     despacho: "D-4.08",
     planta: { es: "Planta 4", en: "4th Floor" },
@@ -205,6 +254,10 @@ export const PROFESORES: Profesor[] = [
     horarioTutorias: {
       es: "Lunes, Martes y Jueves · 16:00 – 20:00",
       en: "Mon, Tue & Thu · 16:00 – 20:00",
+    },
+    tutoriaModalidad: {
+      es: "Presencial en D-4.08 y Google Meet",
+      en: "In-office (D-4.08) & Google Meet",
     },
     tutoringDays: [1, 2, 4],
     startHour: 16,
@@ -218,7 +271,7 @@ export const PROFESORES: Profesor[] = [
     ],
     asignaturasNombres: [
       { es: "Inteligencia Artificial", en: "Artificial Intelligence" },
-      { es: "Aprendizaje Automático", en: "Machine Learning" },
+      { es: "Aprendizaje Automático Avanzado", en: "Advanced Machine Learning" },
     ],
     tramosSemana: [
       {
@@ -251,15 +304,25 @@ export const PROFESORES: Profesor[] = [
     id: "lucia-fernandez",
     nombre: "Dra. Lucía Fernández",
     correo: "lfernandez@ugr.es",
+    foto: "/profesores/lucia-fernandez.jpg",
+    avatarColor: "#0d9488",
     departamento: {
       es: "Arquitectura y Tecnología de Computadores",
       en: "Computer Architecture & Technology",
+    },
+    areaInvestigacion: {
+      es: "Sistemas Empotrados, Cachés y Computación Paralela",
+      en: "Embedded Systems, Cache Hierarchy & Parallel Computing",
     },
     despacho: "D-1.12",
     planta: { es: "Planta 1", en: "1st Floor" },
     horarioTutorias: {
       es: "Martes y Miércoles · 10:30 – 13:30",
       en: "Tue & Wed · 10:30 – 13:30",
+    },
+    tutoriaModalidad: {
+      es: "Presencial en despacho D-1.12",
+      en: "In-office (D-1.12)",
     },
     tutoringDays: [2, 3],
     startHour: 10.5,
@@ -298,15 +361,25 @@ export const PROFESORES: Profesor[] = [
     id: "javier-ruiz",
     nombre: "Dr. Javier Ruiz",
     correo: "jruiz@ugr.es",
+    foto: "/profesores/javier-ruiz.jpg",
+    avatarColor: "#2563eb",
     departamento: {
       es: "Teoría de la Señal, Telemática y Comunicaciones",
       en: "Signal Theory, Telematics & Communications",
+    },
+    areaInvestigacion: {
+      es: "Redes de Próxima Generación, 5G y Protocolos IoT",
+      en: "Next-Gen Networks, 5G & IoT Protocols",
     },
     despacho: "D-3.05",
     planta: { es: "Planta 3", en: "3rd Floor" },
     horarioTutorias: {
       es: "Lunes y Jueves · 11:00 – 14:00",
       en: "Mon & Thu · 11:00 – 14:00",
+    },
+    tutoriaModalidad: {
+      es: "Presencial y consulta online",
+      en: "In-office & online consultation",
     },
     tutoringDays: [1, 4],
     startHour: 11,
@@ -345,15 +418,25 @@ export const PROFESORES: Profesor[] = [
     id: "marta-sanchez",
     nombre: "Dra. Marta Sánchez",
     correo: "msanchez@ugr.es",
+    foto: "/profesores/marta-sanchez.jpg",
+    avatarColor: "#ea580c",
     departamento: {
       es: "Lenguajes y Sistemas Informáticos",
       en: "Computer Languages & Systems",
+    },
+    areaInvestigacion: {
+      es: "Ciberseguridad Aplicada y Diseño de Interfaces Seguras",
+      en: "Applied Cybersecurity & Secure UI Design",
     },
     despacho: "D-2.09",
     planta: { es: "Planta 2", en: "2nd Floor" },
     horarioTutorias: {
       es: "Martes y Viernes · 09:30 – 12:30",
       en: "Tue & Fri · 09:30 – 12:30",
+    },
+    tutoriaModalidad: {
+      es: "Presencial en D-2.09 y videollamada",
+      en: "In-office (D-2.09) & video call",
     },
     tutoringDays: [2, 5],
     startHour: 9.5,
@@ -367,7 +450,7 @@ export const PROFESORES: Profesor[] = [
       { gradoId: "mii", curso: 2 },
     ],
     asignaturasNombres: [
-      { es: "Diseño de Interfaces", en: "Interface Design" },
+      { es: "Nuevos Paradigmas de Interacción", en: "New Interaction Paradigms" },
       { es: "Seguridad en Sistemas", en: "Systems Security" },
     ],
     tramosSemana: [
@@ -393,15 +476,25 @@ export const PROFESORES: Profesor[] = [
     id: "antonio-lopez",
     nombre: "Dr. Antonio López",
     correo: "alopez@ugr.es",
+    foto: "/profesores/antonio-lopez.jpg",
+    avatarColor: "#0891b2",
     departamento: {
       es: "Teoría de la Señal, Telemática y Comunicaciones",
       en: "Signal Theory, Telematics & Communications",
+    },
+    areaInvestigacion: {
+      es: "Sistemas Distribuidos, Tolerancia a Fallos y Cloud",
+      en: "Distributed Systems, Fault Tolerance & Cloud",
     },
     despacho: "D-3.18",
     planta: { es: "Planta 3", en: "3rd Floor" },
     horarioTutorias: {
       es: "Miércoles y Jueves · 17:00 – 19:30",
       en: "Wed & Thu · 17:00 – 19:30",
+    },
+    tutoriaModalidad: {
+      es: "Presencial en despacho D-3.18",
+      en: "In-office (D-3.18)",
     },
     tutoringDays: [3, 4],
     startHour: 17,
@@ -459,6 +552,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Ciencias de la Computación e IA",
       en: "Computer Science & AI",
     },
+    areaIcono: "⌨️",
+    areaColor: "#2563eb",
+    imagen: "/asignaturas/2961114.jpg",
+    libroIsbn: "9780321563842",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Lunes y Miércoles", en: "Mon & Wed" },
+        horaInicio: "08:30",
+        horaFin: "10:30",
+        aula: "Aula 0.5",
+        grupo: "Grupo C",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Jueves", en: "Thursday" },
+        horaInicio: "10:30",
+        horaFin: "12:30",
+        aula: "Lab 1.2",
+        grupo: "C1",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2961114",
     grados: [
       { gradoId: "gii", curso: 1, tipo: "obligatoria" },
@@ -482,6 +597,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Arquitectura y Tecnología de Computadores",
       en: "Computer Architecture & Technology",
     },
+    areaIcono: "🖥️",
+    areaColor: "#0d9488",
+    imagen: "/asignaturas/2961123.jpg",
+    libroIsbn: "9780124077263",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Martes y Jueves", en: "Tue & Thu" },
+        horaInicio: "12:30",
+        horaFin: "14:30",
+        aula: "Aula 0.5",
+        grupo: "Grupo A",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Viernes", en: "Friday" },
+        horaInicio: "09:30",
+        horaFin: "11:30",
+        aula: "Lab 2.3",
+        grupo: "A2",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2961123",
     grados: [
       { gradoId: "gii", curso: 2, tipo: "obligatoria" },
@@ -505,6 +642,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Teoría de la Señal, Telemática y Comunicaciones",
       en: "Signal Theory, Telematics & Communications",
     },
+    areaIcono: "🌐",
+    areaColor: "#0284c7",
+    imagen: "/asignaturas/2971121.jpg",
+    libroIsbn: "9780132126953",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Lunes y Miércoles", en: "Mon & Wed" },
+        horaInicio: "09:30",
+        horaFin: "11:30",
+        aula: "Aula 2.1",
+        grupo: "Grupo A",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Martes", en: "Tuesday" },
+        horaInicio: "16:30",
+        horaFin: "18:30",
+        aula: "Lab Redes",
+        grupo: "A1",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2971121",
     grados: [
       { gradoId: "gitt", curso: 2, tipo: "obligatoria" },
@@ -528,6 +687,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Lenguajes y Sistemas Informáticos",
       en: "Computer Languages & Systems",
     },
+    areaIcono: "🧩",
+    areaColor: "#16a34a",
+    imagen: "/asignaturas/2961131.jpg",
+    libroIsbn: "9780133943030",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Martes y Jueves", en: "Tue & Thu" },
+        horaInicio: "11:30",
+        horaFin: "13:30",
+        aula: "Aula 0.4",
+        grupo: "Grupo B",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Viernes", en: "Friday" },
+        horaInicio: "11:30",
+        horaFin: "13:30",
+        aula: "Lab 0.2",
+        grupo: "B1",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2961131",
     grados: [
       { gradoId: "gii", curso: 3, tipo: "obligatoria" },
@@ -551,6 +732,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Ciencias de la Computación e IA",
       en: "Computer Science & AI",
     },
+    areaIcono: "🤖",
+    areaColor: "#7c3aed",
+    imagen: "/asignaturas/2961135.jpg",
+    libroIsbn: "9780136042594",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Lunes y Miércoles", en: "Mon & Wed" },
+        horaInicio: "10:30",
+        horaFin: "12:30",
+        aula: "Aula 1.4",
+        grupo: "Grupo A",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Jueves", en: "Thursday" },
+        horaInicio: "15:30",
+        horaFin: "17:30",
+        aula: "Lab 3.1",
+        grupo: "A2",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2961135",
     grados: [
       { gradoId: "gii", curso: 3, tipo: "obligatoria" },
@@ -574,6 +777,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Lenguajes y Sistemas Informáticos",
       en: "Computer Languages & Systems",
     },
+    areaIcono: "🔗",
+    areaColor: "#0891b2",
+    imagen: "/asignaturas/2961138.jpg",
+    libroIsbn: "9780133591620",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Martes y Jueves", en: "Tue & Thu" },
+        horaInicio: "10:30",
+        horaFin: "12:30",
+        aula: "Aula 1.2",
+        grupo: "Grupo A",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Miércoles", en: "Wednesday" },
+        horaInicio: "16:30",
+        horaFin: "18:30",
+        aula: "Aula 0.4",
+        grupo: "Prácticas",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2961138",
     grados: [
       { gradoId: "gii", curso: 3, tipo: "obligatoria" },
@@ -597,6 +822,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Lenguajes y Sistemas Informáticos",
       en: "Computer Languages & Systems",
     },
+    areaIcono: "🖐️",
+    areaColor: "#db2777",
+    imagen: "/asignaturas/2961144.jpg",
+    libroIsbn: "9780465050659",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Martes y Jueves", en: "Tue & Thu" },
+        horaInicio: "09:30",
+        horaFin: "11:30",
+        aula: "Aula 0.4",
+        grupo: "Grupo A",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Miércoles", en: "Wednesday" },
+        horaInicio: "17:30",
+        horaFin: "19:30",
+        aula: "Aula 1.4",
+        grupo: "Lab NUI",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2961144",
     grados: [
       { gradoId: "gii", curso: 4, tipo: "obligatoria" },
@@ -620,6 +867,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Teoría de la Señal, Telemática y Comunicaciones",
       en: "Signal Theory, Telematics & Communications",
     },
+    areaIcono: "🛡️",
+    areaColor: "#ea580c",
+    imagen: "/asignaturas/2961147.jpg",
+    libroIsbn: "9780134444284",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Lunes y Miércoles", en: "Mon & Wed" },
+        horaInicio: "12:30",
+        horaFin: "14:30",
+        aula: "Aula 2.1",
+        grupo: "Grupo B",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Viernes", en: "Friday" },
+        horaInicio: "12:30",
+        horaFin: "14:30",
+        aula: "Lab Seg.",
+        grupo: "B1",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2961147",
     grados: [
       { gradoId: "gii", curso: 4, tipo: "optativa" },
@@ -643,6 +912,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Teoría de la Señal, Telemática y Comunicaciones",
       en: "Signal Theory, Telematics & Communications",
     },
+    areaIcono: "📡",
+    areaColor: "#0d9488",
+    imagen: "/asignaturas/2971112.jpg",
+    libroIsbn: "9780138147570",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Lunes y Jueves", en: "Mon & Thu" },
+        horaInicio: "10:30",
+        horaFin: "12:30",
+        aula: "Aula 3.2",
+        grupo: "Grupo A",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Martes", en: "Tuesday" },
+        horaInicio: "12:30",
+        horaFin: "14:30",
+        aula: "Lab RF",
+        grupo: "A1",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2971112",
     grados: [{ gradoId: "gitt", curso: 1, tipo: "obligatoria" }],
     profesoresIds: ["javier-ruiz"],
@@ -663,6 +954,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Ciencias de la Computación e IA",
       en: "Computer Science & AI",
     },
+    areaIcono: "🧠",
+    areaColor: "#7c3aed",
+    imagen: "/asignaturas/2981101.jpg",
+    libroIsbn: "9780262035613",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Martes y Jueves", en: "Tue & Thu" },
+        horaInicio: "16:30",
+        horaFin: "18:30",
+        aula: "Aula 4.1",
+        grupo: "Máster",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Viernes", en: "Friday" },
+        horaInicio: "17:30",
+        horaFin: "19:30",
+        aula: "Lab GPU",
+        grupo: "M1",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2981101",
     grados: [{ gradoId: "mii", curso: 1, tipo: "obligatoria" }],
     profesoresIds: ["carlos-navarro", "elena-morales"],
@@ -683,6 +996,28 @@ export const ASIGNATURAS: Asignatura[] = [
       es: "Arquitectura y Tecnología de Computadores",
       en: "Computer Architecture & Technology",
     },
+    areaIcono: "☁️",
+    areaColor: "#2563eb",
+    imagen: "/asignaturas/2981108.jpg",
+    libroIsbn: "9780262033848",
+    horario: [
+      {
+        tipo: "teoria",
+        dia: { es: "Lunes y Miércoles", en: "Mon & Wed" },
+        horaInicio: "17:30",
+        horaFin: "19:30",
+        aula: "Aula 3.4",
+        grupo: "Máster",
+      },
+      {
+        tipo: "practicas",
+        dia: { es: "Jueves", en: "Thursday" },
+        horaInicio: "18:30",
+        horaFin: "20:30",
+        aula: "Lab Cloud",
+        grupo: "M2",
+      },
+    ],
     enlaceGuiaDocente: "https://etsiit.ugr.es/guia/2981108",
     grados: [{ gradoId: "mii", curso: 2, tipo: "obligatoria" }],
     profesoresIds: ["antonio-lopez", "marta-sanchez"],
@@ -710,6 +1045,11 @@ export function profesoresDe(gradoId: GradoId, curso: number): Profesor[] {
   );
   if (exactos.length > 0) return exactos;
   return PROFESORES.filter((p) => p.docencia.some((d) => d.gradoId === gradoId));
+}
+
+/** Busca un profesor por su identificador único. */
+export function buscarProfesorPorId(id: string): Profesor | undefined {
+  return PROFESORES.find((p) => p.id === id);
 }
 
 /**

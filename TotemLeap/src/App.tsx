@@ -39,6 +39,7 @@ interface CardMorphGhost {
 function TotemShell() {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [activeSection, setActiveSection] = useState<SectionId | null>(null);
+  const [profesorInicialId, setProfesorInicialId] = useState<string | null>(null);
   const [filterSelectionMode, setFilterSelectionMode] = useState(false);
   const [bookDetailGuide, setBookDetailGuide] = useState({ open: false, canReserve: false });
   const [roomDetailOpen, setRoomDetailOpen] = useState(false);
@@ -71,6 +72,7 @@ function TotemShell() {
   }, []);
 
   const enterSectionFromMenu = useCallback((id: SectionId) => {
+    setProfesorInicialId(null);
     setFilterSelectionMode(false);
     setBookDetailGuide({ open: false, canReserve: false });
     setRoomDetailOpen(false);
@@ -106,6 +108,7 @@ function TotemShell() {
   }, []);
 
   const navigateBetweenSections = useCallback((nextId: SectionId) => {
+    if (nextId !== "profesorado") setProfesorInicialId(null);
     setFilterSelectionMode(false);
     setBookDetailGuide({ open: false, canReserve: false });
     setRoomDetailOpen(false);
@@ -115,7 +118,16 @@ function TotemShell() {
     setActiveSection(nextId);
   }, []);
 
+  const navigateToProfesor = useCallback(
+    (profesorId: string) => {
+      setProfesorInicialId(profesorId);
+      navigateBetweenSections("profesorado");
+    },
+    [navigateBetweenSections],
+  );
+
   const backToMenu = useCallback(() => {
+    setProfesorInicialId(null);
     setFilterSelectionMode(false);
     setBookDetailGuide({ open: false, canReserve: false });
     setRoomDetailOpen(false);
@@ -236,8 +248,9 @@ function TotemShell() {
               </div>
             ) : (
               <SectionView
-                key={activeSection}
+                key={`${activeSection}-${profesorInicialId ?? ""}`}
                 sectionId={activeSection}
+                profesorInicialId={profesorInicialId}
                 transitionMode={sectionTransition.mode}
                 enterOffset={{
                   dx: sectionTransition.dx,
@@ -245,6 +258,7 @@ function TotemShell() {
                 }}
                 onBack={backToMenu}
                 onNavigateSection={navigateBetweenSections}
+                onNavigateProfesor={navigateToProfesor}
                 onFilterSelectionModeChange={setFilterSelectionMode}
                 onBookDetailGuideChange={reportBookDetailGuide}
                 onRoomDetailChange={setRoomDetailOpen}
