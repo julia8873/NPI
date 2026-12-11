@@ -1,5 +1,5 @@
 :root {
-  --font-scale: 1;
+  --font-scale: 1.14;
   --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   color-scheme: light;
   font-family: var(--sans);

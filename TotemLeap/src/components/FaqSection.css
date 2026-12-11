@@ -35,13 +35,14 @@
   align-items: center;
   justify-content: center;
   gap: clamp(4px, 0.5vw, 8px);
-  min-height: clamp(3.3rem, 5.2vh, 4.1rem);
-  padding: 12px clamp(4px, 0.8vw, 14px);
+  min-height: clamp(4rem, 6.2vh, 4.8rem);
+  padding: 12px clamp(8px, 1vw, 18px);
   border-radius: 999px;
   border: 2px solid rgba(255, 255, 255, 0.9);
   background: rgba(255, 255, 255, 0.85);
   color: #334155;
-  font-size: calc(clamp(0.68rem, 1vw, 0.95rem) * min(var(--font-scale), 1.18));
+  font-size: calc(clamp(1rem, 1.35vw, 1.25rem) * min(var(--font-scale), 1.18));
+  line-height: 1.15;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;

@@ -17,13 +17,13 @@
 }
 
 .prof-back-btn {
-  min-height: clamp(2.8rem, 4.6vh, 4rem);
-  padding: 0 22px;
+  min-height: clamp(3.5rem, 5.5vh, 4.6rem);
+  padding: 0 30px;
   border-radius: 999px;
   border: 2px solid rgba(255, 255, 255, 0.92);
   background: rgba(255, 255, 255, 0.92);
   color: #1e293b;
-  font-size: calc(clamp(0.95rem, 1.5vh, 1.15rem) * min(var(--font-scale), 1.15));
+  font-size: calc(clamp(1.05rem, 1.7vh, 1.3rem) * min(var(--font-scale), 1.15));
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);

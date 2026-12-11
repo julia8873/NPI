@@ -23,7 +23,8 @@ export const ZONA_MANO_MM = {
    * acabábamos con la mano casi pegada al Leap. Por debajo de 13 cm el cursor se queda abajo.
    */
   alturaAbajo: 130,
-  alturaArriba: 260,
+  /** Altura de la palma para llegar al borde superior; más alta para ampliar el recorrido vertical. */
+  alturaArriba: 290,
 };
 
 /**

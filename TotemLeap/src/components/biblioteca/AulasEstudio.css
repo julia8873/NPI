@@ -347,6 +347,9 @@
 /* "Llévame a la sala", a la derecha de la cabecera: siempre a mano y sin gastar una fila abajo */
 .comun-boton.biblio-llevame {
   flex-shrink: 0;
+  min-height: clamp(3.75rem, 5.8vh, 5.2rem);
+  padding-inline: 2rem;
+  font-size: calc(clamp(1.15rem, 1.8vh, 1.4rem) * var(--font-scale));
   white-space: nowrap;
 }
 

@@ -16,12 +16,13 @@
 }
 
 .ruleta-back-btn {
-  padding: 10px 18px;
+  min-height: clamp(3.5rem, 5.5vh, 4.6rem);
+  padding: 0 30px;
   border-radius: 999px;
   border: 2px solid rgba(255, 255, 255, 0.92);
   background: rgba(255, 255, 255, 0.9);
   color: #1e293b;
-  font-size: calc(0.9rem * min(var(--font-scale), 1.18));
+  font-size: calc(clamp(1.05rem, 1.7vh, 1.3rem) * min(var(--font-scale), 1.15));
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);

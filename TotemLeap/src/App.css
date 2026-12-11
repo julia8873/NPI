@@ -54,7 +54,7 @@
 }
 
 .brand-title {
-  font-size: calc(clamp(1.3rem, 2.5vh, 1.85rem) * min(var(--font-scale), 1.15));
+  font-size: calc(clamp(1.6rem, 3vh, 2.2rem) * min(var(--font-scale), 1.15));
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -83,7 +83,7 @@
 }
 
 .clock-time {
-  font-size: calc(clamp(1.2rem, 2.3vh, 1.7rem) * min(var(--font-scale), 1.15));
+  font-size: calc(clamp(1.5rem, 2.8vh, 2rem) * min(var(--font-scale), 1.15));
   font-weight: 800;
   color: #181826;
   line-height: 1;
@@ -1281,12 +1281,12 @@
   top: 10px;
   left: 12px;
   z-index: 4;
-  padding: 5px 12px;
+  padding: 10px 18px;
   border-radius: 999px;
   background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   color: #ffffff;
-  font-size: calc(0.78rem * min(var(--font-scale), 1.12));
-  font-weight: 700;
+  font-size: calc(clamp(1.3rem, 2.1vh, 1.7rem) * min(var(--font-scale), 1.18));
+  font-weight: 800;
   box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
   backdrop-filter: blur(6px);
 }
@@ -1501,11 +1501,11 @@
 }
 
 .map-totem-tag {
-  padding: 2px 7px;
+  padding: 6px 12px;
   border-radius: 8px;
   background: #1d4ed8;
   color: #ffffff;
-  font-size: 0.68rem;
+  font-size: calc(1.1rem * min(var(--font-scale), 1.18));
   font-weight: 800;
   white-space: nowrap;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
@@ -1578,12 +1578,12 @@
 }
 
 .map-pin-label {
-  padding: 6px 12px;
+  padding: 9px 14px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.96);
   border: 2px solid #ffd6b2;
   color: #181826;
-  font-size: calc(0.94rem * min(var(--font-scale), 1.15));
+  font-size: calc(1.25rem * min(var(--font-scale), 1.18));
   font-weight: 800;
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);

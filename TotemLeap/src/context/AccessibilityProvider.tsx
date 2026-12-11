@@ -30,7 +30,7 @@ const SCALE_MULTIPLIER: Record<FontScale, number> = {
  */
 export function AccessibilityProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>("es");
-  const [fontScale, setFontScale] = useState<FontScale>("normal");
+  const [fontScale, setFontScale] = useState<FontScale>("large");
 
   // Alterna entre español e inglés
   const toggleLanguage = useCallback(() => {
