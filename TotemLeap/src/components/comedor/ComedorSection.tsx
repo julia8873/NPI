@@ -126,10 +126,18 @@ function Comedor({ onNavigateSection }: ComedorSectionProps) {
     return () => window.removeEventListener("keydown", alPulsar);
   }, [irADia, simulatorEnabled]);
 
-  const platos: Array<[string, string]> = [
-    [ui.primero, menu.primero[language]],
-    [ui.segundo, menu.segundo[language]],
-    [ui.postre, menu.postre[language]],
+  const platos = [
+    {
+      etiqueta: ui.primero,
+      nombre: menu.primero[language],
+      icono: tipo === "normal" ? "🍲" : "🥗",
+    },
+    {
+      etiqueta: ui.segundo,
+      nombre: menu.segundo[language],
+      icono: tipo === "normal" ? "🍗" : "🍳",
+    },
+    { etiqueta: ui.postre, nombre: menu.postre[language], icono: "🍰" },
   ];
 
   return (
@@ -186,10 +194,13 @@ function Comedor({ onNavigateSection }: ComedorSectionProps) {
           <span className="comedor-precio">{PRECIO_MENU}</span>
         </h2>
         <ul className="comedor-platos">
-          {platos.map(([etiqueta, plato]) => (
+          {platos.map(({ etiqueta, nombre, icono }) => (
             <li key={etiqueta}>
-              <span className="comedor-plato-etiqueta">{etiqueta}</span>
-              <span className="comedor-plato">{plato}</span>
+              <span className="comedor-plato-icono" aria-hidden="true">{icono}</span>
+              <span className="comedor-plato-contenido">
+                <span className="comedor-plato-etiqueta">{etiqueta}</span>
+                <span className="comedor-plato">{nombre}</span>
+              </span>
             </li>
           ))}
         </ul>
