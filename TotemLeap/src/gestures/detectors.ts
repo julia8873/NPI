@@ -17,9 +17,13 @@ export interface ScreenPoint {
 export const ZONA_MANO_MM = {
   /** Medio ancho: de -130 mm (borde izquierdo) a +130 mm (borde derecho). */
   medioAncho: 130,
-  /** Altura de la mano para el borde de abajo y para el de arriba de la pantalla. */
-  alturaAbajo: 80,
-  alturaArriba: 250,
+  /**
+   * Altura de la mano para el borde de abajo y para el de arriba de la pantalla.
+   * El de abajo está a 13 cm (antes 8): el profesor vio que para apuntar abajo
+   * acabábamos con la mano casi pegada al Leap. Por debajo de 13 cm el cursor se queda abajo.
+   */
+  alturaAbajo: 130,
+  alturaArriba: 260,
 };
 
 export function mapLeapToScreen(
