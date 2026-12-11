@@ -11,6 +11,7 @@ import {
   isPointingPose,
   TIEMPO_SENALAR_FILA_MS,
   TIEMPO_SENALAR_MS,
+  TOLERANCIA_PARPADEO_MS,
   HorizontalSwipeDetector,
   PinchDetector,
   SteadyValueDetector,
@@ -77,6 +78,11 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   const [fistProgress, setFistProgress] = useState(0);
   const [pointProgress, setPointProgress] = useState(0);
   const [pointing, setPointing] = useState(false);
+  /** Qué dedos ve estirados el Leap y si cuenta como señalar (panel de diagnóstico, tecla I). */
+  const [diagnostico, setDiagnostico] = useState<{ dedos: boolean[]; senala: boolean }>({
+    dedos: [false, false, false, false, false],
+    senala: false,
+  });
   const [pinchProgress, setPinchProgress] = useState(0);
   const [waveProgress, setWaveProgress] = useState(0);
   const [lastGestureFeedback, setLastGestureFeedback] = useState<
@@ -135,6 +141,9 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   /** Tras pulsar, hay que dejar de señalar antes de poder pulsar otra cosa (si no, al abrirse una
    * pantalla nueva se pulsaría lo que quede debajo del dedo). */
   const esperarSoltarRef = useRef(false);
+  /** Última vez que el Leap vio la postura de señalar (para tolerar parpadeos). */
+  const ultimaPosturaRef = useRef(0);
+  const ultimoDiagnosticoRef = useRef(0);
   const pointingRef = useRef(false);
   /** Al entrar en una fila señalando, ese "1 dedo" no debe elegir la primera opción. */
   const ignorarDedosEntradaRef = useRef<FloorSelectId | null>(null);
@@ -646,7 +655,23 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         const qrModalOpen = Boolean(document.querySelector(".map-qr-modal"));
 
         // ¿Está la mano señalando? (solo con una mano y sin el pulgar+puño del mapa)
-        const posturaSenalar = count === 1 && !indexHorizontal && isPointingPose(handPointables);
+        const posturaCruda =
+          count === 1 && !indexHorizontal && isPointingPose(handPointables, hand.palmPosition);
+        if (posturaCruda) ultimaPosturaRef.current = now;
+        // Se sigue contando como "señalando" unos ms después de perder la postura (el Leap parpadea)
+        const posturaSenalar =
+          count === 1 &&
+          !indexHorizontal &&
+          now - ultimaPosturaRef.current < TOLERANCIA_PARPADEO_MS;
+        if (now - ultimoDiagnosticoRef.current > 120) {
+          ultimoDiagnosticoRef.current = now;
+          const has = (t: number) =>
+            handPointables.some((p) => p.type === t && p.extended);
+          setDiagnostico({
+            dedos: [0, 1, 2, 3, 4].map(has),
+            senala: posturaSenalar,
+          });
+        }
         if (!posturaSenalar) esperarSoltarRef.current = false;
         const senalando = posturaSenalar && !esperarSoltarRef.current;
         let progresoFila = 0;
@@ -1239,6 +1264,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       fistProgress,
       pointProgress,
       pointing,
+      diagnostico,
       pinchProgress,
       waveProgress,
       lastGestureFeedback,
@@ -1282,6 +1308,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
       fistProgress,
       pointProgress,
       pointing,
+      diagnostico,
       pinchProgress,
       waveProgress,
       lastGestureFeedback,

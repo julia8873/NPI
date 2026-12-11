@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import "./App.css";
 import { GestureCursor } from "./components/GestureCursor";
 import { BarraInferior } from "./components/BarraInferior";
+import { DiagnosticoLeap } from "./components/DiagnosticoLeap";
 import { GestureGuideBar } from "./components/GestureGuideBar";
 import { NewsBanner } from "./components/NewsBanner";
 import { Screensaver } from "./components/Screensaver";
@@ -293,6 +294,7 @@ function TotemShell() {
       {screensaverPhase === "closed" && (
         <GestureCursor hidden={filterSelectionMode} />
       )}
+      <DiagnosticoLeap />
     </div>
   );
 }

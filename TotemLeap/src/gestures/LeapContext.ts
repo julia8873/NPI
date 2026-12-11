@@ -30,6 +30,8 @@ export interface LeapContextValue {
   pointProgress: number;
   /** Si la mano está señalando con el índice ahora mismo. */
   pointing: boolean;
+  /** Dedos que el Leap ve estirados (pulgar..meñique) y si cuenta como señalar (diagnóstico). */
+  diagnostico: { dedos: boolean[]; senala: boolean };
   pinchProgress: number;
   waveProgress: number;
 

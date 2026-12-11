@@ -32,11 +32,31 @@ export const ZONA_MANO_MM = {
  * Con la mano abierta se mueve el cursor sin pulsar nada aunque se deje quieta.
  */
 export function isPointingPose(
-  pointables: ReadonlyArray<Pick<LeapPointable, "type" | "extended">>,
+  pointables: ReadonlyArray<Pick<LeapPointable, "type" | "extended" | "tipPosition">>,
+  palmPosition?: [number, number, number],
 ): boolean {
   const has = (t: number) => pointables.some((p) => p.type === t && p.extended);
-  return has(1) && !has(2) && !has(3) && !has(4);
+  if (has(1) && !has(2) && !has(3) && !has(4)) return true;
+
+  // Con el Leap real los "dedo estirado sí/no" fallan a menudo al señalar hacia la pantalla (ve el dedo
+  // desde abajo). Plan B por la forma de la mano: la punta del índice queda mucho más lejos de la palma
+  // que las de corazón, anular y meñique (con la mano abierta o en "V" no pasa).
+  if (!palmPosition) return false;
+  const distancia = (t: number) => {
+    const tip = pointables.find((p) => p.type === t)?.tipPosition;
+    return tip
+      ? Math.hypot(tip[0] - palmPosition[0], tip[1] - palmPosition[1], tip[2] - palmPosition[2])
+      : null;
+  };
+  const indice = distancia(1);
+  const otros = [distancia(2), distancia(3), distancia(4)];
+  if (indice === null || otros.some((d) => d === null)) return false;
+  const maxOtros = Math.max(...(otros as number[]));
+  return indice >= 70 && indice >= maxOtros * 1.3;
 }
+
+/** Un parpadeo del Leap (unos fotogramas sin ver la postura) no debe reiniciar el anillo. */
+export const TOLERANCIA_PARPADEO_MS = 300;
 
 /** Cuánto hay que mantener el dedo señalando un botón para pulsarlo. */
 export const TIEMPO_SENALAR_MS = 1000;
