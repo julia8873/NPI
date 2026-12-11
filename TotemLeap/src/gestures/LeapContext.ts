@@ -26,9 +26,9 @@ export interface LeapContextValue {
 
   // Progreso en tiempo real de cada gesto (0..1 ó 0..N)
   fistProgress: number;
-  /** Progreso (0..1) de "señalar y mantener" sobre el botón o la fila señalada; lo pinta el cursor. */
+  /** Progreso (0..1) del temporizador del botón o la fila señalada; lo pinta el cursor. */
   pointProgress: number;
-  /** Si la mano está señalando con el índice ahora mismo. */
+  /** Si está activo el modo de selección con pulgar e índice extendidos. */
   pointing: boolean;
   /** Dedos que el Leap ve estirados (pulgar..meñique) y si cuenta como señalar (diagnóstico). */
   diagnostico: { dedos: boolean[]; senala: boolean };
