@@ -222,15 +222,9 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
     height: number;
   } | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const panOffsetRef = useRef(panOffset);
-  useEffect(() => {
-    panOffsetRef.current = panOffset;
-  }, [panOffset]);
   const dragAnchorRef = useRef<{
     x: number;
     y: number;
-    panX: number;
-    panY: number;
   } | null>(null);
 
   useEffect(() => {
@@ -312,26 +306,36 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
       dragAnchorRef.current = {
         x: telemetry.x,
         y: telemetry.z,
-        panX: panOffsetRef.current.x,
-        panY: panOffsetRef.current.y,
       };
       return;
     }
 
     const dx = telemetry.x - dragAnchorRef.current.x;
     const dy = telemetry.z - dragAnchorRef.current.y;
-    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+    dragAnchorRef.current = { x: telemetry.x, y: telemetry.z };
 
-    const stepX = Math.max(-3.5, Math.min(3.5, -dx * 0.06));
-    const stepY = Math.max(-3.5, Math.min(3.5, -dy * 0.06));
-    const maxPan = Math.max(22, ((zoomLevel - 1) / zoomLevel) * 48 + 22);
+    const viewport = viewportRef.current;
+    if (!viewport || !stageSize || stageSize.width === 0 || stageSize.height === 0) return;
+    const maxPanX = Math.max(
+      0,
+      ((stageSize.width * zoomLevel - viewport.clientWidth) / (2 * stageSize.width)) * 100,
+    );
+    const maxPanY = Math.max(
+      0,
+      ((stageSize.height * zoomLevel - viewport.clientHeight) / (2 * stageSize.height)) * 100,
+    );
+    const maxStep = 8;
+    const stepX = Math.max(-maxStep, Math.min(maxStep, -(dx * maxPanX) / 100));
+    const stepY = Math.max(-maxStep, Math.min(maxStep, -(dy * maxPanY) / 100));
 
     setPanOffset((prev) => ({
-      x: Number(Math.max(-maxPan, Math.min(maxPan, prev.x + stepX)).toFixed(2)),
-      y: Number(Math.max(-maxPan, Math.min(maxPan, prev.y + stepY)).toFixed(2)),
+      x: Number(Math.max(-maxPanX, Math.min(maxPanX, prev.x + stepX)).toFixed(2)),
+      y: Number(Math.max(-maxPanY, Math.min(maxPanY, prev.y + stepY)).toFixed(2)),
     }));
   }, [
     handsCount,
+    stageSize,
     telemetry.indexHorizontal,
     telemetry.x,
     telemetry.z,
@@ -372,6 +376,12 @@ export function MapSection({ onNavigateSection }: MapSectionProps) {
           {floorMarkers.length === 0 ? ` · ${ui.noMarkersFloor}` : ""}
           {telemetry.indexHorizontal ? ` · ✋ ${ui.indexPanActive}` : ""}
         </div>
+        {mapLocked && (
+          <div className="map-plan-mode-indicator" role="status">
+            <span aria-hidden="true">●</span>
+            {ui.mapModeActive}
+          </div>
+        )}
 
         <div ref={viewportRef} className="map-plan-viewport">
           <div

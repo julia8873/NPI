@@ -109,6 +109,7 @@ export interface TranslationDictionary {
     barZoom: string;
     barSwipeVertical: string;
     indexPanActive: string;
+    mapModeActive: string;
     barIndexPan: string;
   };
   /** Textos del Tablón de actividades (Miguel). */
@@ -363,6 +364,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       barZoom: "Separa o junta las manos para acercar o alejar",
       barSwipeVertical: "Desliza la palma arriba o abajo para cambiar de planta",
       indexPanActive: "Moviendo mapa",
+      mapModeActive: "DENTRO DEL MAPA",
       barIndexPan: "Desliza el índice para mover el mapa",
     },
     activitiesUi: {
@@ -611,6 +613,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       barZoom: "Move your hands apart or together to zoom",
       barSwipeVertical: "Swipe your palm up or down to change floors",
       indexPanActive: "Panning map",
+      mapModeActive: "INSIDE THE MAP",
       barIndexPan: "Drag with your index finger to move the map",
     },
     activitiesUi: {

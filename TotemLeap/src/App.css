@@ -1269,9 +1269,10 @@
 }
 
 .map-plan-card.is-locked {
-  border-color: #2563eb;
+  border: 4px solid #1d4ed8;
   box-shadow:
-    0 0 0 4px rgba(37, 99, 235, 0.2),
+    0 0 0 5px rgba(37, 99, 235, 0.3),
+    0 0 24px rgba(37, 99, 235, 0.48),
     0 10px 26px var(--glow-color);
 }
 
@@ -1288,6 +1289,32 @@
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
   backdrop-filter: blur(6px);
+}
+
+.map-plan-mode-indicator {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: #047857;
+  color: #ffffff;
+  font-size: calc(0.82rem * min(var(--font-scale), 1.12));
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow:
+    0 0 0 4px rgba(4, 120, 87, 0.25),
+    0 6px 16px rgba(15, 23, 42, 0.28);
+}
+
+.map-plan-mode-indicator span {
+  color: #a7f3d0;
+  font-size: 0.75em;
 }
 
 .map-fist-3d-overlay {
@@ -1429,7 +1456,8 @@
 .map-plan-stage {
   position: relative;
   flex-shrink: 0;
-  transition: transform 0.14s ease-out;
+  will-change: transform;
+  transition: transform 0.12s linear;
 }
 
 .map-plan-image {

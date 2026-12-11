@@ -39,9 +39,9 @@ export function isPointingPose(
   const otrosCerrados = !has(2) && !has(3) && !has(4);
   if (has(0) && has(1) && otrosCerrados) return true;
 
-  // El Leap a veces clasifica mal el pulgar o el índice según la orientación de la mano.
-  // En ese caso, confirma la extensión por la distancia a la palma, manteniendo cerrados los otros dedos.
-  if (!palmPosition || !otrosCerrados) return false;
+  // El Leap a veces clasifica mal los dedos según la orientación de la mano.
+  // Si las banderas no coinciden, confirma la postura por la distancia real de las puntas a la palma.
+  if (!palmPosition) return false;
   const distancia = (t: number) => {
     const tip = pointables.find((p) => p.type === t)?.tipPosition;
     return tip
@@ -68,12 +68,14 @@ export function nivelZoomPorAltura(alturaMm: number): number {
 
 /** Mientras se señala, el cursor se mueve a este ritmo (más preciso, para no salirse del botón). */
 export const GANANCIA_SENALANDO = 0.45;
+/** Suavizado adicional del cursor mientras se señala, para reducir los temblores al apuntar. */
+export const ALPHA_SENALANDO = 0.08;
 
 /** Un parpadeo del Leap (unos fotogramas sin ver la postura) no debe reiniciar el anillo. */
 export const TOLERANCIA_PARPADEO_MS = 300;
 
 /** Cuánto hay que mantener el dedo señalando un botón para pulsarlo. */
-export const TIEMPO_SENALAR_MS = 700;
+export const TIEMPO_SENALAR_MS = 1000;
 /** Cuánto hay que señalar una fila (plantas, días, filtros) para entrar en ella (igual que un botón). */
 export const TIEMPO_SENALAR_FILA_MS = 800;
 

@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ALPHA_SENALANDO,
   FistDetector,
   isPointingPose,
   TIEMPO_SENALAR_FILA_MS,
@@ -51,6 +52,7 @@ import type {
 } from "./types";
 
 const LEAP_WS_URL = "ws://127.0.0.1:6437/v6.json";
+const AREA_MAXIMA_BOTON_PEQUENO_PX = 56 * 56;
 
 const INITIAL_TELEMETRY: LeapTelemetry = {
   x: 0,
@@ -685,6 +687,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           cursorRealRef.current,
           window.innerWidth,
           window.innerHeight,
+          posturaSenalar ? ALPHA_SENALANDO : undefined,
         );
         const real = cursorRealRef.current;
         let nextPos: ScreenPoint;
@@ -924,9 +927,16 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           if (pointHoldRef.current.id !== objetivo.id) {
             pointHoldRef.current = { id: objetivo.id, since: now, fired: false };
           }
+          const rect = objetivo.element.getBoundingClientRect();
+          const tiempoSenalar =
+            rect.width * rect.height <= AREA_MAXIMA_BOTON_PEQUENO_PX
+              ? 0
+              : TIEMPO_SENALAR_MS;
           const progreso = pointHoldRef.current.fired
             ? 0
-            : Math.min(1, (now - pointHoldRef.current.since) / TIEMPO_SENALAR_MS);
+            : tiempoSenalar === 0
+              ? 1
+              : Math.min(1, (now - pointHoldRef.current.since) / tiempoSenalar);
           updatePointState(progreso, true);
           if (progreso >= 1 && !pointHoldRef.current.fired) {
             pointHoldRef.current.fired = true;
