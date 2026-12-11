@@ -12,6 +12,7 @@ import {
   TIEMPO_SENALAR_FILA_MS,
   TIEMPO_SENALAR_MS,
   TOLERANCIA_PARPADEO_MS,
+  GANANCIA_SENALANDO,
   nivelZoomPorAltura,
   HorizontalSwipeDetector,
   PinchDetector,
@@ -147,6 +148,12 @@ export function LeapProvider({ children }: { children: ReactNode }) {
   /** Última vez que el Leap vio la postura de señalar (para tolerar parpadeos). */
   const ultimaPosturaRef = useRef(0);
   const ultimoDiagnosticoRef = useRef(0);
+  /** Cursor que sigue a la mano sin el anclaje de "señalar" (el pintado puede ir anclado/amortiguado). */
+  const cursorRealRef = useRef<ScreenPoint>({ x: 0, y: 0 });
+  const ultimoFotogramaCursorRef = useRef(0);
+  const desfaseCursorRef = useRef<ScreenPoint>({ x: 0, y: 0 });
+  const anclaSenalarRef = useRef<{ ancla: ScreenPoint; realInicio: ScreenPoint } | null>(null);
+  const historialCursorRef = useRef<Array<{ t: number; x: number; y: number }>>([]);
   /** Desde cuándo se señala el plano del mapa (para entrar en modo observación). */
   const planoSenaladoDesdeRef = useRef<number | null>(null);
   const pointingRef = useRef(false);
@@ -644,18 +651,6 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             (lastIndexHorizontalRef.current || cursorOverMap),
         );
 
-        // 1. Mueve el cursor virtual (en modo dedo índice se centra siempre en medio)
-        const nextPos = indexHorizontal
-          ? { x: window.innerWidth / 2, y: window.innerHeight / 2 }
-          : mapLeapToScreen(
-              hand.palmPosition,
-              smoothedPosRef.current,
-              window.innerWidth,
-              window.innerHeight,
-            );
-
-        const qrModalOpen = Boolean(document.querySelector(".map-qr-modal"));
-
         // ¿Está la mano señalando? (solo con una mano y sin el pulgar+puño del mapa)
         const posturaCruda =
           count === 1 && !indexHorizontal && isPointingPose(handPointables, hand.palmPosition);
@@ -688,6 +683,58 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           esperarSoltarRef.current = false;
         }
         const senalando = posturaSenalar && !esperarSoltarRef.current;
+
+        // 1. Mueve el cursor virtual (en modo dedo índice se centra siempre en medio)
+        // Si venimos de otro modo (filas, plano, sin mano), el cursor "real" parte de donde está el pintado
+        if (now - ultimoFotogramaCursorRef.current > 120) {
+          cursorRealRef.current = { ...smoothedPosRef.current };
+          desfaseCursorRef.current = { x: 0, y: 0 };
+        }
+        ultimoFotogramaCursorRef.current = now;
+        cursorRealRef.current = mapLeapToScreen(
+          hand.palmPosition,
+          cursorRealRef.current,
+          window.innerWidth,
+          window.innerHeight,
+        );
+        const real = cursorRealRef.current;
+        let nextPos: ScreenPoint;
+        if (indexHorizontal) {
+          nextPos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        } else if (posturaSenalar) {
+          // Al empezar a señalar la palma se mueve unos mm al recoger los dedos y el cursor saltaba de botón.
+          // Se ancla donde estaba el cursor un instante antes y, mientras se señala, se mueve más despacio.
+          if (!anclaSenalarRef.current) {
+            const hace = historialCursorRef.current.find((h) => now - h.t <= 200);
+            anclaSenalarRef.current = {
+              ancla: hace ? { x: hace.x, y: hace.y } : { ...smoothedPosRef.current },
+              realInicio: { ...real },
+            };
+          }
+          const { ancla, realInicio } = anclaSenalarRef.current;
+          nextPos = {
+            x: ancla.x + (real.x - realInicio.x) * GANANCIA_SENALANDO,
+            y: ancla.y + (real.y - realInicio.y) * GANANCIA_SENALANDO,
+          };
+        } else {
+          if (anclaSenalarRef.current) {
+            // Al dejar de señalar, el cursor vuelve a la mano poco a poco (sin salto)
+            desfaseCursorRef.current = {
+              x: smoothedPosRef.current.x - real.x,
+              y: smoothedPosRef.current.y - real.y,
+            };
+            anclaSenalarRef.current = null;
+          }
+          const d = desfaseCursorRef.current;
+          nextPos = { x: real.x + d.x, y: real.y + d.y };
+          desfaseCursorRef.current = { x: d.x * 0.82, y: d.y * 0.82 };
+        }
+        const historial = historialCursorRef.current;
+        historial.push({ t: now, x: nextPos.x, y: nextPos.y });
+        while (historial.length > 0 && now - historial[0].t > 400) historial.shift();
+
+        const qrModalOpen = Boolean(document.querySelector(".map-qr-modal"));
+
         let progresoFila = 0;
 
         // Entra en el selector de plantas (mapa 2D), la fila de días (comedor) o los filtros (tablón, FAQ)
@@ -851,7 +898,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         if (senalando && senalado && hitId !== senalado) {
           const entrada = targetsRef.current.get(senalado);
           const r = entrada?.element.getBoundingClientRect();
-          const margen = 36;
+          const margen = 60;
           if (
             r &&
             !entrada?.disabled &&
@@ -992,8 +1039,9 @@ export function LeapProvider({ children }: { children: ReactNode }) {
             if (fist.triggered) fireFistSelection(false);
           }
 
-          // 4. Detección del gesto "Pellizco / Pinza" (deshabilitado en el mapa)
-          if (mapGesturesOnlyRef.current) {
+          // 4. Detección del gesto "Pellizco / Pinza" (deshabilitado en el mapa). Tampoco mientras se
+          // señala: al señalar el pulgar se apoya en el corazón y el Leap lo medía como pinza (abría el QR)
+          if (mapGesturesOnlyRef.current || posturaSenalar) {
             pinchDetectorRef.current.reset();
             if (lastPinchBucketRef.current !== 0) {
               lastPinchBucketRef.current = 0;

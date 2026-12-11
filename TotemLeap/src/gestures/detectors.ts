@@ -65,6 +65,9 @@ export function nivelZoomPorAltura(alturaMm: number): number {
   return Math.min(5, Math.max(1, 1 + Math.floor(fraccion * 5)));
 }
 
+/** Mientras se señala, el cursor se mueve a este ritmo (más preciso, para no salirse del botón). */
+export const GANANCIA_SENALANDO = 0.45;
+
 /** Un parpadeo del Leap (unos fotogramas sin ver la postura) no debe reiniciar el anillo. */
 export const TOLERANCIA_PARPADEO_MS = 300;
 
