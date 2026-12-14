@@ -1,0 +1,59 @@
+GUION DE LOCUCIÓN - ETSIIT Go (5 minutos)
+========================================
+
+[0:00 - 0:45] INICIO, MENÚ PRINCIPAL Y GESTOS BÁSICOS
+-----------------------------------------------------
+Hola. Os presentamos ETSIIT Go, un tótem interactivo para la escuela diseñado para controlarse sin contacto, mediante gestos frente al sensor Leap Motion.
+
+Cuando no hay nadie delante, muestra un salvapantallas con noticias y próximos eventos. En cuanto acercamos la mano, despierta automáticamente y nos lleva al menú principal con las ocho secciones de la aplicación.
+
+Los gestos base son comunes a todo el tótem:
+- Con la mano abierta, desplazamos el cursor por la pantalla.
+- Separando o juntando ambas palmas, ajustamos en cualquier momento el tamaño de la letra para mejorar la accesibilidad.
+- Y para seleccionar cualquier tarjeta o botón, basta con señalar con el índice y el pulgar estirados y mantener un segundo hasta que se complete el anillo. Vamos a entrar primero en el Mapa.
+
+
+[0:45 - 1:40] MAPA Y GESTO GLOBAL DE VUELTA
+-------------------------------------------
+El Mapa permite orientarse por todas las plantas de la escuela, desde el sótano hasta la quinta planta.
+
+Manteniendo la mano sobre cualquier marcador del plano consultamos al instante qué clases hay en un aula, si un profesor está en su despacho o un código QR para llevarnos la ruta al móvil. Además, si señalamos sobre el propio plano, activamos el modo exploración para movernos por él y hacer zoom simplemente subiendo o bajando la palma, saliendo después con un deslizamiento hacia la izquierda.
+
+Y para volver al menú principal desde cualquier sección, además del botón superior, tenemos un gesto global muy cómodo: saludar con la mano de un lado a otro tres veces… y regresamos al menú.
+
+
+[1:40 - 2:25] TABLÓN DE ACTIVIDADES: SWIPE Y PINZA
+--------------------------------------------------
+Pasamos al Tablón de Actividades, donde vemos dos de los gestos más generalizados de la aplicación.
+
+Con un deslizamiento lateral de la palma abierta navegamos hacia delante y hacia atrás entre los carteles, un gesto que funciona igual en prácticamente todos los carruseles del tótem.
+
+Y con el gesto de pinza —juntando pulgar e índice— desplegamos el código QR para apuntarnos desde el móvil; volviendo a hacer pinza se cierra. Volvemos al menú saludando otra vez.
+
+
+[2:25 - 3:25] BIBLIOTECA: SALAS, LIBROS Y TARJETA TUI
+-----------------------------------------------------
+En Biblioteca la pantalla se divide en dos zonas muy prácticas.
+
+Arriba tenemos el plano de salas de estudio, donde vemos en tiempo real cuáles están libres u ocupadas. Al señalar una sala, podemos elegir la hora de reserva y confirmarla acercando nuestra tarjeta TUI al lector, o pulsar «Llévame a la sala» para ir directos al mapa. Deslizando la palma abierta a la izquierda volvemos atrás.
+
+En la mitad inferior exploramos los libros destacados y por departamentos usando otra vez el deslizamiento lateral. Al señalar un ejemplar vemos su estantería, podemos reservarlo con la TUI o consultar directamente la sección de «Mis préstamos».
+
+
+[3:25 - 4:15] SECRETARÍA: CITA PREVIA, TRÁMITES Y ASISTENTE
+-----------------------------------------------------------
+En Secretaría encontramos arriba el estado de la ventanilla en directo y la cita previa: señalando día y hora confirmamos con la TUI y obtenemos el justificante en QR; y si no llevamos la tarjeta encima, basta una pinza para abrir el QR de CIGES en el móvil.
+
+Abajo, en Trámites, repetimos los gestos comunes: deslizar la palma para recorrer los procedimientos y pinza para llevarnos el enlace al móvil. E incluso incluye un asistente de preguntas donde respondemos «Sí» o «No» deslizando la mano a derecha o izquierda.
+
+
+[4:15 - 4:45] PROFESORADO: RULETA CIRCULAR
+------------------------------------------
+Por último, queríamos enseñar Profesorado —que comparte navegación con Asignaturas— por su ruleta de cursos: tras elegir la titulación, giramos la mano en círculo para seleccionar el curso y confirmamos en el centro.
+
+Una vez dentro, volvemos a usar el deslizamiento lateral para cambiar de docente, comprobar si está en su despacho en ese momento, ver la ruta en el mapa o reservar una tutoría con la TUI.
+
+
+[4:45 - 5:00] CIERRE Y AYUDA CONTEXTUAL
+---------------------------------------
+El resto de secciones —Asignaturas, Comedor y Preguntas Frecuentes— siguen exactamente esta misma lógica gestual. Y si en algún momento alguien duda qué gesto hacer, solo tiene que señalar el botón de ayuda (?) abajo para ver las indicaciones de esa pantalla. ¡Muchas gracias!

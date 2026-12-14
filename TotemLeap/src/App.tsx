@@ -148,14 +148,27 @@ function TotemShell() {
     setScreensaverPhase((prev) => (prev === "open" ? "closing" : prev));
   }, []);
 
-  // En cuanto el Leap Motion detecta alguna persona, salimos del salvapantallas hacia el menú principal
-  if (screensaverPhase === "open" && handsCount > 0) {
+  const openScreensaver = useCallback(() => {
+    setProfesorInicialId(null);
+    setFilterSelectionMode(false);
+    setBookDetailGuide({ open: false, canReserve: false });
+    setRoomDetailOpen(false);
+    setAyudaEn(null);
     setMorphGhost(null);
     setReturningSection(null);
     setActiveSection(null);
-    setMenuEnterMode("from-screensaver");
-    setScreensaverPhase("closing");
-  }
+    setScreensaverPhase("open");
+  }, []);
+
+  // En cuanto el Leap Motion detecta alguna persona nueva, salimos del salvapantallas hacia el menú principal
+  const prevHandsCountRef = useRef(handsCount);
+  useEffect(() => {
+    const prevHandsCount = prevHandsCountRef.current;
+    prevHandsCountRef.current = handsCount;
+    if (screensaverPhase === "open" && prevHandsCount === 0 && handsCount > 0) {
+      wakeToMainMenu();
+    }
+  }, [handsCount, screensaverPhase, wakeToMainMenu]);
 
   // Finaliza el fundido de salida del salvapantallas
   useEffect(() => {
@@ -178,6 +191,19 @@ function TotemShell() {
     return () => window.clearTimeout(id);
   }, [returningSection]);
 
+  // Atajo de teclado (tecla S): activa el salvapantallas manualmente cuando está cerrado
+  useEffect(() => {
+    if (screensaverPhase !== "closed") return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === "s") {
+        openScreensaver();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [screensaverPhase, openScreensaver]);
+
   // Si no hay manos en Leap Motion (ni simulador activo) durante un tiempo, activa el salvapantallas
   useEffect(() => {
     if (screensaverPhase !== "closed" || handsCount > 0 || simulatorEnabled) return;
@@ -185,12 +211,7 @@ function TotemShell() {
     let timer: number | undefined;
     const armTimer = () => {
       if (timer !== undefined) window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        setMorphGhost(null);
-        setReturningSection(null);
-        setActiveSection(null);
-        setScreensaverPhase("open");
-      }, SCREENSAVER_IDLE_MS);
+      timer = window.setTimeout(openScreensaver, SCREENSAVER_IDLE_MS);
     };
 
     armTimer();
@@ -205,7 +226,7 @@ function TotemShell() {
         window.removeEventListener(ev, armTimer);
       }
     };
-  }, [screensaverPhase, handsCount, simulatorEnabled]);
+  }, [screensaverPhase, handsCount, simulatorEnabled, openScreensaver]);
 
   const showScreensaver = screensaverPhase !== "closed";
   const showShellContent = screensaverPhase !== "open";

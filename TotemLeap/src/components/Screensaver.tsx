@@ -161,7 +161,10 @@ export function Screensaver({ closing = false, onWake }: ScreensaverProps) {
 
   useEffect(() => {
     if (closing) return;
-    const handleKeyDown = () => onWake();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      onWake();
+    };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [closing, onWake]);
