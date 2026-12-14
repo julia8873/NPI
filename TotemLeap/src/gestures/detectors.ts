@@ -33,28 +33,44 @@ export const ZONA_MANO_MM = {
  * Abrir la mano sale de este modo.
  */
 export function isPointingPose(
-  pointables: ReadonlyArray<Pick<LeapPointable, "type" | "extended" | "tipPosition">>,
+  pointables: ReadonlyArray<
+    Pick<LeapPointable, "type" | "extended" | "tipPosition">
+  >,
   palmPosition?: [number, number, number],
 ): boolean {
-  const has = (t: number) => pointables.some((p) => p.type === t && p.extended);
-  const otrosCerrados = !has(2) && !has(3) && !has(4);
-  if (has(0) && has(1) && otrosCerrados) return true;
+  const isExtended = (t: number) =>
+    pointables.some((p) => p.type === t && p.extended);
+  const otrosCerrados = !isExtended(2) && !isExtended(3) && !isExtended(4);
 
-  // El Leap a veces clasifica mal los dedos según la orientación de la mano.
-  // Si las banderas no coinciden, confirma la postura por la distancia real de las puntas a la palma.
+  // 1. Detección rápida por banderas: el índice debe estar estirado y los 3 últimos cerrados.
+  // No exigimos que el pulgar dé true porque al apuntar suele quedar parcialmente oculto.
+  if (isExtended(1) && otrosCerrados) return true;
+
+  // 2. Respaldo geométrico por distancia a la palma
   if (!palmPosition) return false;
-  const distancia = (t: number) => {
+
+  const distancia = (t: number): number | null => {
     const tip = pointables.find((p) => p.type === t)?.tipPosition;
-    return tip
-      ? Math.hypot(tip[0] - palmPosition[0], tip[1] - palmPosition[1], tip[2] - palmPosition[2])
-      : null;
+    if (!tip) return null;
+    return Math.hypot(
+      tip[0] - palmPosition[0],
+      tip[1] - palmPosition[1],
+      tip[2] - palmPosition[2],
+    );
   };
-  const pulgar = distancia(0);
+
   const indice = distancia(1);
-  const otros = [distancia(2), distancia(3), distancia(4)];
-  if (pulgar === null || indice === null || otros.some((d) => d === null)) return false;
-  const maxOtros = Math.max(...(otros.filter((d): d is number => d !== null)));
-  return pulgar >= 45 && indice >= 70 && indice >= maxOtros * 1.2;
+  const d2 = distancia(2);
+  const d3 = distancia(3);
+  const d4 = distancia(4);
+
+  if (indice === null || d2 === null || d3 === null || d4 === null)
+    return false;
+
+  const maxOtros = Math.max(d2, d3, d4);
+
+  // El índice debe estar claramente más lejos de la palma que los dedos recogidos (ej. +25% o +20 mm)
+  return indice >= 65 && indice >= maxOtros * 1.25;
 }
 
 /**
@@ -100,7 +116,10 @@ export function mapLeapToScreen(
   // Antes era X en [-180, 180] y Y en [100, 390] mm: en la pantalla grande había que subir y
   // abrir tanto la mano que el Leap la detectaba peor (ajuste de Miguel tras probarlo en clase).
   const { medioAncho, alturaAbajo, alturaArriba } = ZONA_MANO_MM;
-  const normX = Math.min(1, Math.max(0, (rawX + medioAncho) / (2 * medioAncho)));
+  const normX = Math.min(
+    1,
+    Math.max(0, (rawX + medioAncho) / (2 * medioAncho)),
+  );
   const normY = Math.min(
     1,
     Math.max(0, (rawY - alturaAbajo) / (alturaArriba - alturaAbajo)),
@@ -112,7 +131,9 @@ export function mapLeapToScreen(
 
   const a =
     alpha ??
-    suavizadoSegunDistancia(Math.hypot(targetX - previous.x, targetY - previous.y));
+    suavizadoSegunDistancia(
+      Math.hypot(targetX - previous.x, targetY - previous.y),
+    );
   return {
     x: a * targetX + (1 - a) * previous.x,
     y: a * targetY + (1 - a) * previous.y,
@@ -566,8 +587,8 @@ export class WaveGoodbyeDetector {
 
 /**
  * Detector con estado para zoom con dos manos abiertas moviéndose en sentidos opuestos:
- * - Zoom IN ("in"): manos un poco verticales con las palmas mirando hacia fuera (gesto de nadar) y separándose.
- * - Zoom OUT ("out"): manos un poco verticales con las palmas mirándose entre sí y juntándose hacia dentro.
+ * - Solo detecta separar las manos (`"in"`), con las palmas sin mirarse entre sí,
+ *   para aumentar/rotar el tamaño de letra (`normal -> grande -> muy grande -> normal`).
  */
 export class TwoHandZoomDetector {
   private cooldownUntil = 0;
@@ -618,11 +639,7 @@ export class TwoHandZoomDetector {
       (hand1.palmPosition[0] - hand2.palmPosition[0]) * (vx1 - vx2) > 0;
 
     const currentDir: ZoomDirection | null =
-      separating && !palmsFacingEachOther
-        ? "in"
-        : palmsFacingEachOther && !separating
-          ? "out"
-          : null;
+      separating && !palmsFacingEachOther ? "in" : null;
 
     if (currentDir === null) {
       this.reset();
@@ -704,7 +721,10 @@ export function isPalmFacingUp(
  */
 export function areFingersTogether(
   pointables: ReadonlyArray<
-    Pick<LeapPointable, "type" | "extended" | "tipPosition" | "stabilizedTipPosition">
+    Pick<
+      LeapPointable,
+      "type" | "extended" | "tipPosition" | "stabilizedTipPosition"
+    >
   >,
 ): boolean {
   const nonThumb = pointables
@@ -722,7 +742,8 @@ export function areFingersTogether(
   let pairs = 0;
   for (let i = 0; i < nonThumb.length - 1; i++) {
     const a = nonThumb[i].tipPosition ?? nonThumb[i].stabilizedTipPosition;
-    const b = nonThumb[i + 1].tipPosition ?? nonThumb[i + 1].stabilizedTipPosition;
+    const b =
+      nonThumb[i + 1].tipPosition ?? nonThumb[i + 1].stabilizedTipPosition;
     if (!a || !b) continue;
     totalDist += Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
     pairs++;
@@ -743,7 +764,10 @@ export function areFingersTogether(
  */
 export function detectFloorByFingers(
   pointables: ReadonlyArray<
-    Pick<LeapPointable, "type" | "extended" | "tipPosition" | "stabilizedTipPosition">
+    Pick<
+      LeapPointable,
+      "type" | "extended" | "tipPosition" | "stabilizedTipPosition"
+    >
   >,
 ): FloorSelectId | null {
   const has = (t: number) => pointables.some((p) => p.type === t && p.extended);
@@ -759,7 +783,14 @@ export function detectFloorByFingers(
   if (!thumb && index && middle && !ring && !pinky) return "planta2";
   if (!thumb && index && middle && ring && !pinky) return "planta3";
   if (!thumb && index && middle && ring && pinky) return "planta4";
-  if (thumb && index && middle && ring && pinky && !areFingersTogether(pointables)) {
+  if (
+    thumb &&
+    index &&
+    middle &&
+    ring &&
+    pinky &&
+    !areFingersTogether(pointables)
+  ) {
     return "planta5";
   }
 

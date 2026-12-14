@@ -12,14 +12,12 @@ export function TotemHeader({
   sectionId?: SectionId | null;
   gestureActionsEnabled?: boolean;
 }) {
-  const { language, cycleFontScale, decreaseFontScale, t } = useAccessibility();
+  const { language, cycleFontScale, t } = useAccessibility();
 
-  // Aumentar/reducir tamaño de letra con el gesto de dos manos (solo cuando hay 2 manos en el sensor)
+  // Aumentar/rotar el tamaño de letra al separar las dos manos (normal -> grande -> muy grande -> normal)
   useTwoHandZoom((direction) => {
     if (direction === "in") {
       cycleFontScale();
-    } else if (direction === "out") {
-      decreaseFontScale();
     }
   }, gestureActionsEnabled);
 

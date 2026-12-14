@@ -237,7 +237,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       waveProgress: "Adiós",
       backToMenu: "Volver al menú",
       swipeLanguage: "Mantén 1 dedo: español · 2 dedos: inglés",
-      zoomFont: "Separa las palmas para aumentar el texto · júntalas para reducirlo",
+      zoomFont: "Separa las palmas para cambiar el tamaño del texto",
     },
     faqUi: {
       categories: {
@@ -486,7 +486,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       waveProgress: "Wave",
       backToMenu: "Back to menu",
       swipeLanguage: "Hold 1 finger: Spanish · 2 fingers: English",
-      zoomFont: "Move your palms apart to enlarge text · together to reduce it",
+      zoomFont: "Move your palms apart to cycle text size",
     },
     faqUi: {
       categories: {

@@ -1207,9 +1207,6 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         case "=":
           if (!mapGesturesOnlyRef.current) fireTwoHandZoom("in");
           break;
-        case "-":
-          if (!mapGesturesOnlyRef.current) fireTwoHandZoom("out");
-          break;
       }
     };
 
