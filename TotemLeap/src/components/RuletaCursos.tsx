@@ -4,6 +4,8 @@ import { GRADOS, type Grado } from "../data/academicoData";
 import {
   useCursorPosition,
   useFistListener,
+  useGestureTarget,
+  useLeap,
   useTwoHandSwipe,
 } from "../gestures/hooks";
 import { BotonGesto } from "./BotonGesto";
@@ -17,9 +19,9 @@ interface RuletaCursosProps {
 
 /**
  * Componente compartido entre Profesorado y Asignaturas:
- *  1. Selección de grado mediante puntero + cerrar puño.
+ *  1. Selección de grado mediante puntero + mantener señalando.
  *  2. Ruleta de cursos controlada girando la mano circularmente en pantalla
- *     y cerrando el puño para confirmar el curso activo.
+ *     y señalando en cualquier punto de la ruleta para confirmar el curso activo.
  *  3. Barrido con dos manos hacia la izquierda para volver a los grados.
  */
 export function RuletaCursos({
@@ -28,15 +30,25 @@ export function RuletaCursos({
   onConfirmarCurso,
 }: RuletaCursosProps) {
   const { language, t } = useAccessibility();
+  const { pointing } = useLeap();
   const ui = t.ruletaUi;
 
   const [cursoActivo, setCursoActivo] = useState(1);
 
   const wheelRef = useRef<HTMLDivElement | null>(null);
   const dialRef = useRef<HTMLDivElement | null>(null);
-  const rotationRef = useRef(0);
+  const targetRotationRef = useRef(0);
+  const displayRotationRef = useRef(0);
   const prevAngleRef = useRef<number | null>(null);
   const cursoActivoRef = useRef(1);
+  const pointingRef = useRef(pointing);
+
+  useEffect(() => {
+    pointingRef.current = pointing;
+    if (pointing) {
+      prevAngleRef.current = null;
+    }
+  }, [pointing]);
 
   const cursos = useMemo(() => {
     if (!gradoSeleccionado) return [];
@@ -45,7 +57,8 @@ export function RuletaCursos({
 
   // Reinicia las referencias de la ruleta al cambiar de grado
   useEffect(() => {
-    rotationRef.current = 0;
+    targetRotationRef.current = 0;
+    displayRotationRef.current = 0;
     prevAngleRef.current = null;
     cursoActivoRef.current = 1;
     if (dialRef.current) {
@@ -64,7 +77,7 @@ export function RuletaCursos({
   // Sincroniza el ángulo visual y calcula el curso que queda bajo el puntero superior
   const applyWheelRotation = useCallback(
     (nextDeg: number, totalCursos: number) => {
-      rotationRef.current = nextDeg;
+      displayRotationRef.current = nextDeg;
       if (dialRef.current) {
         dialRef.current.style.setProperty("--wheel-rot", `${nextDeg.toFixed(2)}deg`);
       }
@@ -81,11 +94,32 @@ export function RuletaCursos({
     [],
   );
 
-  // Seguimiento circular de la mano a 60+ FPS sin re-renders por fotograma
+  // Interpolación continua por fotograma para suavizar el giro y absorber temblores del sensor
+  useEffect(() => {
+    if (!gradoSeleccionado) return;
+    let rafId = 0;
+    const totalCursos = gradoSeleccionado.cursos;
+
+    const tick = () => {
+      const diff = targetRotationRef.current - displayRotationRef.current;
+      if (Math.abs(diff) > 0.04) {
+        applyWheelRotation(
+          displayRotationRef.current + diff * 0.18,
+          totalCursos,
+        );
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [gradoSeleccionado, applyWheelRotation]);
+
+  // Seguimiento circular de la mano: acumula el ángulo objetivo cuando la mano está abierta
   useCursorPosition(
     ({ x, y }) => {
       const wheelEl = wheelRef.current;
-      if (!wheelEl || !gradoSeleccionado) return;
+      if (!wheelEl || !gradoSeleccionado || pointingRef.current) return;
 
       const rect = wheelEl.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
@@ -95,7 +129,7 @@ export function RuletaCursos({
       const dist = Math.hypot(dx, dy);
 
       // Zona muerta central para evitar saltos bruscos al cruzar el centro exacto
-      if (dist < 28) {
+      if (dist < 40) {
         prevAngleRef.current = null;
         return;
       }
@@ -111,13 +145,27 @@ export function RuletaCursos({
       if (delta < -180) delta += 360;
       prevAngleRef.current = angle;
 
-      // Filtro suave de pequeños saltos
-      if (Math.abs(delta) < 0.35) return;
-
-      applyWheelRotation(rotationRef.current + delta, gradoSeleccionado.cursos);
+      // Suavizado cerca del centro y límite por fotograma para evitar saltos
+      const radialGain = Math.min(1, (dist - 40) / 80);
+      const clampedDelta = Math.max(-14, Math.min(14, delta * 0.85 * radialGain));
+      targetRotationRef.current += clampedDelta;
     },
     gradoSeleccionado !== null,
   );
+
+  const confirmarCursoActivo = useCallback(() => {
+    if (!gradoSeleccionado) return;
+    onConfirmarCurso(gradoSeleccionado, cursoActivoRef.current);
+  }, [gradoSeleccionado, onConfirmarCurso]);
+
+  // Permite confirmar el curso señalando cualquier parte del área de la ruleta (no solo el centro)
+  const { ref: wheelAreaRef, isHovered: wheelHovered } =
+    useGestureTarget<HTMLDivElement>({
+      id: "ruleta-confirm-center",
+      onSelect: confirmarCursoActivo,
+      disabled: gradoSeleccionado === null,
+      priority: 1,
+    });
 
   // Cerrar el puño en la ruleta entra al curso activo (salvo si se apunta a otro botón concreto)
   useFistListener(
@@ -201,7 +249,10 @@ export function RuletaCursos({
         <p className="ruleta-subtitle">{ui.wheelHint}</p>
       </div>
 
-      <div className="ruleta-wheel-area">
+      <div
+        ref={wheelAreaRef}
+        className={`ruleta-wheel-area ${wheelHovered ? "is-hovered" : ""}`}
+      >
         <div className="ruleta-pointer" aria-hidden="true">
           ▼
         </div>
@@ -228,16 +279,16 @@ export function RuletaCursos({
             })}
           </div>
 
-          <BotonGesto
-            id="ruleta-confirm-center"
-            className="ruleta-center-hub"
-            onSelect={() => onConfirmarCurso(gradoSeleccionado, cursoActivo)}
+          <button
+            type="button"
+            className={`ruleta-center-hub ${wheelHovered ? "is-hovered" : ""}`}
+            onClick={confirmarCursoActivo}
           >
             <span className="ruleta-center-curso">
               {ui.courseLabel.replace("{n}", String(cursoActivo))}
             </span>
             <span className="ruleta-center-cta">☝️ {ui.fistToEnter}</span>
-          </BotonGesto>
+          </button>
         </div>
       </div>
 

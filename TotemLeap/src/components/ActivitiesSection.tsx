@@ -150,8 +150,14 @@ function Tablon({ onNavigateSection, onFilterModeChange }: ActivitiesSectionProp
               ariaLabel={`${i + 1}: ${ui.filters[f]}`}
               onSelect={() => irAFiltro(i)}
             >
-              <span className="tablon-filtro-numero" aria-hidden="true">{i + 1}</span>
-              {ui.filters[f]}
+              <img
+                src={`/hands/planta${i + 1}.jpg`}
+                alt=""
+                aria-hidden="true"
+                className="tablon-filtro-mano"
+                draggable={false}
+              />
+              <span className="tablon-filtro-nombre">{ui.filters[f]}</span>
             </BotonGesto>
           ))}
         </div>

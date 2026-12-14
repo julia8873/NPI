@@ -34,23 +34,27 @@ export const ZONA_MANO_MM = {
  */
 export function isPointingPose(
   pointables: ReadonlyArray<
-    Pick<LeapPointable, "type" | "extended" | "tipPosition">
+    Pick<
+      LeapPointable,
+      "type" | "extended" | "tipPosition" | "stabilizedTipPosition"
+    >
   >,
   palmPosition?: [number, number, number],
+  estabaSenalando = false,
 ): boolean {
   const isExtended = (t: number) =>
     pointables.some((p) => p.type === t && p.extended);
-  const otrosCerrados = !isExtended(2) && !isExtended(3) && !isExtended(4);
 
-  // 1. Detección rápida por banderas: el índice debe estar estirado y los 3 últimos cerrados.
-  // No exigimos que el pulgar dé true porque al apuntar suele quedar parcialmente oculto.
-  if (isExtended(1) && otrosCerrados) return true;
+  // 1. Detección rápida por banderas: índice estirado con anular y meñique cerrados.
+  // No exigimos pulgar (suele quedar oculto) ni corazón (Leap lo marca a menudo como estirado aunque esté recogido).
+  if (isExtended(1) && !isExtended(3) && !isExtended(4)) return true;
 
-  // 2. Respaldo geométrico por distancia a la palma
+  // 2. Respaldo geométrico por distancia a la palma (usa tipPosition o stabilizedTipPosition)
   if (!palmPosition) return false;
 
   const distancia = (t: number): number | null => {
-    const tip = pointables.find((p) => p.type === t)?.tipPosition;
+    const p = pointables.find((item) => item.type === t);
+    const tip = p?.tipPosition ?? p?.stabilizedTipPosition;
     if (!tip) return null;
     return Math.hypot(
       tip[0] - palmPosition[0],
@@ -60,17 +64,55 @@ export function isPointingPose(
   };
 
   const indice = distancia(1);
+  if (indice === null) return false;
+
   const d2 = distancia(2);
   const d3 = distancia(3);
   const d4 = distancia(4);
 
-  if (indice === null || d2 === null || d3 === null || d4 === null)
+  // Si ya estaba señalando y abre claramente corazón y anular junto al índice, salió de la postura.
+  if (
+    estabaSenalando &&
+    isExtended(2) &&
+    isExtended(3) &&
+    d2 !== null &&
+    d2 >= indice * 0.92
+  ) {
     return false;
+  }
 
-  const maxOtros = Math.max(d2, d3, d4);
+  const otrasDistancias = [d2, d3, d4].filter((d): d is number => d !== null);
+  if (otrasDistancias.length === 0) {
+    return isExtended(1) || indice >= (estabaSenalando ? 48 : 54);
+  }
 
-  // El índice debe estar claramente más lejos de la palma que los dedos recogidos (ej. +25% o +20 mm)
-  return indice >= 65 && indice >= maxOtros * 1.25;
+  const maxOtros = Math.max(...otrasDistancias);
+
+  // Si Leap ve el índice estirado y corazón+anular cerrados (solo quedó el meñique algo suelto),
+  // basta con que el índice sobresalga respecto a corazón y anular.
+  if (isExtended(1) && !isExtended(2) && !isExtended(3)) {
+    const medios = [d2, d3].filter((d): d is number => d !== null);
+    if (medios.length === 0) return indice >= 52;
+    const maxMedios = Math.max(...medios);
+    if (indice >= 52 && indice >= maxMedios * 1.1 && indice - maxMedios >= 6) {
+      return true;
+    }
+  }
+
+  // Histéresis y tolerancia cuando Leap no actualiza `extended` sin abrir antes la mano:
+  // - Ya señalando: umbrales suaves para no soltar la postura por inclinación o parpadeo.
+  // - Entrando con `extended` en índice: margen moderado frente a falsos positivos en otros dedos.
+  // - Entrando sin `extended` en índice: comparación geométrica frente a puño / mano abierta.
+  const indexExtended = isExtended(1);
+  const minIndice = estabaSenalando ? 48 : indexExtended ? 52 : 55;
+  const minRatio = estabaSenalando ? 1.07 : indexExtended ? 1.12 : 1.16;
+  const minDiffMm = estabaSenalando ? 4 : indexExtended ? 6 : 8;
+
+  return (
+    indice >= minIndice &&
+    indice >= maxOtros * minRatio &&
+    indice - maxOtros >= minDiffMm
+  );
 }
 
 /**
@@ -93,6 +135,8 @@ export const TOLERANCIA_PARPADEO_MS = 300;
 
 /** Cuánto hay que mantener el dedo señalando un botón para pulsarlo. */
 export const TIEMPO_SENALAR_MS = 1000;
+/** Tiempo de confirmación al señalar una tarjeta del menú principal (1 s extra para evitar entradas accidentales). */
+export const TIEMPO_SENALAR_MENU_MS = 2000;
 /** Cuánto hay que señalar una fila (plantas, días, filtros) para entrar en ella (igual que un botón). */
 export const TIEMPO_SENALAR_FILA_MS = 800;
 

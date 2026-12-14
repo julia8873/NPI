@@ -393,6 +393,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           floorHoverStartRef.current = null;
           indexLockHoldStartRef.current = null;
           pointHoldRef.current = { id: null, since: 0, fired: false };
+          ultimaPosturaRef.current = 0;
           esperarSoltarRef.current = false;
           updatePointState(0, false);
           return;
@@ -487,6 +488,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
                 floorLockRef.current = false;
                 setFloorSelectorLocked(false);
                 floorLockCooldownUntilRef.current = now + 1100;
+                esperarSoltarRef.current = false;
                 fistDetectorRef.current.reset();
                 floorFingerDetectorRef.current.reset();
                 // Al salir el cursor sigue donde está la mano (ya no salta a otra tarjeta)
@@ -595,6 +597,7 @@ export function LeapProvider({ children }: { children: ReactNode }) {
                 mapLockRef.current = false;
                 setMapLocked(false);
                 mapLockCooldownUntilRef.current = now + 1100;
+                esperarSoltarRef.current = false;
                 lastIndexHorizontalRef.current = false;
                 indexLockHoldStartRef.current = null;
                 const bottomEl =
@@ -653,8 +656,14 @@ export function LeapProvider({ children }: { children: ReactNode }) {
         );
 
         // ¿Está la mano señalando? (solo con una mano y sin el pulgar+puño del mapa)
+        const estabaSenalando =
+          count === 1 &&
+          !indexHorizontal &&
+          now - ultimaPosturaRef.current < TOLERANCIA_PARPADEO_MS;
         const posturaCruda =
-          count === 1 && !indexHorizontal && isPointingPose(handPointables, hand.palmPosition);
+          count === 1 &&
+          !indexHorizontal &&
+          isPointingPose(handPointables, hand.palmPosition, estabaSenalando);
         if (posturaCruda) ultimaPosturaRef.current = now;
         // Se sigue contando como "señalando" unos ms después de perder la postura (el Leap parpadea)
         const posturaSenalar =
@@ -929,9 +938,10 @@ export function LeapProvider({ children }: { children: ReactNode }) {
           }
           const rect = objetivo.element.getBoundingClientRect();
           const tiempoSenalar =
-            rect.width * rect.height <= AREA_MAXIMA_BOTON_PEQUENO_PX
+            objetivo.holdMs ??
+            (rect.width * rect.height <= AREA_MAXIMA_BOTON_PEQUENO_PX
               ? 0
-              : TIEMPO_SENALAR_MS;
+              : TIEMPO_SENALAR_MS);
           const progreso = pointHoldRef.current.fired
             ? 0
             : tiempoSenalar === 0

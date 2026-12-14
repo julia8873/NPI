@@ -170,6 +170,12 @@
   );
   border: 3px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 20px 44px rgba(15, 23, 42, 0.12), inset 0 0 0 2px var(--glow-color);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ruleta-wheel-area.is-hovered .ruleta-dial {
+  border-color: var(--border-color);
+  box-shadow: 0 22px 48px var(--glow-color), inset 0 0 0 2px var(--border-color);
 }
 
 .ruleta-ring-track {
@@ -179,6 +185,7 @@
   border: 3px dashed var(--border-color);
   opacity: 0.45;
   transform: rotate(var(--wheel-rot, 0deg));
+  will-change: transform;
 }
 
 .ruleta-node {
@@ -197,6 +204,7 @@
   font-size: calc(clamp(1.25rem, 2.4vh, 1.75rem) * min(var(--font-scale), 1.15));
   font-weight: 900;
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  will-change: transform;
   transform: translate(-50%, -50%)
     rotate(calc(var(--node-angle) + var(--wheel-rot, 0deg)))
     translateY(calc(-1 * var(--wheel-radius)))

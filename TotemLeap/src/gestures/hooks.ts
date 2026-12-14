@@ -35,6 +35,7 @@ interface UseGestureTargetOptions {
   disabled?: boolean;
   priority?: number;
   selectionMode?: "openPalmHold" | "manteniendo";
+  holdMs?: number;
 }
 
 /**
@@ -47,6 +48,7 @@ export function useGestureTarget<T extends HTMLElement>({
   disabled = false,
   priority = 1,
   selectionMode,
+  holdMs,
 }: UseGestureTargetOptions) {
   const ref = useRef<T | null>(null);
   const { registerTarget, hoveredTargetId, fistProgress } = useLeap();
@@ -65,9 +67,10 @@ export function useGestureTarget<T extends HTMLElement>({
       disabled,
       priority,
       selectionMode,
+      holdMs,
       layer,
     });
-  }, [id, disabled, priority, selectionMode, layer, registerTarget]);
+  }, [id, disabled, priority, selectionMode, holdMs, layer, registerTarget]);
 
   const isHovered = hoveredTargetId === id && !disabled;
   return { ref, isHovered, fistProgress: isHovered ? fistProgress : 0 };

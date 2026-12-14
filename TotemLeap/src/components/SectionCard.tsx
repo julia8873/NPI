@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { useAccessibility } from "../context/AccessibilityContext";
 import type { SectionTheme } from "../data/sections";
+import { TIEMPO_SENALAR_MENU_MS } from "../gestures/detectors";
 import { useGestureTarget } from "../gestures/hooks";
 import type { SectionId } from "../i18n/translations";
 import { SectionIcon } from "./SectionIcons";
@@ -29,6 +30,7 @@ export function SectionCard({
   const { ref, isHovered, fistProgress } = useGestureTarget<HTMLButtonElement>({
     id: `section-${theme.id}`,
     onSelect: () => onEnter(theme.id),
+    holdMs: TIEMPO_SENALAR_MENU_MS,
   });
 
   const style = {

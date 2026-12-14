@@ -136,10 +136,16 @@ function FaqContenido({ onNavigateSection, onFilterModeChange }: FaqSectionProps
               ariaLabel={`${i + 1}: ${ui.categories[cat]}`}
               onSelect={() => irACategoria(i)}
             >
-              <span className="faq-filtro-numero" aria-hidden="true">
-                {i + 1}
+              <img
+                src={`/hands/planta${i + 1}.jpg`}
+                alt=""
+                aria-hidden="true"
+                className="faq-filtro-mano"
+                draggable={false}
+              />
+              <span className="faq-filtro-nombre">
+                {ui.categories[cat]}
               </span>
-              {ui.categories[cat]}
             </BotonGesto>
           ))}
         </div>

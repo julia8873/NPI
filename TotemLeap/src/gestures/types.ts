@@ -60,6 +60,8 @@ export interface GestureTargetEntry {
    * "manteniendo" = el propio botón mide cuánto se señala (ConfirmarManteniendo), el núcleo no lo pulsa.
    */
   selectionMode?: "openPalmHold" | "manteniendo";
+  /** Tiempo personalizado (ms) manteniendo el dedo señalando para confirmar (si se omite, usa el general). */
+  holdMs?: number;
   /** Capa de gestos del objetivo (ver `GestureLayer`); 0 si no está en un modal. */
   layer?: number;
 }
